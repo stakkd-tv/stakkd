@@ -1,9 +1,9 @@
 <% content_for :title, "Stakkd - #{@user.username}'s Ratings" %>
 <% turbo_exempts_page_from_cache %>
 
-<div class="max-w-7xl mx-auto my-8 px-6 pt-10">
-  <%= render "users/compact_header", user: @user %>
+<%= render "users/compact_header", user: @user %>
 
+<%= render layout: "users/profile_content" do %>
   <div data-controller="ratings-controls"
        data-ratings-controls-chronological-sorts-value="<%= Ratings::Query.chronological_sorts.to_json %>"
        data-action="turbo:before-stream-render@document->ratings-controls#preserveCards turbo:frame-load->ratings-controls#syncDates">
@@ -21,4 +21,4 @@
       <% end %>
     <% end %>
   </div>
-</div>
+<% end %>

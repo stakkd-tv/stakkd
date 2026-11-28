@@ -1,9 +1,9 @@
 <% content_for :title, "Stakkd - #{@show.translated_title} in #{@user.username}'s Collection" %>
 <% turbo_exempts_page_from_cache %>
 
-<div class="max-w-7xl mx-auto my-8 px-6 pt-10">
-  <%= render "users/compact_header", user: @user %>
+<%= render "users/compact_header", user: @user %>
 
+<%= render layout: "users/profile_content" do %>
   <%= turbo_frame_tag "collection_content", class: "block group/collection", data: {turbo_action: "advance"} do %>
     <%= link_to user_collection_path(@user, **@collection_query.to_params), class: "inline-flex items-center gap-2 border-b border-current text-sm mb-4" do %>
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
@@ -53,4 +53,4 @@
       </div>
     <% end %>
   <% end %>
-</div>
+<% end %>

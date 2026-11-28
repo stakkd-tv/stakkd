@@ -1,8 +1,8 @@
 <% content_for :title, "Stakkd - #{@user.username}'s History" %>
 
-<div class="max-w-7xl mx-auto my-8 px-6 pt-10">
-  <%= render "users/compact_header", user: @user %>
+<%= render "users/compact_header", user: @user %>
 
+<%= render layout: "users/profile_content" do %>
   <div class="flex flex-col xs:flex-row gap-2 justify-between xs:items-center mb-4">
     <h4 class="text-2xl font-bold font-domine whitespace-nowrap">
       <%= (current_user == @user) ? "Your" : "#{@user}'s" %>
@@ -79,4 +79,4 @@
       <%= render "load_more_history_items" %>
     <% end %>
   <% end %>
-</div>
+<% end %>
