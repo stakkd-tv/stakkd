@@ -217,15 +217,4 @@
     <% end %>
   </aside>
 <% end %>
-<% if notice %>
-  <div class="w-full bg-green-300/50 backdrop-blur-sm fixed bottom-0 z-20 p-4 flex justify-between items-center" data-controller="flash-item">
-    <%= notice %>
-    <i class="fa-solid fa-circle-xmark text-xl cursor-pointer" data-flash-item-target="remove"></i>
-  </div>
-<% end %>
-<% if alert %>
-  <div class="w-full bg-red-500/50 backdrop-blur-sm fixed bottom-0 z-20 p-4 flex justify-between items-center" data-controller="flash-item">
-    <%= alert %>
-    <i class="fa-solid fa-circle-xmark text-xl cursor-pointer" data-flash-item-target="remove"></i>
-  </div>
-<% end %>
+<%= render "layouts/flash_messages" %>

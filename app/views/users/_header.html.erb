@@ -1,23 +1,41 @@
-<div class="rounded-lg border-2 border-pop overflow-hidden mb-8">
+<% compact = local_assigns.fetch(:compact, false) %>
+<header class="bg-background-darker">
   <% if user.background.attached? %>
-    <div class="w-full h-32 md:h-56 border-b-3 border-b-pop">
+    <div class="w-full <%= compact ? "h-16 md:h-28" : "h-32 md:h-56" %> overflow-hidden">
       <%= image_tag user.background, alt: "Background", class: "w-full h-full object-cover object-center" %>
     </div>
   <% end %>
-  <div class="p-8 flex gap-8">
-    <div class="min-w-14 w-14 h-14 md:w-24 md:h-24 aspect-square overflow-hidden rounded-full outline-3 outline-pop">
+  <div class="max-w-7xl mx-auto px-6 py-6 md:py-8 flex items-center gap-5 md:gap-8">
+    <div class="w-16 h-16 md:w-24 md:h-24 shrink-0 overflow-hidden rounded-full outline-2 outline-pop outline-offset-2">
       <%= image_tag user.avatar, alt: "Avatar", class: "w-full h-full object-cover object-center" %>
     </div>
-    <div class="flex flex-col gap-1 md:gap-2">
-      <h1 class="text-2xl md:text-4xl font-bold font-domine"><%= user.username %></h1>
-      <p class="text-sm md:text-md">Member since <%= user.created_at.strftime("%d %B %Y") %></p>
+    <div class="min-w-0 flex flex-col gap-2">
+      <h1 class="text-2xl md:text-4xl font-bold font-domine wrap-anywhere"><%= user.username %></h1>
+      <p class="text-xs sm:text-sm text-white/65">Member since <%= user.created_at.strftime("%d %B %Y") %></p>
     </div>
   </div>
-  <div class="form-nav flex flex-wrap gap-2 px-8 py-3 border-b-0 border-t-2 border-t-pop">
+  <div class="border-y border-white/15">
     <% if user.private? && current_user != user %>
-      <h4>This user's profile is private. You won't be able to see their activity unless they accept your follow request.</h4>
+      <div class="max-w-7xl mx-auto px-6 py-5">
+        <h4 class="text-sm text-white/75">This user's profile is private. You won't be able to see their activity unless they accept your follow request.</h4>
+      </div>
     <% else %>
-      <%= render "users/nav_links", user: user %>
+      <nav aria-label="User profile" class="max-w-7xl mx-auto flex min-w-0"
+           data-controller="profile-nav"
+           data-profile-nav-user-id-value="<%= user.id %>"
+           data-action="turbo:before-cache@document->profile-nav#save click->profile-nav#save">
+        <button type="button" aria-label="Scroll profile links left" class="profile-nav-arrow" hidden
+                data-profile-nav-target="previous" data-action="profile-nav#previous" disabled>
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <div class="profile-nav-row no-scrollbar" data-profile-nav-target="row" data-action="scroll->profile-nav#scroll">
+          <%= render "users/nav_links", user: user %>
+        </div>
+        <button type="button" aria-label="Scroll profile links right" class="profile-nav-arrow" hidden
+                data-profile-nav-target="next" data-action="profile-nav#next">
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </nav>
     <% end %>
   </div>
-</div>
+</header>

@@ -224,6 +224,14 @@ RSpec.describe "Users::Stacks", type: :request do
         expect(response).to redirect_to(user_path(user))
         expect(flash[:notice]).to eq("This stack is private.")
       end
+
+      it "shows the redirect notice on the profile page" do
+        get user_stack_path(stack, user_id: user)
+        expect(response).to redirect_to(user_path(user))
+
+        follow_redirect!
+        assert_select "[data-controller='flash-item']", text: "This stack is private.", count: 1
+      end
     end
 
     context "when the stack is not marked as private but the user is" do
