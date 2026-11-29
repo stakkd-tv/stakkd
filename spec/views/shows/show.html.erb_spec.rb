@@ -264,17 +264,20 @@ RSpec.describe "shows/show", type: :view do
 
     it "renders the alternative names" do
       render
-      assert_select "summary", text: "Alternative names:"
-      assert_select "p", text: country.translated_name
-      assert_select "p", text: names.first.name
-      assert_select "p", text: names.first.type
+      assert_select 'details.content-disclosure[aria-label="Alternative names"]' do
+        assert_select "summary span", text: "Alternative names"
+        assert_select "summary span", text: "1 name across 1 country"
+        assert_select "p", text: country.translated_name
+        assert_select "li p", text: names.first.name
+        assert_select "li p", text: names.first.type
+      end
     end
   end
 
-  context "when the are no alternative names" do
+  context "when there are no alternative names" do
     it "does not render the alternative names section" do
       render
-      assert_select "summary", text: "Alternative names:", count: 0
+      assert_select 'details[aria-label="Alternative names"]', count: 0
     end
   end
 

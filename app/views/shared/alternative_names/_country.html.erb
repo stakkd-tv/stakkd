@@ -1,0 +1,19 @@
+<%# locals: (country:, names:) %>
+
+<section class="grid min-w-0 gap-2 px-1 py-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4 sm:px-3" aria-label="<%= country.translated_name %>">
+  <div class="flex items-start gap-2.5 text-sm leading-6 text-white/75">
+    <img src="<%= country.flag %>" alt="" class="mt-0.5 w-5 min-w-5" loading="lazy">
+    <p><%= country.translated_name %></p>
+  </div>
+
+  <ul class="flex min-w-0 flex-col gap-2.5">
+    <% names.each do |alt| %>
+      <li class="flex min-w-0 flex-col items-start gap-0.5 pl-7 leading-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 sm:pl-0">
+        <p class="min-w-0 text-sm wrap-anywhere"><%= alt.name %></p>
+        <% if alt.type.present? %>
+          <p class="max-w-full rounded-sm bg-white/3 px-2 py-0.5 text-xs leading-5 text-white/60 wrap-anywhere sm:max-w-[45%]"><%= alt.type %></p>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>
