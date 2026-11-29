@@ -18,6 +18,7 @@ class SeasonsController < ApplicationController
     @watchlisted_episodes = current_user&.watchlisted_items_from(@episodes.to_a) || []
     return if request.format.turbo_stream?
 
+    @rating_chart = RatingChartPresenter.new(@season)
     @gallery_presenter = Galleries::Presenter.new(@season)
     @cast_members = CastMembers::Season.new(@season).cast_members
     @pagination = Pagination::Seasons.new(@season, @show)

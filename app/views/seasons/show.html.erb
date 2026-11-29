@@ -45,7 +45,7 @@
       </div>
     </div>
 
-    <div class="col-span-3 flex flex-col gap-10">
+    <div class="col-span-3 min-w-0 flex flex-col gap-10">
       <div class="hidden md:block">
         <h3 class="text-4xl font-bold font-domine text-white mt-10 md:mt-4">
           <i class="fa-solid fa-tv text-4xl mr-6"></i>
@@ -66,13 +66,15 @@
 
       <%= render "shared/cast_members", cast_members: @cast_members, full_cast_path: cast_show_season_path(@season, show_id: @show) %>
 
-      <div class="flex flex-col gap-4">
-        <div>
-          <%= link_to new_show_season_episode_path(season_id: @season, show_id: @show), class: "link float-right flex items-center gap-2" do %>
+      <div class="flex flex-col gap-4" id="episodes">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h4 class="text-2xl font-bold font-domine text-white"><%= pluralize(@episodes.total_entries, "Episode") %></h4>
+          <%= link_to new_show_season_episode_path(season_id: @season, show_id: @show), class: "link h-fit flex items-center gap-2" do %>
             <i class="fa-solid fa-plus"></i>
             New episode
           <% end %>
         </div>
+        <%= render "shared/rating_chart", presenter: @rating_chart %>
         <%= turbo_frame_tag "season_episodes", target: "_top", class: "flex flex-col gap-4" do %>
           <%= render partial: "seasons/episode", collection: @episodes %>
         <% end %>

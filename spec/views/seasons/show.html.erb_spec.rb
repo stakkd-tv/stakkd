@@ -56,6 +56,7 @@ RSpec.describe "seasons/show", type: :view do
     community_scores.each { |score| FactoryBot.create(:rating, item: season, score:) }
     @season = Season.with_rating_summary.includes(:show, :ordered_episodes).find(season.id)
     assign(:season, @season)
+    assign(:rating_chart, RatingChartPresenter.new(@season))
     assign(:episodes, @season.ordered_episodes.paginate(page: 1, per_page: SeasonsController::EPISODES_PER_PAGE))
     assign(:gallery_presenter, gallery_presenter)
     assign(:cast_members, CastMembers::Season.new(@season).cast_members)
@@ -84,6 +85,73 @@ RSpec.describe "seasons/show", type: :view do
     assert_select "p", text: "John Doe"
     assert_select "small", text: "Bob"
     assert_select "a[href='#{cast_show_season_path(@season, show_id: @show)}']"
+  end
+
+  context "when episodes have ratings" do
+    before do
+      FactoryBot.create(:rating, item: @episode2, score: 9)
+      assign(:episodes, @season.ordered_episodes.paginate(page: 1, per_page: 1))
+    end
+
+    it "renders the full episode count and add link above the collapsed ratings disclosure" do
+      render
+
+      assert_select "#episodes > div:first-child" do
+        assert_select "h4", text: "2 Episodes"
+        assert_select "a[href=?]", new_show_season_episode_path(season_id: @season, show_id: @show), text: /New episode/
+      end
+      assert_select "#episodes > div + details.content-disclosure:not([open]):has(+ turbo-frame#season_episodes)" do
+        assert_select "summary" do
+          assert_select "span.font-domine", text: "Episode ratings"
+          assert_select "span", text: "1 of 2 episodes rated"
+          assert_select "span", text: "View chart"
+          assert_select "span", text: "Hide chart"
+        end
+      end
+    end
+
+    it "includes all chart positions independently of loaded rows and only rated inspector options" do
+      render
+
+      assert_select "details[data-controller='rating-chart']", count: 1 do |charts|
+        points = JSON.parse(charts.first["data-rating-chart-points-value"])
+        expect(points.map { |point| point["number"] }).to eq([1, 2])
+        expect(points.first).to include("average" => nil, "count" => 0)
+        expect(points.last).to include("average" => 9.0, "count" => 1)
+        assert_select "select[data-controller='slim-select'] option", count: 1, text: "Episode 2 · Ringtoneers"
+        assert_select "[data-rating-chart-target='link'][href=?]", show_season_episode_path(@episode2, season_id: @season, show_id: @show)
+        assert_select "[data-rating-chart-target='summary']", text: "9.0 / 10 · 1 rating"
+      end
+      assert_select "#season_episodes b.text-pop", count: 1, text: "Episode 1"
+    end
+
+    context "when the season is Specials" do
+      before do
+        @season.update!(number: 0, translated_name: "Specials")
+      end
+
+      it "renders the Specials episode chart with the correct detail link" do
+        render
+
+        assert_select "details[data-controller='rating-chart']", count: 1 do |charts|
+          points = JSON.parse(charts.first["data-rating-chart-points-value"])
+          expect(points.last).to include(
+            "average" => 9.0, "count" => 1,
+            "path" => show_season_episode_path(@episode2, season_id: @season, show_id: @show)
+          )
+        end
+      end
+    end
+  end
+
+  context "when episodes have no ratings" do
+    it "hides the disclosure even when the season has a rating" do
+      FactoryBot.create(:rating, item: @season, score: 8)
+
+      render
+
+      assert_select "[data-controller='rating-chart']", count: 0
+    end
   end
 
   it "renders the add to history button when authenticated" do
