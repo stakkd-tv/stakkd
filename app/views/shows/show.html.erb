@@ -73,7 +73,7 @@
       </div>
     </div>
 
-    <div class="col-span-3 flex flex-col gap-10">
+    <div class="col-span-3 min-w-0 flex flex-col gap-10">
       <div class="hidden md:block">
         <h3 class="text-4xl font-bold font-domine text-white mt-10 md:mt-4">
           <i class="fa-solid fa-tv text-4xl mr-6"></i>
@@ -109,6 +109,7 @@
             <i class="fa-solid fa-plus"></i>
           <% end %>
         </div>
+        <%= render "shared/rating_chart", presenter: @rating_chart %>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
           <%# TODO: Test ordering of all views %>
           <% @show.ordered_seasons.with_attached_posters.includes(:episodes).each do |season| %>

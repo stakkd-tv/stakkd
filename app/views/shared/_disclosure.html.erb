@@ -1,0 +1,19 @@
+<%# locals: (title:, subheader:, icon:, view_text:, hide_text:, data: {}) %>
+
+<%= tag.details class: "content-disclosure group/disclosure", aria: {label: title}, data: do %>
+  <summary>
+    <span class="disclosure-icon" aria-hidden="true"><i class="fa-solid fa-<%= icon %>"></i></span>
+    <span class="min-w-0 flex-1">
+      <span class="block font-domine text-base font-bold"><%= title %></span>
+      <span class="block text-xs text-white/60"><%= subheader %></span>
+    </span>
+    <span class="hidden text-xs text-white/60 sm:block" aria-hidden="true">
+      <span class="group-open/disclosure:hidden"><%= view_text %></span>
+      <span class="hidden group-open/disclosure:inline"><%= hide_text %></span>
+    </span>
+    <i class="fa-solid fa-chevron-down disclosure-chevron" aria-hidden="true"></i>
+  </summary>
+  <div class="disclosure-content">
+    <%= yield %>
+  </div>
+<% end %>

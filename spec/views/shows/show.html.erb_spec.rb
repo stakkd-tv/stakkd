@@ -50,6 +50,7 @@ RSpec.describe "shows/show", type: :view do
     community_scores.each { |score| FactoryBot.create(:rating, item: show, score:) }
     @show = Show.with_rating_summary.includes(:genres, :taglines, :keywords, :companies, :franchise, :ordered_seasons, :seasons_without_specials).find(show.id)
     assign(:show, @show)
+    assign(:rating_chart, RatingChartPresenter.new(@show))
     assign(:alternative_names, alternative_names)
     assign(:gallery_presenter, gallery_presenter)
     assign(:cast_members, CastMembers::Show.new(@show).cast_members)
@@ -96,6 +97,67 @@ RSpec.describe "shows/show", type: :view do
       assert_select "small", text: "1 episode"
       assert_select "a[href='#{show_season_path(season, show_id: @show)}']"
       assert_select "a.relative>i.fa-solid.fa-bookmark", count: 1
+    end
+  end
+
+  context "when numbered seasons have ratings" do
+    before do
+      @rated_season = FactoryBot.create(:season, show: @show, translated_name: 'A "title" <script> & more')
+      FactoryBot.create(:season, show: @show, number: 2, translated_name: "Season 2")
+      FactoryBot.create(:rating, item: @rated_season, score: 8)
+    end
+
+    it "renders a collapsed disclosure between the season header and cards" do
+      render
+
+      assert_select "#seasons > div:first-child + details.content-disclosure:not([open]):has(+ .grid)" do
+        assert_select "summary" do
+          assert_select "span.font-domine", text: "Season ratings"
+          assert_select "span", text: "1 of 2 seasons rated"
+          assert_select "span", text: "View chart"
+          assert_select "span", text: "Hide chart"
+          assert_select "[aria-hidden='true'] i.fa-chart-line"
+          assert_select "i.disclosure-chevron[aria-hidden='true']"
+        end
+      end
+    end
+
+    it "escapes point titles and passes chart data and score bounds to the controller" do
+      render
+
+      assert_select "details[data-controller='rating-chart']", count: 1 do |charts|
+        expect(JSON.parse(charts.first["data-rating-chart-bounds-value"])).to eq(Rating::SCORES.minmax)
+        points = JSON.parse(charts.first["data-rating-chart-points-value"])
+        expect(points.first).to eq(
+          "number" => 1, "title" => 'Season 1 · A "title" <script> & more',
+          "average" => 8.0, "count" => 1,
+          "path" => show_season_path(@rated_season, show_id: @show)
+        )
+        assert_select "script", count: 0
+      end
+    end
+
+    it "renders the rated item in the searchable inspector with its score and detail link" do
+      render
+
+      assert_select "select[data-controller='slim-select'][data-rating-chart-target='item']" do
+        assert_select "option", count: 1, text: 'Season 1 · A "title" <script> & more'
+      end
+      assert_select "select[data-slim-select-searchable-value='false']", count: 0
+      assert_select "[data-rating-chart-target='link'][href=?]", show_season_path(@rated_season, show_id: @show), text: 'Season 1 · A "title" <script> & more'
+      assert_select "[data-rating-chart-target='summary']", text: "8.0 / 10 · 1 rating"
+    end
+  end
+
+  context "when numbered seasons have no ratings" do
+    it "hides the disclosure even when the show and Specials have ratings" do
+      FactoryBot.create(:season, show: @show)
+      FactoryBot.create(:rating, item: @show, score: 8)
+      FactoryBot.create(:rating, item: @show.seasons.find_by!(number: 0), score: 9)
+
+      render
+
+      assert_select "[data-controller='rating-chart']", count: 0
     end
   end
 

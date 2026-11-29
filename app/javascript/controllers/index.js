@@ -32,6 +32,7 @@ import MarkdownRendererController from './markdown_renderer_controller'
 import MoreOptionsController from './more_options_controller'
 import NavController from './nav_controller'
 import ProfileNavController from './profile_nav_controller'
+import RatingChartController from './rating_chart_controller'
 import RatingsControlsController from './ratings_controls_controller'
 import SearchResultsController from './search_results_controller'
 import SettingsController from './settings_controller'
@@ -69,6 +70,7 @@ application.register('markdown-renderer', MarkdownRendererController)
 application.register('more-options', MoreOptionsController)
 application.register('nav', NavController)
 application.register('profile-nav', ProfileNavController)
+application.register('rating-chart', RatingChartController)
 application.register('ratings-controls', RatingsControlsController)
 application.register('search-results', SearchResultsController)
 application.register('settings', SettingsController)

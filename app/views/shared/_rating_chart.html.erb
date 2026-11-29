@@ -1,0 +1,41 @@
+<% if presenter.rated? %>
+  <% selected = presenter.points.find { |point| point[:count].positive? } %>
+  <% rated_count = presenter.points.count { |point| point[:count].positive? } %>
+  <%= render "shared/disclosure",
+        title: presenter.title,
+        subheader: "#{rated_count} of #{pluralize(presenter.points.size, presenter.item_name.downcase)} rated",
+        icon: "chart-line",
+        view_text: "View chart",
+        hide_text: "Hide chart",
+        data: {
+          controller: "rating-chart",
+          rating_chart_points_value: presenter.points.to_json,
+          rating_chart_bounds_value: Rating::SCORES.minmax.to_json,
+          action: "toggle->rating-chart#toggleChart turbo:before-cache@document->rating-chart#dispose"
+        } do %>
+    <p class="text-sm text-white/75">Community averages · out of <%= Rating::SCORES.max %></p>
+
+    <div class="mt-4 h-64 w-full text-white/75" role="img"
+         aria-label="<%= presenter.title %>. Unrated items leave gaps. Use the selector below to inspect ratings."
+         data-rating-chart-target="chart"></div>
+
+    <div class="mt-3 flex flex-col gap-3 border-t border-white/15 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+      <label class="flex min-w-0 w-full flex-col gap-2 text-sm sm:w-64">
+        Inspect <%= presenter.item_name.downcase %>
+        <select class="rating-chart-item w-full" autocomplete="off" data-controller="slim-select"
+                data-rating-chart-target="item" data-action="change->rating-chart#selectPoint">
+          <% presenter.points.each_with_index do |point, index| %>
+            <% next if point[:count].zero? %>
+            <option value="<%= index %>"><%= point[:title] %></option>
+          <% end %>
+        </select>
+      </label>
+      <div class="flex min-w-0 flex-col gap-1" aria-live="polite" aria-atomic="true">
+        <%= link_to selected[:title], selected[:path], class: "text-sm underline wrap-anywhere", data: {rating_chart_target: "link"} %>
+        <span class="text-sm text-white/75 tabular-nums" data-rating-chart-target="summary">
+          <%= number_with_precision(selected[:average], precision: 1) %> / <%= Rating::SCORES.max %> · <%= pluralize(number_with_delimiter(selected[:count]), "rating") %>
+        </span>
+      </div>
+    </div>
+  <% end %>
+<% end %>
