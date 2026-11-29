@@ -95,22 +95,28 @@ RSpec.feature "Profile ratings", type: :system, js: true do
     slim_select "Highest rated", from: "ratings-sort"
     expect(page).to have_current_path(/sort=highest/)
     expect(page).to have_css("#ratings_content[complete]:not([busy])")
+    # The frame finishes before Turbo's promoted visit completes.
+    expect(page).to have_css("html:not([aria-busy])")
     choose "score_", allow_label_click: true
     expect(page).to have_css("#rating_items article", count: 2)
     expect(page).to have_css("#ratings_content[complete]:not([busy])")
+    expect(page).to have_css("html:not([aria-busy])")
 
     page.go_back
     expect(page).to have_checked_field("score_9", visible: :all)
     expect(page).to have_css("#rating_items article", count: 1)
+    expect(page).to have_css("html:not([aria-busy])")
     page.go_back
     expect(page).to have_select("sort", selected: "Recently rated", visible: :all)
     expect(page).to have_button("Hide dates")
     expect(page).to have_css("#rating_items[data-show-dates=false]")
+    expect(page).to have_css("html:not([aria-busy])")
 
     page.go_forward
     expect(page).to have_select("sort", selected: "Highest rated", visible: :all)
     expect(page).to have_no_button("Hide dates")
     expect(page).to have_checked_field("score_9", visible: :all)
+    expect(page).to have_css("html:not([aria-busy])")
     page.go_forward
     expect(page).to have_checked_field("score_", visible: :all)
     expect(page).to have_css("#rating_items article", count: 2)
