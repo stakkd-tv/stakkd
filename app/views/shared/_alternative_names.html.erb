@@ -5,7 +5,7 @@
   <% country_count = names_grouped_by_country.size %>
   <%= render "shared/disclosure",
         title: "Alternative names",
-        subheader: "#{pluralize(name_count, 'name')} across #{pluralize(country_count, 'country')}",
+        subheader: "#{pluralize(name_count, "name")} across #{pluralize(country_count, "country")}",
         icon: "language",
         view_text: "View names",
         hide_text: "Hide names" do %>
