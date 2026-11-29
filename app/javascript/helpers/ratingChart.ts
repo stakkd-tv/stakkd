@@ -1,8 +1,8 @@
 import { LineChart } from 'echarts/charts'
-import { GridComponent } from 'echarts/components'
+import { DataZoomComponent, GridComponent } from 'echarts/components'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 
-use([LineChart, GridComponent, CanvasRenderer])
+use([LineChart, GridComponent, DataZoomComponent, CanvasRenderer])
 
-export { init } from 'echarts/core'
+export { color, init } from 'echarts/core'
