@@ -312,14 +312,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_180100) do
     t.datetime "calculated_at"
     t.integer "calculation_version", default: 1, null: false
     t.datetime "next_refresh_at"
+    t.bigint "requested_revision", default: 0, null: false
+    t.bigint "processed_revision", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["item_type", "item_id"], name: "index_popularities_on_item", unique: true
+    t.index ["item_type", "item_id"], name: "index_popularities_on_pending_work", where: "(requested_revision > processed_revision)"
     t.index ["item_type", "next_refresh_at"], name: "index_popularities_on_due_refresh", where: "(next_refresh_at IS NOT NULL)"
     t.index ["item_type", "score", "item_id"], name: "index_popularities_on_type_and_score", order: { score: :desc }
     t.check_constraint "calculation_version > 0", name: "popularities_valid_version"
     t.check_constraint "collection_score >= 0::numeric AND collection_score <> 'NaN'::numeric", name: "popularities_valid_collection_score"
     t.check_constraint "item_type::text = ANY (ARRAY['Movie'::character varying, 'Show'::character varying, 'Person'::character varying]::text[])", name: "popularities_supported_types"
+    t.check_constraint "processed_revision >= 0 AND requested_revision >= processed_revision", name: "popularities_valid_revisions"
     t.check_constraint "rating_score >= 0::numeric AND rating_score <> 'NaN'::numeric", name: "popularities_valid_rating_score"
     t.check_constraint "score >= 0::numeric AND score <> 'NaN'::numeric", name: "popularities_valid_score"
     t.check_constraint "stack_score >= 0::numeric AND stack_score <> 'NaN'::numeric", name: "popularities_valid_stack_score"
