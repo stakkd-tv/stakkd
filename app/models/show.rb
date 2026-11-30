@@ -5,6 +5,7 @@ class Show < ApplicationRecord
   include HasGalleries
   include History
   include Routable
+  include HasPopularity
   include Stackable
   include Rateable
 
