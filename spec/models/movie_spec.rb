@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_imdb"
@@ -49,6 +50,8 @@ RSpec.describe Movie, type: :model do
   end
 
   it_behaves_like "a model with galleries", :movie, [:posters, :backgrounds, :logos, :videos]
+
+  it_behaves_like "a model with popularity"
 
   it_behaves_like "a model that can be added to history" do
     let(:record) { FactoryBot.create(:movie, :with_release_date) }

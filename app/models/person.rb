@@ -4,6 +4,7 @@ class Person < ApplicationRecord
   include HasImdb
   include HasGalleries
   include Routable
+  include HasPopularity
 
   CREDITS = [
     WRITING = "writing",
