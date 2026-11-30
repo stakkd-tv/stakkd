@@ -6,7 +6,7 @@ RSpec.describe Popularity, type: :model do
   end
 
   describe "validations" do
-    subject { described_class.create!(item: FactoryBot.create(:movie)) }
+    subject { FactoryBot.create(:popularity) }
 
     it { should allow_values("Movie", "Show", "Person").for(:item_type) }
     it { should_not allow_values("Season", "Episode", "User").for(:item_type) }
