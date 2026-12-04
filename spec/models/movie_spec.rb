@@ -99,6 +99,17 @@ RSpec.describe Movie, type: :model do
     end
   end
 
+  describe "destroy" do
+    it "marks credited people pending for popularity change when the title and its credits are removed" do
+      credit = FactoryBot.create(:cast_member)
+      movie = credit.record
+      person_popularity = Popularity.find_by!(item_type: "Person", item_id: credit.person_id)
+
+      expect { movie.destroy! }.to change { person_popularity.reload.requested_revision }.by(1)
+      expect(CastMember.exists?(credit.id)).to be(false)
+    end
+  end
+
   it_behaves_like "a slugified model", :movie, :translated_title
 
   it_behaves_like "a model with imdb_id", Movie

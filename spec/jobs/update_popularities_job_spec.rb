@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe UpdateTitlePopularitiesJob, type: :job do
+RSpec.describe UpdatePopularitiesJob, type: :job do
   include ActiveSupport::Testing::TimeHelpers
 
   describe "#perform" do
     it "processes only pending or due items, once each across batches" do
       freeze_time do
-        stub_const("UpdateTitlePopularitiesJob::BATCH_SIZE", 2)
+        stub_const("UpdatePopularitiesJob::BATCH_SIZE", 2)
         pending = FactoryBot.create(:popularity, requested_revision: 1)
         due = FactoryBot.create(:popularity, next_refresh_at: Time.current)
         more_due = FactoryBot.create_list(:popularity, 2, next_refresh_at: Time.current)

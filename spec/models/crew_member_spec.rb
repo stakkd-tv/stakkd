@@ -1,6 +1,9 @@
 require "rails_helper"
+require_relative "shared_examples/updates_person_popularity"
 
 RSpec.describe CrewMember, type: :model do
+  it_behaves_like "a credit that updates person popularity", :crew_member
+
   describe "associations" do
     it { should belong_to(:record) }
     it { should belong_to(:person) }

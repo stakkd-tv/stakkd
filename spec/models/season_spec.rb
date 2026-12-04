@@ -81,6 +81,17 @@ RSpec.describe Season, type: :model do
     end
   end
 
+  describe "destroy" do
+    it "marks season regulars pending when their season is destroyed" do
+      season = FactoryBot.create(:season)
+      credit = FactoryBot.create(:cast_member, record: season)
+      popularity = Popularity.find_by!(item_type: "Person", item_id: credit.person_id)
+
+      expect { season.destroy! }.to change { popularity.reload.requested_revision }.by(1)
+      expect(CastMember.exists?(credit.id)).to be(false)
+    end
+  end
+
   describe ".without_specials" do
     it "returns all seasons excluding special seasons ordered by number" do
       season2 = FactoryBot.create(:season, number: 2)

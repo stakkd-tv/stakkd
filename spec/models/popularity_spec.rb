@@ -45,6 +45,39 @@ RSpec.describe Popularity, type: :model do
     end
   end
 
+  describe ".request_recalculation_for_people" do
+    it "marks only the selected people pending" do
+      selected = FactoryBot.create(:popularity, item: FactoryBot.create(:person))
+      other = FactoryBot.create(:popularity, item: FactoryBot.create(:person))
+      people = Person.where(id: selected.item_id).select(:id)
+
+      expect { described_class.request_recalculation_for_people(people) }
+        .to change { selected.reload.requested_revision }.by(1)
+      expect(other.reload.requested_revision).to eq(0)
+    end
+  end
+
+  describe ".lock_titles" do
+    it "locks title rows in type and ID order using row locks" do
+      movie = FactoryBot.create(:popularity)
+      show = FactoryBot.create(:popularity, item: FactoryBot.create(:show))
+      queries = []
+      track_locks = ->(_name, _start, _finish, _id, payload) {
+        queries << payload if payload[:sql].include?("FOR UPDATE")
+      }
+
+      described_class.transaction do
+        ActiveSupport::Notifications.subscribed(track_locks, "sql.active_record") do
+          described_class.lock_titles([["Show", show.item_id], ["Movie", movie.item_id]])
+        end
+      end
+
+      expect(queries.map { |query| query[:binds].map(&:value_for_database) })
+        .to eq([["Movie", movie.item_id], ["Show", show.item_id]])
+      expect(queries.map { |query| query[:sql] }).to all(include('ORDER BY "popularities"."item_id" ASC FOR UPDATE'))
+    end
+  end
+
   describe "#request_recalculation!" do
     it "increments the stored revision for each request even from stale instances" do
       popularity = FactoryBot.create(:popularity)
