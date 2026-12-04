@@ -11,6 +11,9 @@ default: &default
   update_show_popularities:
     class: UpdateShowPopularitiesJob
     schedule: every 5 minutes
+  update_people_popularities:
+    class: UpdatePeoplePopularitiesJob
+    schedule: every 5 minutes
   prune_unconfirmed_users:
     class: PruneUnconfirmedUsersJob
     schedule: every day at noon
