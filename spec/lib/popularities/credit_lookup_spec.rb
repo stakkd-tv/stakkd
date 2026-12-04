@@ -40,6 +40,18 @@ RSpec.describe Popularities::CreditLookup do
     end
   end
 
+  describe "#title_popularities_for" do
+    it "returns score rows for the distinct eligible titles" do
+      FactoryBot.create(:cast_member, person:, record: movie)
+      FactoryBot.create(:crew_member, person:, record: movie, job: director)
+      FactoryBot.create(:cast_member, person:, record: season)
+      FactoryBot.create(:cast_member, person:, record: FactoryBot.create(:episode))
+
+      expect(lookup.title_popularities_for(person).pluck(:item_type, :item_id))
+        .to contain_exactly(["Movie", movie.id], ["Show", show.id])
+    end
+  end
+
   describe "#people_for" do
     it "finds movie cast and eligible crew once per person" do
       crew_only = FactoryBot.create(:person)
