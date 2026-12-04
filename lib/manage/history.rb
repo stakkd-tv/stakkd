@@ -47,11 +47,10 @@ module Manage
     private
 
     def with_history_popularity_update(item_type, item_id)
-      return yield unless item_type == "Movie"
-
       user.with_lock do
         result = yield
-        Popularities::MovieContributions.new(user_id: user.id, movie_id: item_id).sync!(:viewing)
+        source = Popularities::Source.for_item(item_type:, item_id:)
+        Popularities::TitleContributions.for_source(source, user_id: user.id).sync!(:viewing)
         result
       end
     end

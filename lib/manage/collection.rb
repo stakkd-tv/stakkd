@@ -30,7 +30,7 @@ module Manage
             CollectionItemFormat.find_or_create_by!(collection_item: entry, collection_format: format)
           end
         end
-        sync_movie_contribution(record)
+        sync_popularity(record)
         entries
       end
     end
@@ -48,7 +48,7 @@ module Manage
       validate_record!(record)
       mutate do
         entries_for(record).delete_all
-        sync_movie_contribution(record)
+        sync_popularity(record)
         CollectionFormat.prune_unused_for(user.id)
       end
     end
@@ -67,10 +67,9 @@ module Manage
 
     private
 
-    def sync_movie_contribution(record)
-      return unless record.is_a?(Movie)
-
-      Popularities::MovieContributions.new(user_id: user.id, movie_id: record.id).sync!(:collection)
+    def sync_popularity(record)
+      source = Popularities::Source.for_item(item_type: record.class.polymorphic_name, item_id: record.id)
+      Popularities::TitleContributions.for_source(source, user_id: user.id).sync!(:collection)
     end
 
     def mutate(&block)

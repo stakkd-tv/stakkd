@@ -7,6 +7,12 @@ module Manage
     let(:user) { FactoryBot.create(:user) }
     let(:history) { History.new(user) }
 
+    shared_context "with a released episode for popularity" do
+      let(:show) { FactoryBot.create(:show) }
+      let(:season) { FactoryBot.create(:season, show:) }
+      let!(:episode) { FactoryBot.create(:episode, season:, original_air_date: Date.yesterday) }
+    end
+
     it "preserves existing collection ownership and formats when history changes" do
       movie = FactoryBot.create(:movie, :with_release_date)
       entry = Collection.new(user).add!(movie, formats: ["VHS"]).first
@@ -114,6 +120,21 @@ module Manage
           expect(user.history_items.first.consumed_at).to eq episode.original_air_date
         end
       end
+
+      context "when recording show activity" do
+        include_context "with a released episode for popularity"
+
+        %i[show season episode].each do |level|
+          it "records parent show viewing when adding a #{level}" do
+            watched_at = Time.current.change(usec: 0)
+
+            history.add!(public_send(level), consumed_at: watched_at)
+
+            expect(PopularityContribution.find_by!(user:, item: show, signal: "viewing"))
+              .to have_attributes(active: true, activity_at: watched_at)
+          end
+        end
+      end
     end
 
     describe "#remove_all" do
@@ -198,6 +219,19 @@ module Manage
           expect(HistoryItem.count).to eq 1
         end
       end
+
+      context "when removing show activity" do
+        include_context "with a released episode for popularity"
+
+        %i[show season episode].each do |level|
+          it "deactivates viewing when removing the last watch through a #{level}" do
+            history.add!(episode, consumed_at: Time.current)
+            contribution = PopularityContribution.find_by!(user:, item: show, signal: "viewing")
+
+            expect { history.remove_all(public_send(level)) }.to change { contribution.reload.active }.from(true).to(false)
+          end
+        end
+      end
     end
 
     describe "#remove_entry!" do
@@ -218,6 +252,18 @@ module Manage
 
         expect { history.remove_entry!(entry.id) }.to raise_error(ActiveRecord::RecordNotFound)
         expect(HistoryItem.exists?(entry.id)).to be(true)
+      end
+
+      context "when removing an episode watch" do
+        include_context "with a released episode for popularity"
+
+        it "deactivates parent show viewing after deleting the last watch" do
+          history.add!(episode, consumed_at: Time.current)
+          entry = user.history_items.find_by!(item: episode)
+          contribution = PopularityContribution.find_by!(user:, item: show, signal: "viewing")
+
+          expect { history.remove_entry!(entry.id) }.to change { contribution.reload.active }.from(true).to(false)
+        end
       end
     end
 
