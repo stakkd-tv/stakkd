@@ -7,8 +7,8 @@ module Popularities
       raise ArgumentError, "A user ID is required" if user_id.nil?
       raise ArgumentError, "Unknown popularity signal: #{signal}" unless Rules::WEIGHTS.key?(signal)
       raise ArgumentError, "Active must be true or false" unless [true, false].include?(active)
-      if signal == :viewing && !%w[Movie Episode].include?(source.item_type)
-        raise ArgumentError, "Viewing evidence must belong to a movie or episode"
+      if signal == :viewing && !%w[Movie Show Episode].include?(source.item_type)
+        raise ArgumentError, "Viewing evidence must belong to a movie, show, or episode"
       end
 
       super

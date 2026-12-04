@@ -56,7 +56,7 @@ RSpec.describe UpdateMoviePopularitiesJob, type: :job do
         idle = FactoryBot.create(:popularity)
         show = FactoryBot.create(:popularity, item: FactoryBot.create(:show), requested_revision: 1)
         published = []
-        allow(Popularities::PublishMovieScore).to receive(:new).and_wrap_original do |build, movie|
+        allow(Popularities::PublishTitleScore).to receive(:new).and_wrap_original do |build, movie|
           published << movie.id
           build.call(movie)
         end
@@ -76,7 +76,7 @@ RSpec.describe UpdateMoviePopularitiesJob, type: :job do
       error = RuntimeError.new("calculation failed")
       attempts = 0
       allow(Rails.error).to receive(:report)
-      allow(Popularities::PublishMovieScore).to receive(:new).and_wrap_original do |build, movie|
+      allow(Popularities::PublishTitleScore).to receive(:new).and_wrap_original do |build, movie|
         if movie.id == failed.item_id
           attempts += 1
           raise error if attempts == 1
