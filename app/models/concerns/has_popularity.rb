@@ -5,7 +5,7 @@ module HasPopularity
     has_one :popularity, as: :item
     has_many :popularity_contributions, as: :item, dependent: :delete_all
 
-    after_create :create_popularity!
+    after_create :create_initial_popularity
     before_destroy :delete_popularity
 
     scope :with_popularity, -> {
@@ -21,6 +21,11 @@ module HasPopularity
   end
 
   private
+
+  def create_initial_popularity
+    # The has_one writer loads the previous association, which strict loading forbids.
+    Popularity.create!(item: self)
+  end
 
   def delete_popularity
     Popularity.where(item: self).delete_all

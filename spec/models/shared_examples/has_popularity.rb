@@ -9,7 +9,7 @@ RSpec.shared_examples "a model with popularity" do
     it { should have_many(:popularity_contributions).dependent(:delete_all) }
   end
 
-  describe "after_create :create_popularity!" do
+  describe "after_create :create_initial_popularity" do
     it "creates a zero-score row with the item" do
       expect(Popularity.find_by!(item:).score).to eq(0)
     end
