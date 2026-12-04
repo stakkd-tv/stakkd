@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_imdb"
 require_relative "shared_examples/has_galleries"
@@ -21,6 +22,8 @@ RSpec.describe Person, type: :model do
   end
 
   it_behaves_like "a model with galleries", :person, [:images]
+
+  it_behaves_like "a model with popularity"
 
   describe "#to_s" do
     it "returns the translated name" do

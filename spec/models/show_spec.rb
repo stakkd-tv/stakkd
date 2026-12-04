@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_imdb"
@@ -107,6 +108,8 @@ RSpec.describe Show, type: :model do
   end
 
   it_behaves_like "a model with galleries", :show, [:posters, :backgrounds, :logos, :videos]
+
+  it_behaves_like "a model with popularity"
 
   it_behaves_like "a model with imdb_id", Show
 

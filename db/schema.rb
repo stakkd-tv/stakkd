@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_180100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -300,6 +300,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_120000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "popularities", force: :cascade do |t|
+    t.string "item_type", null: false
+    t.bigint "item_id", null: false
+    t.decimal "score", precision: 24, scale: 6, default: "0.0", null: false
+    t.decimal "viewing_score", precision: 24, scale: 6, default: "0.0", null: false
+    t.decimal "rating_score", precision: 24, scale: 6, default: "0.0", null: false
+    t.decimal "watchlist_score", precision: 24, scale: 6, default: "0.0", null: false
+    t.decimal "collection_score", precision: 24, scale: 6, default: "0.0", null: false
+    t.decimal "stack_score", precision: 24, scale: 6, default: "0.0", null: false
+    t.datetime "calculated_at"
+    t.integer "calculation_version", default: 1, null: false
+    t.datetime "next_refresh_at"
+    t.bigint "requested_revision", default: 0, null: false
+    t.bigint "processed_revision", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_type", "item_id"], name: "index_popularities_on_item", unique: true
+    t.index ["item_type", "item_id"], name: "index_popularities_on_pending_work", where: "(requested_revision > processed_revision)"
+    t.index ["item_type", "next_refresh_at"], name: "index_popularities_on_due_refresh", where: "(next_refresh_at IS NOT NULL)"
+    t.index ["item_type", "score", "item_id"], name: "index_popularities_on_type_and_score", order: { score: :desc }
+    t.check_constraint "calculation_version > 0", name: "popularities_valid_version"
+    t.check_constraint "collection_score >= 0::numeric AND collection_score <> 'NaN'::numeric", name: "popularities_valid_collection_score"
+    t.check_constraint "item_type::text = ANY (ARRAY['Movie'::character varying, 'Show'::character varying, 'Person'::character varying]::text[])", name: "popularities_supported_types"
+    t.check_constraint "processed_revision >= 0 AND requested_revision >= processed_revision", name: "popularities_valid_revisions"
+    t.check_constraint "rating_score >= 0::numeric AND rating_score <> 'NaN'::numeric", name: "popularities_valid_rating_score"
+    t.check_constraint "score >= 0::numeric AND score <> 'NaN'::numeric", name: "popularities_valid_score"
+    t.check_constraint "stack_score >= 0::numeric AND stack_score <> 'NaN'::numeric", name: "popularities_valid_stack_score"
+    t.check_constraint "viewing_score >= 0::numeric AND viewing_score <> 'NaN'::numeric", name: "popularities_valid_viewing_score"
+    t.check_constraint "watchlist_score >= 0::numeric AND watchlist_score <> 'NaN'::numeric", name: "popularities_valid_watchlist_score"
+  end
+
+  create_table "popularity_contributions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "item_type", null: false
+    t.bigint "item_id", null: false
+    t.string "signal", null: false
+    t.datetime "activity_at", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_type", "item_id"], name: "index_popularity_contributions_on_item"
+    t.index ["user_id", "item_type", "item_id", "signal"], name: "index_popularity_contributions_on_user_item_signal", unique: true
+    t.check_constraint "item_type::text = ANY (ARRAY['Movie'::character varying, 'Show'::character varying]::text[])", name: "popularity_contributions_supported_types"
+    t.check_constraint "signal::text = ANY (ARRAY['viewing'::character varying, 'rating'::character varying, 'watchlist'::character varying, 'collection'::character varying, 'stack'::character varying]::text[])", name: "popularity_contributions_supported_signals"
+  end
+
   create_table "ratings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "item_id", null: false
@@ -487,6 +533,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_120000) do
   add_foreign_key "franchise_items", "franchises"
   add_foreign_key "genre_assignments", "genres"
   add_foreign_key "history_items", "users"
+  add_foreign_key "popularity_contributions", "users", on_delete: :cascade
   add_foreign_key "ratings", "users", on_delete: :cascade
   add_foreign_key "releases", "certifications"
   add_foreign_key "releases", "movies"
