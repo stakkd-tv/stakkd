@@ -68,6 +68,36 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "before_destroy :request_popularity_recalculation" do
+    let(:user) { FactoryBot.create(:user) }
+    let(:movie) { FactoryBot.create(:movie) }
+
+    before do
+      FactoryBot.create(:popularity_contribution, user:, item: movie)
+      FactoryBot.create(:popularity_contribution, user:, item: movie, signal: "rating")
+    end
+
+    it "marks each affected title pending once before its contributions are deleted" do
+      unaffected = FactoryBot.create(:movie)
+
+      expect { user.destroy! }.to change { Popularity.find_by!(item: movie).requested_revision }.by(1)
+        .and change { PopularityContribution.where(user:).count }.from(2).to(0)
+
+      expect(Popularity.find_by!(item: unaffected).requested_revision).to eq(0)
+    end
+
+    it "rolls back invalidation and contribution deletion when account deletion rolls back" do
+      User.transaction(requires_new: true) do
+        user.destroy!
+        raise ActiveRecord::Rollback
+      end
+
+      expect(User.exists?(user.id)).to be(true)
+      expect(PopularityContribution.where(user:).count).to eq(2)
+      expect(Popularity.find_by!(item: movie).requested_revision).to eq(0)
+    end
+  end
+
   describe ".confirmed" do
     it "only returns confirmed users" do
       user = FactoryBot.create(:user, :confirmed)

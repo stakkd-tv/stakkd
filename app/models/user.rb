@@ -45,6 +45,7 @@ class User < ApplicationRecord
   validate :username_exclusions
 
   # Callbacks
+  before_destroy :request_popularity_recalculation, prepend: true
   before_validation :normalize_email
   after_create :create_watchlist
 
@@ -99,6 +100,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def request_popularity_recalculation
+    Popularity.request_recalculation_for_contributions(PopularityContribution.where(user_id: id))
+  end
 
   def username_exclusions
     return unless username.present? # Username presence is validated anyway

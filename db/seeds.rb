@@ -1,15 +1,20 @@
-CollectionItem.destroy_all
-CollectionFormat.destroy_all
+ApplicationRecord.transaction do
+  CollectionItem.destroy_all
+  CollectionFormat.destroy_all
 
-Person.delete_all
-Job.delete_all
-Country.delete_all
-Language.delete_all
-Genre.delete_all
-Movie.delete_all
-Session.delete_all
-User.delete_all
-Company.delete_all
+  # Bulk deletes bypass the catalogue and account lifecycle callbacks.
+  Popularity.where(item_type: %w[Movie Person]).delete_all
+  Popularity.request_recalculation_for_contributions(PopularityContribution.all)
+  Person.delete_all
+  Job.delete_all
+  Country.delete_all
+  Language.delete_all
+  Genre.delete_all
+  Movie.delete_all
+  Session.delete_all
+  User.delete_all
+  Company.delete_all
+end
 
 puts "=== Creating collection formats ==="
 CollectionFormat::COMMON_NAMES.each { |name| CollectionFormat.create!(name:) }
