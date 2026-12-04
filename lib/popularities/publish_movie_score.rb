@@ -4,12 +4,14 @@ module Popularities
       @movie = movie
     end
 
-    def call(at: Time.current)
-      # Match the precision of the stored calculation timestamp when comparing retries.
-      at = at.to_time.floor(6)
+    def call(at: nil)
       item = {item_type: "Movie", item_id: @movie.id}
-      popularity = Popularity.find_by!(item)
+      popularity = Popularity.find_by(item)
+      return unless popularity
+
       revision = popularity.requested_revision
+      # Choose the time after reading the revision so newer activity stays pending.
+      at = (at || Time.current).to_time.floor(6)
       score = calculate_score(item, at:)
 
       publish(popularity.id, revision, score)
