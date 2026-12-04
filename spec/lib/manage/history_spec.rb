@@ -41,6 +41,20 @@ module Manage
         travel_to(Time.current)
       end
 
+      it "adds viewing interest and keeps watchlist interest after fulfillment" do
+        movie = FactoryBot.create(:movie)
+        entry = user.watchlist!.add!(movie)
+        watched_at = Time.current.change(usec: 0)
+
+        history.add!(movie, consumed_at: watched_at)
+
+        expect(StackItem.exists?(entry.id)).to be(false)
+        expect(PopularityContribution.where(user:, item: movie)).to contain_exactly(
+          have_attributes(signal: "viewing", active: true, activity_at: watched_at),
+          have_attributes(signal: "watchlist", active: true, activity_at: entry.created_at)
+        )
+      end
+
       it "adds to the users history for each item" do
         subject
         expect(user.history_items.count).to eq 2
@@ -119,6 +133,19 @@ module Manage
           expect(user.history_items).to be_empty
           expect(HistoryItem.count).to eq 1
         end
+
+        it "deactivates viewing and retains fulfilled watchlist interest" do
+          movie = FactoryBot.create(:movie)
+          user.watchlist!.add!(movie)
+          history.add!(movie, consumed_at: 1.day.ago)
+
+          history.remove_all(movie)
+
+          expect(PopularityContribution.where(user:, item: movie)).to contain_exactly(
+            have_attributes(signal: "viewing", active: false),
+            have_attributes(signal: "watchlist", active: true)
+          )
+        end
       end
 
       context "when item is an episode" do
@@ -170,6 +197,27 @@ module Manage
           expect(user.history_items).to be_empty
           expect(HistoryItem.count).to eq 1
         end
+      end
+    end
+
+    describe "#remove_entry!" do
+      it "restores the previous watch as the viewing contribution" do
+        movie = FactoryBot.create(:movie)
+        older = 2.days.ago.change(usec: 0)
+        history.add!(movie, consumed_at: older)
+        history.add!(movie, consumed_at: 1.day.ago)
+
+        history.remove_entry!(user.history_items.where(item: movie).recently_consumed.first.id)
+
+        expect(PopularityContribution.find_by!(user:, item: movie, signal: "viewing"))
+          .to have_attributes(active: true, activity_at: older)
+      end
+
+      it "leaves another user's history entry alone" do
+        entry = FactoryBot.create(:history_item)
+
+        expect { history.remove_entry!(entry.id) }.to raise_error(ActiveRecord::RecordNotFound)
+        expect(HistoryItem.exists?(entry.id)).to be(true)
       end
     end
 

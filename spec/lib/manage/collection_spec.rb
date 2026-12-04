@@ -121,6 +121,13 @@ RSpec.describe Manage::Collection do
     it "rejects a nonpersisted owner" do
       expect { described_class.new(User.new).add!(movie) }.to raise_error(ArgumentError)
     end
+
+    it "records movie ownership as a contribution" do
+      entry = manager.add!(movie).first
+
+      expect(PopularityContribution.find_by!(user:, item: movie, signal: "collection"))
+        .to have_attributes(active: true, activity_at: entry.created_at)
+    end
   end
 
   describe "#remove_formats!" do

@@ -30,6 +30,7 @@ module Manage
             CollectionItemFormat.find_or_create_by!(collection_item: entry, collection_format: format)
           end
         end
+        sync_movie_contribution(record)
         entries
       end
     end
@@ -47,6 +48,7 @@ module Manage
       validate_record!(record)
       mutate do
         entries_for(record).delete_all
+        sync_movie_contribution(record)
         CollectionFormat.prune_unused_for(user.id)
       end
     end
@@ -64,6 +66,12 @@ module Manage
     end
 
     private
+
+    def sync_movie_contribution(record)
+      return unless record.is_a?(Movie)
+
+      Popularities::MovieContributions.new(user_id: user.id, movie_id: record.id).sync!(:collection)
+    end
 
     def mutate(&block)
       raise ArgumentError, "A persisted user is required" unless user&.persisted?

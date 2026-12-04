@@ -102,6 +102,9 @@ class User < ApplicationRecord
   private
 
   def request_popularity_recalculation
+    # Wait for any activity write to finish before finding the movies this account affected.
+    # Keep new writes waiting until the account and its contributions are deleted.
+    User.lock.where(id:).pick(:id)
     Popularity.request_recalculation_for_contributions(PopularityContribution.where(user_id: id))
   end
 

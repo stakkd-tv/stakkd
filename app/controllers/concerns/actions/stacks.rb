@@ -26,7 +26,7 @@ module Actions
       stack = current_user.stacks.includes(:stack_items).find_by(id: params[:stack_id])
       return render json: {success: false, errors: ["Stack not found"]}, status: 404 unless stack
 
-      stack.remove!(record)
+      stack.remove_media!(record)
       render json: {success: true, stacks_for_this_record: record.user_stacks(current_user)}
     rescue
       render json: {success: false, errors: ["Failed to remove from stack"]}, status: 422
@@ -51,7 +51,7 @@ module Actions
 
     def remove_from_watchlist
       watchlist = current_user.watchlist!
-      watchlist.remove!(record)
+      watchlist.remove_media!(record)
       render json: {success: true}
     rescue ActiveRecord::RecordNotFound
       # We should only hit this if the item is not in the user's
