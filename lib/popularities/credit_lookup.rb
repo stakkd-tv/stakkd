@@ -3,23 +3,11 @@ module Popularities
   # person once even when several cast and crew records qualify.
   class CreditLookup
     def title_keys_for(person)
-      cast = CastMember.where(person:)
-      crew = eligible_crew.where(person:)
-      regulars = cast.where(record_type: "Season")
-        .joins("INNER JOIN seasons ON seasons.id = cast_members.record_id")
-      episode_crew = crew.where(record_type: "Episode")
-        .joins("INNER JOIN episodes ON episodes.id = crew_members.record_id")
-        .joins("INNER JOIN seasons ON seasons.id = episodes.season_id")
+      Person.with_connection { |connection| connection.select_rows(eligible_title_sql(person)) }
+    end
 
-      # Use the same parent-show mapping as Source#title_key, in SQL.
-      titles = [
-        direct_titles(cast),
-        direct_titles(crew),
-        regulars.select("'Show' AS item_type", "seasons.show_id AS item_id"),
-        episode_crew.select("'Show' AS item_type", "seasons.show_id AS item_id")
-      ]
-
-      Person.with_connection { |connection| connection.select_rows(union(titles)) }
+    def title_popularities_for(person)
+      Popularity.where("(item_type, item_id) IN (#{eligible_title_sql(person)})")
     end
 
     def people_for(title)
@@ -39,6 +27,24 @@ module Popularities
     end
 
     private
+
+    def eligible_title_sql(person)
+      cast = CastMember.where(person:)
+      crew = eligible_crew.where(person:)
+      regulars = cast.where(record_type: "Season")
+        .joins("INNER JOIN seasons ON seasons.id = cast_members.record_id")
+      episode_crew = crew.where(record_type: "Episode")
+        .joins("INNER JOIN episodes ON episodes.id = crew_members.record_id")
+        .joins("INNER JOIN seasons ON seasons.id = episodes.season_id")
+
+      # Use the same parent-show mapping as Source#title_key, in SQL.
+      union([
+        direct_titles(cast),
+        direct_titles(crew),
+        regulars.select("'Show' AS item_type", "seasons.show_id AS item_id"),
+        episode_crew.select("'Show' AS item_type", "seasons.show_id AS item_id")
+      ])
+    end
 
     def direct_titles(credits)
       credits.where(record_type: Source::TITLE_TYPES).select(:record_type, :record_id)
