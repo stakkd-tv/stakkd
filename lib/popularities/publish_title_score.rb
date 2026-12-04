@@ -1,11 +1,11 @@
 module Popularities
-  class PublishMovieScore
-    def initialize(movie)
-      @movie = movie
+  class PublishTitleScore
+    def initialize(title)
+      @title = title
     end
 
     def call(at: nil)
-      item = {item_type: "Movie", item_id: @movie.id}
+      item = {item_type: @title.class.polymorphic_name, item_id: @title.id}
       popularity = Popularity.find_by(item)
       return unless popularity
 

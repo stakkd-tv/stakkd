@@ -23,7 +23,7 @@ class UpdateMoviePopularitiesJob < ApplicationJob
       Movie.where(id: batch.map(&:item_id)).each do |movie|
         # Report the failed movie's ID and continue. The next run can try that movie again.
         Rails.error.handle(context: {movie_id: movie.id}) do
-          Popularities::PublishMovieScore.new(movie).call
+          Popularities::PublishTitleScore.new(movie).call
         end
       end
     end

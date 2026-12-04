@@ -34,12 +34,17 @@ RSpec.describe Popularities::Activity do
       end
     end
 
-    it "requires viewing evidence to use a movie or episode" do
-      %w[Show Season].each do |type|
-        record = Popularities::Source.new(item_type: type, item_id: 1, show_id: 1)
-        expect { described_class.new(source: record, user_id: 1, signal: :viewing, activity_at: now) }
-          .to raise_error(ArgumentError, /movie or episode/)
-      end
+    it "rejects season viewing evidence" do
+      season = Popularities::Source.new(item_type: "Season", item_id: 1, show_id: 1)
+      expect { described_class.new(source: season, user_id: 1, signal: :viewing, activity_at: now) }
+        .to raise_error(ArgumentError, /movie, show, or episode/)
+    end
+
+    it "accepts episode viewing already rolled up to a show" do
+      show = Popularities::Source.new(item_type: "Show", item_id: 1)
+      activity = described_class.new(source: show, user_id: 1, signal: :viewing, activity_at: now)
+
+      expect(activity.source).to eq(show)
     end
 
     it "accepts episode viewing evidence" do
