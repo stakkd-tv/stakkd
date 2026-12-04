@@ -1,4 +1,6 @@
 class CastMember < ApplicationRecord
+  include UpdatesPersonPopularity
+
   acts_as_list scope: :record
 
   # Associations

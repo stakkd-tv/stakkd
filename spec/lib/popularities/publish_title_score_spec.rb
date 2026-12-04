@@ -145,5 +145,38 @@ RSpec.describe Popularities::PublishTitleScore do
 
       expect(popularity.reload).to have_attributes(score: 0, processed_revision: 0, requested_revision: 1)
     end
+
+    it "marks eligible people once when the total changes and skips an unchanged total" do
+      person = FactoryBot.create(:person)
+      FactoryBot.create(:cast_member, record: movie, person:)
+      FactoryBot.create(:crew_member, record: movie, person:, job: FactoryBot.create(:job, name: "Director"))
+      ineligible = FactoryBot.create(:crew_member, record: movie)
+      affected = Popularity.find_by!(item: person)
+      unaffected = Popularity.find_by!(item_id: ineligible.person_id, item_type: "Person")
+      add_contribution
+
+      expect { publisher.call(at:) }.to change { affected.reload.requested_revision }.by(1)
+      expect(unaffected.reload.requested_revision).to eq(0)
+
+      popularity.update!(viewing_score: 0)
+      expect { publisher.call(at: at + Rational(1, 1_000_000)) }.not_to change { affected.reload.requested_revision }
+      expect(popularity.reload.viewing_score).to eq(3)
+
+      expect { publisher.call(at: at + 180.days) }.to change { affected.reload.requested_revision }.by(1)
+    end
+
+    it "rolls back the request for credited people when the title publish rolls back" do
+      credit = FactoryBot.create(:cast_member, record: movie)
+      affected = Popularity.find_by!(item_type: "Person", item_id: credit.person_id)
+      add_contribution
+
+      expect {
+        Popularity.transaction(requires_new: true) do
+          publisher.call(at:)
+          raise ActiveRecord::Rollback
+        end
+      }.not_to change { affected.reload.requested_revision }
+      expect(popularity.reload.score).to eq(0)
+    end
   end
 end
