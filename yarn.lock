@@ -1086,7 +1086,7 @@ __metadata:
     marked: "npm:^18.2.1"
     marked-inline-spoilers: "npm:^1.0.1"
     sanitize-html: "npm:^2.18.2"
-    slim-select: "npm:^4.6.4"
+    slim-select: "npm:^4.7.0"
     sortablejs: "npm:^1.15.7"
     tabulator-tables: "npm:^6.7.1"
     tailwindcss: "npm:^4.3.5"
@@ -2510,9 +2510,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"slim-select@npm:^4.6.4":
-  version: 4.6.4
-  resolution: "slim-select@npm:4.6.4"
+"slim-select@npm:^4.7.0":
+  version: 4.7.0
+  resolution: "slim-select@npm:4.7.0"
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -2524,7 +2524,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10c0/7d2f2ec18513bea34eb267e595cd214d0d72554ccf4c42f1b3ca904a4137c599aa36f0428b00ee39866a9441e18224be238a8125a85e85b6731ccafcd363948b
+  checksum: 10c0/b38b3a937b36ee46f7b57582708de8b32d73ac48ef1bd5babee431fd1f10dd3312ffc9df3e1216d4d91c38528ea441eec9d13f1c16798cdf34664a95b1384771
   languageName: node
   linkType: hard
 
