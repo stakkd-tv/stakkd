@@ -29,6 +29,22 @@ RSpec.describe Popularity, type: :model do
     end
   end
 
+  describe ".request_recalculation_for_contributions" do
+    it "increments each matched title once and leaves other titles alone" do
+      owner = FactoryBot.create(:user)
+      matched = FactoryBot.create(:popularity)
+      unaffected = FactoryBot.create(:popularity)
+      FactoryBot.create(:popularity_contribution, user: owner, item: matched.item)
+      FactoryBot.create(:popularity_contribution, user: owner, item: matched.item, signal: "rating")
+      FactoryBot.create(:popularity_contribution, item: unaffected.item)
+
+      described_class.request_recalculation_for_contributions(PopularityContribution.where(user: owner))
+
+      expect(matched.reload.requested_revision).to eq(1)
+      expect(unaffected.reload.requested_revision).to eq(0)
+    end
+  end
+
   describe "#request_recalculation!" do
     it "increments the stored revision for each request even from stale instances" do
       popularity = FactoryBot.create(:popularity)

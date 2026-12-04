@@ -8,6 +8,11 @@ class Popularity < ApplicationRecord
 
   scope :pending, -> { where("popularities.requested_revision > popularities.processed_revision") }
 
+  def self.request_recalculation_for_contributions(contributions)
+    where("(item_type, item_id) IN (#{contributions.select(:item_type, :item_id).to_sql})")
+      .update_all("requested_revision = requested_revision + 1")
+  end
+
   # Scope each UPDATE to this row so PostgreSQL uses the stored revisions
   # atomically, even when this instance is stale. No extra SELECT is needed.
   def request_recalculation!
