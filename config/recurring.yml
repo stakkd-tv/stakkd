@@ -5,6 +5,9 @@ default: &default
   auto_purge:
     class: AutoPurgeJob
     schedule: every hour
+  update_movie_popularities:
+    class: UpdateMoviePopularitiesJob
+    schedule: every 5 minutes
   prune_unconfirmed_users:
     class: PruneUnconfirmedUsersJob
     schedule: every day at noon
