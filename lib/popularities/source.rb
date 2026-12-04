@@ -2,6 +2,8 @@ module Popularities
   # Identifies the record an action or credit belongs to and its scoring title.
   # For seasons and episodes, callers supply the parent show's ID.
   class Source < Data.define(:item_type, :item_id, :show_id)
+    TITLE_TYPES = %w[Movie Show].freeze
+
     def self.for_item(item_type:, item_id:)
       # Activity rows already carry the type and ID. Resolve the parent ID
       # directly so callers can use this with strict-loaded records.
@@ -28,10 +30,7 @@ module Popularities
     end
 
     def title_key
-      case item_type
-      when "Movie", "Show" then [item_type, item_id]
-      else ["Show", show_id]
-      end
+      TITLE_TYPES.include?(item_type) ? [item_type, item_id] : ["Show", show_id]
     end
   end
 end
