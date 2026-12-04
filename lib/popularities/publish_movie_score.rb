@@ -1,0 +1,57 @@
+module Popularities
+  class PublishMovieScore
+    def initialize(movie)
+      @movie = movie
+    end
+
+    def call(at: Time.current)
+      # Match the precision of the stored calculation timestamp when comparing retries.
+      at = at.to_time.floor(6)
+      item = {item_type: "Movie", item_id: @movie.id}
+      popularity = Popularity.find_by!(item)
+      revision = popularity.requested_revision
+      score = calculate_score(item, at:)
+
+      publish(popularity.id, revision, score)
+    end
+
+    private
+
+    def calculate_score(item, at:)
+      source = Source.new(**item)
+      cutoff = at - Rules::EXPIRY_DAYS * Rules::SECONDS_PER_DAY
+      activities = PopularityContribution.where(**item, active: true, activity_at: cutoff..at)
+        .pluck(:user_id, :signal, :activity_at)
+        .map do |user_id, signal, activity_at|
+          Activity.new(source:, user_id:, signal: signal.to_sym, activity_at:)
+        end
+
+      TitleScore.new(title: source, activities:, at:).calculate
+    end
+
+    def publish(id, revision, score)
+      Popularity.transaction do
+        popularity = Popularity.lock.find_by(id:)
+        next unless popularity
+        next if superseded?(popularity, revision, score.fetch(:calculated_at))
+
+        # Use the revision read before calculation so any new request stays pending.
+        next_refresh_at = score[:calculated_at] + 1.hour if score[:score].positive?
+        popularity.update!(
+          **score,
+          processed_revision: revision,
+          next_refresh_at:
+        )
+        popularity
+      end
+    end
+
+    def superseded?(popularity, revision, at)
+      return true if popularity.processed_revision > revision
+      return false unless popularity.calculated_at
+
+      popularity.calculated_at > at ||
+        (popularity.calculated_at == at && popularity.processed_revision == revision)
+    end
+  end
+end
