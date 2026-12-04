@@ -88,6 +88,21 @@ RSpec.describe Show, type: :model do
     end
   end
 
+  describe "destroy" do
+    it "marks season regulars pending when their show is destroyed" do
+      show = FactoryBot.create(:show)
+      season = FactoryBot.create(:season, show:)
+      credit = FactoryBot.create(:cast_member, record: season)
+      popularity = Popularity.find_by!(item_type: "Person", item_id: credit.person_id)
+      # The existing season teardown loads its own dependent associations.
+      ActiveRecord::Associations::Preloader.new(records: [show], associations: :seasons).call
+      show.seasons.each { |record| record.strict_loading!(false) }
+
+      expect { show.destroy! }.to change { popularity.reload.requested_revision }.by(1)
+      expect(CastMember.exists?(credit.id)).to be(false)
+    end
+  end
+
   it_behaves_like "a slugified model", :show, :translated_title
 
   describe ".inheritance_column" do

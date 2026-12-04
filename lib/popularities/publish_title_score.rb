@@ -44,6 +44,10 @@ module Popularities
           processed_revision: revision,
           next_refresh_at:
         )
+        if popularity.saved_change_to_score?
+          people = CreditLookup.new.people_for(@title)
+          Popularity.request_recalculation_for_people(people.select(:id))
+        end
         popularity
       end
     end
