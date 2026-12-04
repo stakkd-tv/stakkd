@@ -72,6 +72,15 @@ RSpec.describe "Users::StackItems", type: :request do
       end
 
       context "when the request is HTML" do
+        it "deactivates popularity when removing the final movie placement" do
+          movie = FactoryBot.create(:movie)
+          entry = stack.add!(movie)
+          contribution = PopularityContribution.find_by!(user:, item: movie, signal: "stack")
+
+          expect { delete user_stack_stack_item_path(user, stack, entry) }
+            .to change { contribution.reload.active }.from(true).to(false)
+        end
+
         it "deletes the stack item" do
           perform
           expect(StackItem.count).to eq(0)

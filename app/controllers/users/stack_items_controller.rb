@@ -4,7 +4,7 @@ class Users::StackItemsController < Users::BaseController
   before_action :set_stack_item
 
   def destroy
-    @stack_item.destroy
+    @stack.remove_stack_item(@stack_item)
     respond_to do |format|
       format.html { redirect_to user_stack_path(@stack, user_id: @stack.user) }
       format.json { render json: {success: true} }

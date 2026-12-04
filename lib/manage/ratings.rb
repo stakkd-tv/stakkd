@@ -19,6 +19,7 @@ module Manage
 
         rating ||= ratings.build
         rating.update!(score:)
+        sync_movie_contribution(item)
         rating
       end
     end
@@ -27,7 +28,9 @@ module Manage
       validate_context!(item)
 
       @user.with_lock do
-        ratings_for(item).delete_all
+        removed = ratings_for(item).delete_all
+        sync_movie_contribution(item) if removed.positive?
+        removed
       end
     end
 
@@ -40,6 +43,12 @@ module Manage
     end
 
     private
+
+    def sync_movie_contribution(item)
+      return unless item.is_a?(Movie)
+
+      Popularities::MovieContributions.new(user_id: @user.id, movie_id: item.id).sync!(:rating)
+    end
 
     def ratings_for(item)
       @user.ratings.where(item:)

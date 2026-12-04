@@ -1,6 +1,6 @@
 module Popularities
   # A snapshot of evidence, not an Active Record model.
-  # Viewing uses consumed_at; other signals use their first accepted timestamp.
+  # Viewing uses consumed_at; other signals use the start of their current contribution.
   # Inactive evidence preserves that timestamp but contributes no points.
   class Activity < Data.define(:source, :user_id, :signal, :activity_at, :active)
     def initialize(source:, user_id:, signal:, activity_at:, active: true)

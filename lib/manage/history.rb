@@ -11,16 +11,23 @@ module Manage
     def add!(item, consumed_at:)
       # TODO: Protect against nil user?
       # TODO: Protect against unreleased items?
-      items = item.tracking_items
-      items.each_slice(BATCH_SIZE) do |batch|
-        insert_batch(batch, consumed_at)
+      with_history_popularity_update(item.class.polymorphic_name, item.id) do
+        item.tracking_items.each_slice(BATCH_SIZE) do |batch|
+          insert_batch(batch, consumed_at)
+        end
+        remove_related_items_from_watchlist(item)
       end
-      remove_related_items_from_watchlist(item)
     end
 
     def remove_all(item)
-      items = item.tracking_items
-      HistoryItem.where(user:, item: items).delete_all
+      with_history_popularity_update(item.class.polymorphic_name, item.id) do
+        HistoryItem.where(user:, item: item.tracking_items).delete_all
+      end
+    end
+
+    def remove_entry!(id)
+      entry = user.history_items.find(id)
+      with_history_popularity_update(entry.item_type, entry.item_id) { entry.destroy! }
     end
 
     def status_for(item)
@@ -38,6 +45,16 @@ module Manage
     end
 
     private
+
+    def with_history_popularity_update(item_type, item_id)
+      return yield unless item_type == "Movie"
+
+      user.with_lock do
+        result = yield
+        Popularities::MovieContributions.new(user_id: user.id, movie_id: item_id).sync!(:viewing)
+        result
+      end
+    end
 
     def insert_batch(batch, consumed_at)
       current_time = Time.current

@@ -38,21 +38,10 @@ module Popularities
     end
 
     def contribution_time(evidence, signal)
-      dated_evidence = evidence.select { |activity| @decay.valid_time?(activity.activity_at) }
+      timestamps = evidence.select(&:active).map(&:activity_at).select { |timestamp| @decay.valid_time?(timestamp) }
 
-      if signal == :viewing
-        # Rewatches renew interest; deleted watches must not mask an older watch.
-        dated_evidence.select(&:active).map(&:activity_at).max
-      else
-        # Current membership supports the retained timestamp even when the
-        # active entry's date is unknown. Removals and re-additions do not renew it.
-        has_support = evidence.any? do |activity|
-          activity.active && (activity.activity_at.nil? || @decay.valid_time?(activity.activity_at))
-        end
-        return unless has_support
-
-        dated_evidence.map(&:activity_at).min
-      end
+      # Multiple active entries for a show still produce a single contribution.
+      (signal == :viewing) ? timestamps.max : timestamps.min
     end
   end
 end
