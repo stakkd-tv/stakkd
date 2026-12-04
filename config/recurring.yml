@@ -8,6 +8,9 @@ default: &default
   update_movie_popularities:
     class: UpdateMoviePopularitiesJob
     schedule: every 5 minutes
+  update_show_popularities:
+    class: UpdateShowPopularitiesJob
+    schedule: every 5 minutes
   prune_unconfirmed_users:
     class: PruneUnconfirmedUsersJob
     schedule: every day at noon
