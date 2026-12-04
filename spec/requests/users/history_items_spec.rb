@@ -20,6 +20,16 @@ RSpec.describe "Users::HistoryItems", type: :request do
       expect(response.parsed_body).to eq({"success" => true})
     end
 
+    it "deactivates the viewing contribution when deleting the only qualifying watch" do
+      movie = FactoryBot.create(:movie)
+      Manage::History.new(user).add!(movie, consumed_at: Time.current)
+      entry = user.history_items.find_by!(item: movie)
+      contribution = PopularityContribution.find_by!(user:, item: movie, signal: "viewing")
+
+      expect { delete user_history_item_path(user, entry) }
+        .to change { contribution.reload.active }.from(true).to(false)
+    end
+
     it "rejects deletion through another user's history" do
       item = FactoryBot.create(:history_item)
 

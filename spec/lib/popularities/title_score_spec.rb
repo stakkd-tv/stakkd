@@ -90,35 +90,26 @@ RSpec.describe Popularities::TitleScore do
       expect(calculate([activity(signal: :watchlist, active: false)])[:score]).to eq(0)
     end
 
-    it "replaces removed watchlist points with viewing points after watching" do
-      evidence = [activity(signal: :watchlist, active: false), activity]
-      expect(calculate(evidence)).to include(score: 3, watchlist_score: 0, viewing_score: 3)
+    it "counts fulfilled watchlist interest alongside viewing" do
+      evidence = [activity(signal: :watchlist), activity]
+      expect(calculate(evidence)).to include(score: 4, watchlist_score: 1, viewing_score: 3)
     end
 
     %i[rating watchlist collection stack].each do |signal|
-      it "does not refresh #{signal} interest on edits, duplicates, or re-addition" do
+      it "counts a renewed #{signal} contribution once and ignores the inactive one" do
         original = activity(signal:, time: now - 14 * 86_400, active: false)
         readded = activity(signal:)
-        expected = Popularities::Rules::WEIGHTS.fetch(signal) / 2.0
+        expected = Popularities::Rules::WEIGHTS.fetch(signal)
 
         expect(calculate([readded, original, readded])[:score]).to eq(expected)
         expect(calculate([original])[:score]).to eq(0)
-      end
-
-      it "uses the retained #{signal} timestamp when a mapped active entry is undated" do
-        original = activity(signal:, record: show, time: now - 14 * 86_400, active: false)
-        remaining = activity(signal:, record: source("Episode", 100, show_id: 1), time: nil)
-        expected = Popularities::Rules::WEIGHTS.fetch(signal) / 2.0
-
-        expect(calculate([original, remaining], title: show)[:score]).to eq(expected)
-        expect(calculate([remaining], title: show)[:score]).to eq(0)
       end
 
       it "does not reactivate #{signal} interest from a future-dated entry" do
         original = activity(signal:, time: now - 14 * 86_400, active: false)
         future = activity(signal:, time: now + 86_400)
         current = activity(signal:)
-        expected = Popularities::Rules::WEIGHTS.fetch(signal) / 2.0
+        expected = Popularities::Rules::WEIGHTS.fetch(signal)
 
         expect(calculate([original, future])[:score]).to eq(0)
         expect(calculate([future])[:score]).to eq(0)
@@ -126,12 +117,12 @@ RSpec.describe Popularities::TitleScore do
       end
     end
 
-    it "does not refresh expired non-viewing interest by re-adding it" do
+    it "renews expired watchlist interest when an item is re-added" do
       evidence = [
         activity(signal: :watchlist, time: now - 180 * 86_400, active: false),
         activity(signal: :watchlist)
       ]
-      expect(calculate(evidence)[:score]).to eq(0)
+      expect(calculate(evidence)[:score]).to eq(1)
     end
 
     it "decays without any new activity and eventually reaches exactly zero" do

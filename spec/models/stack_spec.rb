@@ -144,11 +144,11 @@ RSpec.describe Stack, type: :model do
     end
   end
 
-  describe "#remove!" do
+  describe "#remove_media!" do
     let(:stack) { FactoryBot.create(:stack) }
     let(:item) { FactoryBot.create(:movie) }
 
-    subject { stack.remove!(item) }
+    subject { stack.remove_media!(item) }
 
     context "when the item is in the stack" do
       it "removes the item from the stack" do
@@ -163,6 +163,18 @@ RSpec.describe Stack, type: :model do
       it "raises an error" do
         expect { subject }.to raise_error(ActiveRecord::RecordNotFound)
       end
+    end
+  end
+
+  describe "#remove_stack_item" do
+    it "removes the placement and deactivates its popularity contribution" do
+      stack = FactoryBot.create(:stack)
+      movie = FactoryBot.create(:movie)
+      entry = stack.add!(movie)
+      contribution = PopularityContribution.find_by!(item: movie, user_id: stack.user_id, signal: "stack")
+
+      expect { stack.remove_stack_item(entry) }.to change { contribution.reload.active }.from(true).to(false)
+      expect(StackItem.exists?(entry.id)).to be(false)
     end
   end
 
@@ -187,9 +199,10 @@ RSpec.describe Stack, type: :model do
       expect(stack.official?).to be true
     end
 
-    it "returns false for user stacks" do
-      stack = Stack.new(user: FactoryBot.create(:user))
+    it "returns false for user stacks without loading the owner" do
+      stack = FactoryBot.create(:stack).reload
       expect(stack.official?).to be false
+      expect(stack.association(:user)).not_to be_loaded
     end
   end
 end

@@ -77,6 +77,14 @@ RSpec.describe Manage::Ratings do
 
       expect(manager.set!(specials.reload, score: 8).item).to eq(specials)
     end
+
+    it "records a movie rating contribution" do
+      movie = FactoryBot.create(:movie, :with_release_date)
+      rating = manager.set!(movie, score: 8)
+
+      expect(PopularityContribution.find_by!(user:, item: movie, signal: "rating"))
+        .to have_attributes(active: true, activity_at: rating.created_at)
+    end
   end
 
   describe "#remove!" do
