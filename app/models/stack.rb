@@ -86,11 +86,13 @@ class Stack < ApplicationRecord
   private
 
   def with_stack_popularity_update(item_type, item_id)
-    return yield unless item_type == "Movie" && !official? && popularity_signal
+    return yield if official? || !popularity_signal
 
     User.find(user_id).with_lock do
+      source = Popularities::Source.for_item(item_type:, item_id:)
+      contributions = Popularities::TitleContributions.for_source(source, user_id:)
       result = yield
-      sync_stack_popularity(item_id)
+      contributions.sync!(popularity_signal)
       result
     end
   end
@@ -100,15 +102,18 @@ class Stack < ApplicationRecord
     return yield if destroyed_by_association || official? || !popularity_signal
 
     User.find(user_id).with_lock do
-      movie_ids = stack_items.where(item_type: "Movie").distinct.pluck(:item_id)
+      sources = stack_items.distinct.pluck(:item_type, :item_id).map do |item_type, item_id|
+        Popularities::Source.for_item(item_type:, item_id:)
+      end
       result = yield
-      movie_ids.each { |movie_id| sync_stack_popularity(movie_id) } if destroyed?
+      if destroyed?
+        sources.uniq(&:title_key).each do |source|
+          Popularities::TitleContributions.for_source(source, user_id:)
+            .sync!(popularity_signal)
+        end
+      end
       result
     end
-  end
-
-  def sync_stack_popularity(item_id)
-    Popularities::MovieContributions.new(user_id:, movie_id: item_id).sync!(popularity_signal)
   end
 
   def popularity_signal

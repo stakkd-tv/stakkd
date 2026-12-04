@@ -19,7 +19,7 @@ module Manage
 
         rating ||= ratings.build
         rating.update!(score:)
-        sync_movie_contribution(item)
+        sync_popularity(item)
         rating
       end
     end
@@ -29,7 +29,7 @@ module Manage
 
       @user.with_lock do
         removed = ratings_for(item).delete_all
-        sync_movie_contribution(item) if removed.positive?
+        sync_popularity(item) if removed.positive?
         removed
       end
     end
@@ -44,10 +44,9 @@ module Manage
 
     private
 
-    def sync_movie_contribution(item)
-      return unless item.is_a?(Movie)
-
-      Popularities::MovieContributions.new(user_id: @user.id, movie_id: item.id).sync!(:rating)
+    def sync_popularity(item)
+      source = Popularities::Source.for_item(item_type: item.class.polymorphic_name, item_id: item.id)
+      Popularities::TitleContributions.for_source(source, user_id: @user.id).sync!(:rating)
     end
 
     def ratings_for(item)

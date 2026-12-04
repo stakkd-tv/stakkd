@@ -120,11 +120,31 @@ RSpec.describe Stack, type: :model do
     end
   end
 
-  describe "add!" do
+  shared_context "with a show and its descendants" do
+    let(:show) { FactoryBot.create(:show, :with_premiere_date) }
+    let(:season) { show.seasons_without_specials.first }
+    let(:episode) { season.episodes.first }
+  end
+
+  describe "#add!" do
     let(:stack) { FactoryBot.create(:stack) }
     let(:item) { FactoryBot.create(:movie) }
 
     subject { stack.add!(item, added_at: DateTime.new(2026, 1, 1, 10)) }
+
+    context "when adding show activity to a watchlist" do
+      include_context "with a show and its descendants"
+      let(:stack) { FactoryBot.create(:user).watchlist! }
+
+      %i[show season episode].each do |level|
+        it "records parent show watchlist interest for a #{level}" do
+          placement = stack.add!(public_send(level))
+
+          expect(PopularityContribution.find_by!(item: show, user_id: stack.user_id, signal: "watchlist"))
+            .to have_attributes(active: true, activity_at: placement.created_at)
+        end
+      end
+    end
 
     context "when the item is not in the stack" do
       it "adds the item to the stack" do
@@ -167,6 +187,18 @@ RSpec.describe Stack, type: :model do
   end
 
   describe "#remove_stack_item" do
+    include_context "with a show and its descendants"
+
+    %i[show season episode].each do |level|
+      it "deactivates parent show interest when the final placement is a #{level}" do
+        stack = FactoryBot.create(:stack)
+        entry = stack.add!(public_send(level))
+        contribution = PopularityContribution.find_by!(item: show, user_id: stack.user_id, signal: "stack")
+
+        expect { stack.remove_stack_item(entry) }.to change { contribution.reload.active }.from(true).to(false)
+      end
+    end
+
     it "removes the placement and deactivates its popularity contribution" do
       stack = FactoryBot.create(:stack)
       movie = FactoryBot.create(:movie)
@@ -175,6 +207,20 @@ RSpec.describe Stack, type: :model do
 
       expect { stack.remove_stack_item(entry) }.to change { contribution.reload.active }.from(true).to(false)
       expect(StackItem.exists?(entry.id)).to be(false)
+    end
+  end
+
+  describe "around_destroy :update_popularity_after_stack_removal" do
+    include_context "with a show and its descendants"
+
+    it "deactivates the shared show contribution and marks it pending once" do
+      stack = FactoryBot.create(:stack)
+      [show, season, episode].each { |record| stack.add!(record) }
+      contribution = PopularityContribution.find_by!(item: show, user_id: stack.user_id, signal: "stack")
+      popularity = Popularity.find_by!(item: show)
+
+      expect { stack.destroy! }.to change { contribution.reload.active }.from(true).to(false)
+        .and change { popularity.reload.requested_revision }.by(1)
     end
   end
 

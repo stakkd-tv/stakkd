@@ -1,6 +1,8 @@
 require "rails_helper"
 
-RSpec.describe Popularities::PublishMovieScore do
+RSpec.describe Popularities::PublishTitleScore do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe "#call" do
     let(:movie) { FactoryBot.create(:movie) }
     let(:popularity) { Popularity.find_by!(item: movie) }
@@ -9,6 +11,43 @@ RSpec.describe Popularities::PublishMovieScore do
 
     def add_contribution(**attributes)
       FactoryBot.create(:popularity_contribution, item: movie, activity_at: at, **attributes)
+    end
+
+    context "with a show" do
+      let(:show) { FactoryBot.create(:show) }
+
+      it "publishes one viewing component for a bulk watch and preserves fulfilled watchlist interest" do
+        season = FactoryBot.create(:season, show:)
+        FactoryBot.create(:episode, season:, original_air_date: at.to_date - 2)
+        FactoryBot.create(:episode, season:, number: 2, original_air_date: at.to_date - 1)
+        user = FactoryBot.create(:user)
+        FactoryBot.create(:popularity_contribution, item: movie, activity_at: at)
+
+        travel_to(at) do
+          user.watchlist!.add!(show)
+          Manage::History.new(user).add!(show, consumed_at: Time.current)
+          described_class.new(show).call
+        end
+
+        show_popularity = Popularity.find_by!(item: show)
+        expect(user.history_items.count).to eq(2)
+        expect(show_popularity).to have_attributes(
+          score: 4, viewing_score: 3, watchlist_score: 1,
+          calculated_at: at, next_refresh_at: at + 1.hour, processed_revision: 2
+        )
+        expect(Show.with_popularity.find(show.id).popularity_score).to eq(4)
+        expect(popularity.reload.calculated_at).to be_nil
+      end
+
+      it "clears a show's score and refresh schedule when its activity expires" do
+        FactoryBot.create(:popularity_contribution, item: show, activity_at: at)
+        show_publisher = described_class.new(show)
+        show_publisher.call(at:)
+
+        expect(show_publisher.call(at: at + 180.days)).to have_attributes(
+          score: 0, viewing_score: 0, next_refresh_at: nil
+        )
+      end
     end
 
     it "publishes the weighted score and components, acknowledges work, and schedules decay" do

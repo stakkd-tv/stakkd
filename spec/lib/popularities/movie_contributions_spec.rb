@@ -18,9 +18,9 @@ RSpec.describe Popularities::MovieContributions do
 
   describe "#sync!" do
     it "raises for an unknown signal" do
-      capture = described_class.new(user_id: user.id, movie_id: movie.id)
+      contributions = described_class.new(user_id: user.id, movie_id: movie.id)
 
-      expect { capture.sync!(:favorite) }.to raise_error(ArgumentError, /Unknown popularity signal/)
+      expect { contributions.sync!(:favorite) }.to raise_error(ArgumentError, /Unknown popularity signal/)
     end
 
     it "keeps fulfilled watchlist interest alongside viewing and restores the previous watch on deletion" do
