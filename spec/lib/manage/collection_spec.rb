@@ -20,6 +20,12 @@ RSpec.describe Manage::Collection do
     let!(:special) { FactoryBot.create(:episode, season: specials, original_air_date: Date.yesterday) }
   end
 
+  shared_context "with a released show for popularity" do
+    let(:show) { FactoryBot.create(:show, :with_premiere_date) }
+    let(:season) { show.seasons_without_specials.first }
+    let(:episode) { season.episodes.first }
+  end
+
   describe "#initialize" do
     it "accepts the collection owner" do
       expect(described_class.new(user).user).to eq(user)
@@ -128,6 +134,19 @@ RSpec.describe Manage::Collection do
       expect(PopularityContribution.find_by!(user:, item: movie, signal: "collection"))
         .to have_attributes(active: true, activity_at: entry.created_at)
     end
+
+    context "with activity on a show or its descendants" do
+      include_context "with a released show for popularity"
+
+      %i[show season episode].each do |level|
+        it "records show ownership when collecting a #{level}" do
+          entry = manager.add!(public_send(level)).first
+
+          expect(PopularityContribution.find_by!(user:, item: show, signal: "collection"))
+            .to have_attributes(active: true, activity_at: entry.created_at)
+        end
+      end
+    end
   end
 
   describe "#remove_formats!" do
@@ -206,6 +225,19 @@ RSpec.describe Manage::Collection do
     it "rejects invalid records and missing owners" do
       expect { manager.remove_all!(nil) }.to raise_error(ArgumentError)
       expect { described_class.new(nil).remove_all!(movie) }.to raise_error(ArgumentError)
+    end
+
+    context "with activity on a show or its descendants" do
+      include_context "with a released show for popularity"
+
+      %i[show season episode].each do |level|
+        it "deactivates the last show ownership contribution when removing a #{level}" do
+          manager.add!(episode)
+          contribution = PopularityContribution.find_by!(user:, item: show, signal: "collection")
+
+          expect { manager.remove_all!(public_send(level)) }.to change { contribution.reload.active }.from(true).to(false)
+        end
+      end
     end
   end
 

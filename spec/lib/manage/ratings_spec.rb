@@ -7,6 +7,12 @@ RSpec.describe Manage::Ratings do
   let(:item) { FactoryBot.create(:episode) }
   let(:error_class) { described_class::InvalidRating }
 
+  shared_context "with a released show for popularity" do
+    let(:show) { FactoryBot.create(:show, :with_premiere_date) }
+    let(:season) { show.seasons_without_specials.first }
+    let(:episode) { season.episodes.first }
+  end
+
   describe "#initialize" do
     it "uses the supplied user as the owner" do
       expect(manager.set!(item, score: 8).user).to eq(user)
@@ -85,6 +91,19 @@ RSpec.describe Manage::Ratings do
       expect(PopularityContribution.find_by!(user:, item: movie, signal: "rating"))
         .to have_attributes(active: true, activity_at: rating.created_at)
     end
+
+    context "with activity on a show or its descendants" do
+      include_context "with a released show for popularity"
+
+      %i[show season episode].each do |level|
+        it "records a show rating when rating a #{level}" do
+          rating = manager.set!(public_send(level), score: 8)
+
+          expect(PopularityContribution.find_by!(user:, item: show, signal: "rating"))
+            .to have_attributes(active: true, activity_at: rating.created_at)
+        end
+      end
+    end
   end
 
   describe "#remove!" do
@@ -101,6 +120,20 @@ RSpec.describe Manage::Ratings do
     it "requires a persisted user and supported item" do
       expect { described_class.new(nil).remove!(item) }.to raise_error(error_class, /persisted user/)
       expect { manager.remove!(user) }.to raise_error(error_class, /persisted movie/)
+    end
+
+    context "with activity on a show or its descendants" do
+      include_context "with a released show for popularity"
+
+      %i[show season episode].each do |level|
+        it "deactivates the last show rating when removing a #{level} rating" do
+          record = public_send(level)
+          manager.set!(record, score: 8)
+          contribution = PopularityContribution.find_by!(user:, item: show, signal: "rating")
+
+          expect { manager.remove!(record) }.to change { contribution.reload.active }.from(true).to(false)
+        end
+      end
     end
   end
 
