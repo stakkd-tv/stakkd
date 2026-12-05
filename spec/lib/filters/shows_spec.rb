@@ -49,13 +49,37 @@ module Filters
       context "when sort is popularity" do
         let(:options) { {sort: "popularity"} }
 
-        it "sorts shows by popularity" do
-          skip "TODO: popularity sorting is not implemented yet"
+        it "sorts shows by descending popularity and includes zero scores" do
+          zero = FactoryBot.create(:show, translated_title: "Alpha")
+          lower = FactoryBot.create(:show, translated_title: "Beta")
+          highest = FactoryBot.create(:show, translated_title: "Zulu")
+          FactoryBot.create(:popularity, item: lower, score: 5)
+          FactoryBot.create(:popularity, item: highest, score: 10)
+
+          expect(subject).to eq([highest, lower, zero])
+        end
+
+        context "with grouped genre filters" do
+          let(:genres) { ["Action", "Adventure"].map { |name| FactoryBot.create(:genre, name:) } }
+          let(:options) { super().merge(genre_ids: genres.map(&:id)) }
+
+          it "paginates matching shows in score order and excludes higher-scoring non-matches" do
+            lower = FactoryBot.create(:show, genres:)
+            higher = FactoryBot.create(:show, genres:)
+            excluded = FactoryBot.create(:show, genres: [genres.first])
+            FactoryBot.create(:popularity, item: higher, score: 10)
+            FactoryBot.create(:popularity, item: excluded, score: 20)
+
+            expect(subject.paginate(page: 1, per_page: 1).to_a).to eq([higher])
+            page = subject.paginate(page: 2, per_page: 1)
+            expect(page.to_a).to eq([lower])
+            expect(page.total_entries).to eq(2)
+          end
         end
       end
 
       context "when sort is rating" do
-        let(:options) { {sort: "popularity"} }
+        let(:options) { {sort: "rating"} }
 
         it "sorts shows by rating" do
           skip "TODO: rating sorting is not implemented yet"

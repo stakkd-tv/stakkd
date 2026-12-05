@@ -7,7 +7,7 @@ module Filters
     end
 
     def filter
-      shows = sort_shows
+      shows = Show.all
 
       shows = shows.where(country_id:) if country_id.present?
 
@@ -44,7 +44,7 @@ module Filters
         shows = shows.tagged_with(keywords)
       end
 
-      shows.distinct
+      sort_shows(shows.distinct)
     end
 
     def to_params
@@ -88,21 +88,23 @@ module Filters
       [
         {option_name: "Title", value: "translated_title", order_by: :translated_title},
         {option_name: "Premiere Date", value: "premiere_date", order_by: :premiere_date},
-        {option_name: "Popularity", value: "popularity"},
+        {option_name: "Popularity", value: "popularity", order_by: ->(records) { records.ordered_by_popularity }},
         {option_name: "Rating", value: "rating"}
       ]
     end
 
     def sort = allowed_sorting_options.find { it[:value] == options[:sort] } || allowed_sorting_options.first
 
-    def sort_shows
+    def sort_shows(shows)
       order_by = sort[:order_by]
 
-      if order_by.is_a?(Symbol)
-        Show.order(order_by)
+      case order_by
+      when Symbol
+        shows.order(order_by)
+      when Proc
+        order_by.call(shows)
       else
-        # TODO: Support lambda function so we can sort on anonymous fields such as rating or popularity
-        Show
+        shows
       end
     end
 
