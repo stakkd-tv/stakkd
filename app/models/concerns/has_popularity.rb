@@ -16,7 +16,18 @@ module HasPopularity
     }
 
     scope :ordered_by_popularity, ->(direction = :desc) {
-      with_popularity.reorder(Arel.sql("popularity_score") => direction, arel_table[:id] => :asc)
+      # Keep grouped and one-to-many filters in an ID subquery. The outer
+      # query can then order directly by the stored score and item ID.
+      candidates = if joins_values.any? || left_outer_joins_values.any? || group_values.any?
+        unscoped.where(id: unscope(:order).reselect(arel_table[:id]).distinct(false))
+      else
+        distinct(false)
+      end
+
+      scores = Popularity.arel_table
+      candidates.joins(:popularity)
+        .select("#{quoted_table_name}.*", scores[:score].as("popularity_score"))
+        .reorder(scores[:score] => direction, scores[:item_id] => :asc)
     }
   end
 
