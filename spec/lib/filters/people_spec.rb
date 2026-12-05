@@ -36,8 +36,31 @@ module Filters
       context "when sort is popularity" do
         let(:options) { {sort: "popularity"} }
 
-        it "sorts people by popularity" do
-          skip "TODO: popularity sorting is not implemented yet"
+        it "sorts people by descending popularity and includes zero scores" do
+          zero = FactoryBot.create(:person, translated_name: "Alpha")
+          lower = FactoryBot.create(:person, translated_name: "Beta")
+          highest = FactoryBot.create(:person, translated_name: "Zulu")
+          FactoryBot.create(:popularity, item: lower, score: 5)
+          FactoryBot.create(:popularity, item: highest, score: 10)
+
+          expect(subject).to eq([highest, lower, zero])
+        end
+
+        context "with a gender filter" do
+          let(:options) { super().merge(gender: Person::MALE) }
+
+          it "applies popularity ordering before paginating the matching people" do
+            lower = FactoryBot.create(:person, gender: Person::MALE)
+            higher = FactoryBot.create(:person, gender: Person::MALE)
+            excluded = FactoryBot.create(:person, gender: Person::FEMALE)
+            FactoryBot.create(:popularity, item: higher, score: 10)
+            FactoryBot.create(:popularity, item: excluded, score: 20)
+
+            expect(subject.paginate(page: 1, per_page: 1).to_a).to eq([higher])
+            page = subject.paginate(page: 2, per_page: 1)
+            expect(page.to_a).to eq([lower])
+            expect(page.total_entries).to eq(2)
+          end
         end
       end
 
