@@ -68,15 +68,27 @@ RSpec.shared_examples "a model with popularity" do
   end
 
   describe ".ordered_by_popularity" do
-    it "sorts both directions with ID as the tie-breaker" do
+    it "ranks stored scores with stable ties and includes zero-score rows across pages" do
       first = item
       second = FactoryBot.create(factory)
-      unscored = FactoryBot.create(factory)
-      Popularity.find_by!(item: unscored).destroy!
+      zero = FactoryBot.create(factory)
+      [first, second].each { |record| FactoryBot.create(:popularity, item: record, score: 12) }
+      relation = described_class.where(id: [first.id, second.id, zero.id]).distinct.ordered_by_popularity
+      page = relation.paginate(page: 2, per_page: 1)
+
+      expect(page.map(&:id)).to eq([second.id])
+      expect(page.total_entries).to eq(3)
+      expect(relation.map { |record| [record.id, record.popularity_score] })
+        .to eq([[first.id, 12], [second.id, 12], [zero.id, 0]])
+    end
+
+    it "sorts ascending with ID as the tie-breaker" do
+      first = item
+      second = FactoryBot.create(factory)
+      zero = FactoryBot.create(factory)
       [first, second].each { |record| FactoryBot.create(:popularity, item: record, score: 12) }
 
-      expect(described_class.ordered_by_popularity.map(&:id)).to eq([first.id, second.id, unscored.id])
-      expect(described_class.with_popularity.ordered_by_popularity(:asc).map(&:id)).to eq([unscored.id, first.id, second.id])
+      expect(described_class.with_popularity.ordered_by_popularity(:asc).map(&:id)).to eq([zero.id, first.id, second.id])
     end
   end
 end
