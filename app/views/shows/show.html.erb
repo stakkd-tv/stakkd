@@ -57,7 +57,6 @@
         <%= render "shared/companies", companies: @show.companies %>
       <% end %>
       <div class="flex gap-4 flex-col w-full">
-        <%= link_to "Edit", edit_show_path(@show), class: "link" %>
         <div class="flex gap-4 w-full">
         <% if @show.homepage.present? %>
           <%= link_to @show.homepage, class: "link link-flex justify-center w-full" do %>

@@ -13,6 +13,20 @@ RSpec.feature "Season form", type: :system, js: true do
     sign_in(user)
   end
 
+  scenario "Updating a season navigates to the updated page and displays the notice" do
+    season = FactoryBot.create(:season, show: @show)
+
+    visit edit_show_season_path(season, show_id: @show)
+    fill_in "season_translated_name", with: "Updated season"
+    fill_in "season_number", with: "3"
+    click_button "Save"
+
+    expect(page).to have_current_path(show_season_path(3, show_id: @show, format: :html))
+    expect(page).to have_content("Season was successfully updated.")
+    expect(page).to have_css("p", text: "Updated season")
+    expect(season.reload.translated_name).to eq("Updated season")
+  end
+
   scenario "Using the season form", :ignore_form_failures do
     visit show_path(@show)
     expect(page).to have_content(@show.translated_title)

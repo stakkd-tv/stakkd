@@ -49,7 +49,8 @@ class SeasonsController < ApplicationController
 
   def update
     if @season.update(season_params)
-      redirect_to show_season_path(@season, show_id: @show), notice: "Season was successfully updated."
+      # Turbo preserves its stream Accept header across redirects; show also serves pagination streams.
+      redirect_to show_season_path(@season, show_id: @show, format: :html), notice: "Season was successfully updated.", status: :see_other
     else
       render :edit, status: :unprocessable_content
     end

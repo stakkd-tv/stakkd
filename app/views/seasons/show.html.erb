@@ -40,9 +40,6 @@
       <% if @show.companies.any? %>
         <%= render "shared/companies", companies: @show.companies %>
       <% end %>
-      <div class="flex gap-4 flex-col w-full">
-        <%= link_to "Edit", edit_show_season_path(@season, show_id: @show), class: "link" %>
-      </div>
     </div>
 
     <div class="col-span-3 min-w-0 flex flex-col gap-10">

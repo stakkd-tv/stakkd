@@ -255,7 +255,21 @@ RSpec.describe "/shows/:show_id/seasons", type: :request do
         it "redirects to the season" do
           season = show.seasons.create! valid_attributes
           patch show_season_url(season, show_id: show), params: {season: new_attributes}
-          expect(response).to redirect_to(show_season_url(season.reload, show_id: show))
+          expect(response).to have_http_status(:see_other)
+          expect(response).to redirect_to(show_season_url(season.reload, show_id: show, format: :html))
+        end
+
+        it "renders the full season page and notice after a Turbo submission" do
+          season = show.seasons.create! valid_attributes
+          headers = {"Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml"}
+
+          patch show_season_url(season, show_id: show), params: {season: new_attributes}, headers: headers
+          expect(response).to have_http_status(:see_other)
+          follow_redirect!(headers:)
+
+          expect(response.media_type).to eq("text/html")
+          assert_select "h3", text: /Season 3/
+          expect(response.body).to include("Season was successfully updated.")
         end
       end
 
