@@ -50,8 +50,9 @@ RSpec.describe "Movies AlternativeNames", type: :request do
     end
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
@@ -65,6 +66,15 @@ RSpec.describe "Movies AlternativeNames", type: :request do
           expect(alternative_name.name).to eq "Test name"
           expect(alternative_name.type).to eq "Test type"
           expect(alternative_name.country).to eq country
+        end
+
+        it "records the signed-in contributor for the new alternative name" do
+          post movie_alternative_names_path(movie_id: movie), params: {alternative_name: valid_attributes}
+
+          alternative_name = movie.alternative_names.find_by!(name: valid_attributes[:name])
+          version = PaperTrail::Version.find_by!(item: alternative_name, event: "create")
+          expect(version).to have_attributes(whodunnit: user.id.to_s,
+            catalog_record_type: "Movie", catalog_record_id: movie.id)
         end
 
         it "redirects to the alternative names index path" do
@@ -107,8 +117,9 @@ RSpec.describe "Movies AlternativeNames", type: :request do
     end
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
@@ -122,6 +133,28 @@ RSpec.describe "Movies AlternativeNames", type: :request do
           expect(alternative_name.name).to eq "New name"
           expect(alternative_name.type).to eq "New type"
           expect(alternative_name.country).to eq new_country
+        end
+
+        it "records the contributor and preserves the before and after values after removal" do
+          alternative_name = movie.alternative_names.create!(valid_attributes)
+          patch movie_alternative_name_path(alternative_name, movie_id: movie), params: {alternative_name: new_attributes}
+          expect(response).to be_successful
+
+          alternative_name.reload.destroy!
+          old_country_label = country.translated_name
+          country.update!(translated_name: "Renamed country")
+
+          versions = PaperTrail::Version.where(item: alternative_name,
+            catalog_record_type: "Movie", catalog_record_id: movie.id)
+          update = versions.find_by!(event: "update")
+          expect(update.whodunnit).to eq(user.id.to_s)
+          expect(update.changeset).to include("name" => [valid_attributes[:name], new_attributes[:name]],
+            "country_id" => [country.id, new_country.id])
+          expect(update.reference_labels.fetch("country_id")).to eq(
+            country.id.to_s => old_country_label,
+            new_country.id.to_s => new_country.translated_name
+          )
+          expect(versions.find_by!(event: "destroy").changeset.fetch("name")).to eq([new_attributes[:name], nil])
         end
 
         it "renders json" do

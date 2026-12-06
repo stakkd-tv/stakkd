@@ -8,6 +8,7 @@ class CreateVersions < ActiveRecord::Migration[8.1]
       t.jsonb :object
       t.jsonb :object_changes
       t.datetime :created_at, null: false
+      t.jsonb :reference_labels
 
       # Keep audit rows independent of the lifetime of the item, owner and actor.
       t.index [:catalog_record_type, :catalog_record_id, :created_at, :id],
