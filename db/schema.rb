@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_180100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -499,6 +499,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_180100) do
     t.index "lower((username)::text)", name: "index_users_on_LOWER_username", unique: true
     t.index ["banned_by_id"], name: "index_users_on_banned_by_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+  end
+
+  create_table "versions", force: :cascade do |t|
+    t.string "item_type", null: false
+    t.bigint "item_id", null: false
+    t.string "catalog_record_type", null: false
+    t.bigint "catalog_record_id", null: false
+    t.string "event", null: false
+    t.string "whodunnit", null: false
+    t.jsonb "object"
+    t.jsonb "object_changes"
+    t.datetime "created_at", null: false
+    t.index ["catalog_record_type", "catalog_record_id", "created_at", "id"], name: "index_versions_on_catalog_record_and_timeline"
+    t.index ["item_type", "item_id"], name: "index_versions_on_item"
   end
 
   create_table "videos", force: :cascade do |t|
