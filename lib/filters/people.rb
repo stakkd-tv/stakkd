@@ -7,7 +7,7 @@ module Filters
     end
 
     def filter
-      people = sort_people
+      people = Person.all
 
       if gender.present?
         people = people.where(gender:)
@@ -21,7 +21,7 @@ module Filters
         people = people.where(dob: birthday_from..birthday_to)
       end
 
-      people.distinct
+      sort_people(people.distinct)
     end
 
     def to_params
@@ -50,27 +50,27 @@ module Filters
       [
         {option_name: "Name", value: "translated_name", order_by: :translated_name},
         {option_name: "Age", value: "age", order_by: method(:age_order_by)},
-        {option_name: "Popularity", value: "popularity"}
+        {option_name: "Popularity", value: "popularity", order_by: ->(records) { records.ordered_by_popularity }}
       ]
     end
 
     def sort = allowed_sorting_options.find { it[:value] == options[:sort] } || allowed_sorting_options.first
 
-    def sort_people
+    def sort_people(people)
       order_by = sort[:order_by]
 
-      if order_by.is_a?(Symbol)
-        Person.order(order_by)
-      elsif order_by.is_a?(Method)
-        order_by.call
+      case order_by
+      when Symbol
+        people.order(order_by)
+      when Proc, Method
+        order_by.call(people)
       else
-        # TODO: Support lambda function so we can sort on anonymous fields such as rating or popularity
-        Person
+        people
       end
     end
 
-    def age_order_by
-      Person.select(
+    def age_order_by(people)
+      people.select(
         "people.*,
         CASE
           WHEN dob IS NULL THEN NULL

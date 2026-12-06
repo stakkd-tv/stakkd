@@ -7,7 +7,7 @@ module Filters
     end
 
     def filter
-      movies = sort_movies
+      movies = Movie.all
 
       movies = movies.where(country_id:) if country_id.present?
 
@@ -42,7 +42,7 @@ module Filters
         movies = movies.tagged_with(keywords)
       end
 
-      movies.distinct
+      sort_movies(movies.distinct)
     end
 
     def to_params
@@ -86,21 +86,23 @@ module Filters
       [
         {option_name: "Title", value: "translated_title", order_by: :translated_title},
         {option_name: "Release Date", value: "release_date", order_by: :release_date},
-        {option_name: "Popularity", value: "popularity"},
+        {option_name: "Popularity", value: "popularity", order_by: ->(records) { records.ordered_by_popularity }},
         {option_name: "Rating", value: "rating"}
       ]
     end
 
     def sort = allowed_sorting_options.find { it[:value] == options[:sort] } || allowed_sorting_options.first
 
-    def sort_movies
+    def sort_movies(movies)
       order_by = sort[:order_by]
 
-      if order_by.is_a?(Symbol)
-        Movie.order(order_by)
+      case order_by
+      when Symbol
+        movies.order(order_by)
+      when Proc
+        order_by.call(movies)
       else
-        # TODO: Support lambda function so we can sort on anonymous fields such as rating or popularity
-        Movie
+        movies
       end
     end
 
