@@ -121,8 +121,8 @@ RSpec.feature "Movie filters", type: :system, js: true do
     expect(page).to have_css("div.ss-option", text: "ready player one")
     find("div.ss-option", text: "ready player one").click
     click_button "Apply filter"
-    expect(page).to have_content("Ready Player One")
-    expect(page).not_to have_content("Jurassic Park")
+    expect(page).to have_css("#movies h3", count: 1)
+    expect(page).to have_css("#movies h3", exact_text: "Ready Player One")
   end
 
   scenario "Sorting movies" do
