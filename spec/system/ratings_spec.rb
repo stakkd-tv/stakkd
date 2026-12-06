@@ -9,6 +9,19 @@ RSpec.feature "Profile ratings", type: :system, js: true do
     button.click
   end
 
+  def wait_for_turbo_visit
+    # Promoted frame visits start after the frame renders. An idle frame or
+    # html without aria-busy can still precede the visit's start.
+    page.execute_script(<<~JS)
+      document.documentElement.removeAttribute('data-test-turbo-visit-complete');
+      document.addEventListener('turbo:load', () => {
+        document.documentElement.setAttribute('data-test-turbo-visit-complete', '');
+      }, { once: true });
+    JS
+    yield
+    expect(page).to have_css("html[data-test-turbo-visit-complete]")
+  end
+
   scenario "editing and removing a filtered rating keeps the card, month and dialog in place" do
     movie = FactoryBot.create(:movie, :with_release_date, translated_title: "Quiet Hours")
     rating = FactoryBot.create(:rating, user:, item: movie, updated_at: Time.zone.local(2026, 10, 20))
@@ -92,32 +105,24 @@ RSpec.feature "Profile ratings", type: :system, js: true do
     FactoryBot.create(:rating, user:, score: 7)
     visit user_ratings_path(user, score: 9)
     click_button "Hide dates"
-    slim_select "Highest rated", from: "ratings-sort"
+    wait_for_turbo_visit { slim_select "Highest rated", from: "ratings-sort" }
     expect(page).to have_current_path(/sort=highest/)
-    expect(page).to have_css("#ratings_content[complete]:not([busy])")
-    # The frame finishes before Turbo's promoted visit completes.
-    expect(page).to have_css("html:not([aria-busy])")
-    choose "score_", allow_label_click: true
+    wait_for_turbo_visit { choose "score_", allow_label_click: true }
     expect(page).to have_css("#rating_items article", count: 2)
-    expect(page).to have_css("#ratings_content[complete]:not([busy])")
-    expect(page).to have_css("html:not([aria-busy])")
 
-    page.go_back
+    wait_for_turbo_visit { page.go_back }
     expect(page).to have_checked_field("score_9", visible: :all)
     expect(page).to have_css("#rating_items article", count: 1)
-    expect(page).to have_css("html:not([aria-busy])")
-    page.go_back
+    wait_for_turbo_visit { page.go_back }
     expect(page).to have_select("sort", selected: "Recently rated", visible: :all)
     expect(page).to have_button("Hide dates")
     expect(page).to have_css("#rating_items[data-show-dates=false]")
-    expect(page).to have_css("html:not([aria-busy])")
 
-    page.go_forward
+    wait_for_turbo_visit { page.go_forward }
     expect(page).to have_select("sort", selected: "Highest rated", visible: :all)
     expect(page).to have_no_button("Hide dates")
     expect(page).to have_checked_field("score_9", visible: :all)
-    expect(page).to have_css("html:not([aria-busy])")
-    page.go_forward
+    wait_for_turbo_visit { page.go_forward }
     expect(page).to have_checked_field("score_", visible: :all)
     expect(page).to have_css("#rating_items article", count: 2)
   end

@@ -50,14 +50,26 @@ RSpec.describe "GuestStars", type: :request do
     end
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
       end
 
       context "with valid params" do
+        it "records the signed-in contributor for the new guest star" do
+          post show_season_episode_guest_stars_path(episode, season_id: season, show_id: season.show), params: {cast_member: valid_attributes}
+          expect(response).to have_http_status(:redirect)
+
+          cast_member = CastMember.includes(:record, :person).last
+          version = PaperTrail::Version.find_by!(item: cast_member, event: "create")
+          expect(version).to have_attributes(whodunnit: user.id.to_s,
+            catalog_record_type: "Episode", catalog_record_id: episode.id)
+          expect(version.changeset.fetch("person_id")).to eq([nil, valid_attributes.fetch(:person_id)])
+        end
+
         it "creates a cast member" do
           post show_season_episode_guest_stars_path(episode, season_id: season, show_id: season.show), params: {cast_member: valid_attributes}
           cast_member = CastMember.includes(:record, :person).last

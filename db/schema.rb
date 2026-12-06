@@ -512,8 +512,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
     t.jsonb "object_changes"
     t.datetime "created_at", null: false
     t.jsonb "reference_labels"
+    t.string "related_catalog_record_type"
+    t.bigint "related_catalog_record_id"
     t.index ["catalog_record_type", "catalog_record_id", "created_at", "id"], name: "index_versions_on_catalog_record_and_timeline"
     t.index ["item_type", "item_id"], name: "index_versions_on_item"
+    t.index ["related_catalog_record_type", "related_catalog_record_id", "created_at", "id"], name: "index_versions_on_related_catalog_record_and_timeline", where: "(related_catalog_record_id IS NOT NULL)"
   end
 
   create_table "videos", force: :cascade do |t|

@@ -48,8 +48,9 @@ RSpec.describe "FranchiseItems", type: :request do
     end
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
@@ -61,6 +62,20 @@ RSpec.describe "FranchiseItems", type: :request do
           franchise_item = FranchiseItem.includes(:record, :franchise).last
           expect(franchise_item.record).to eq movie
           expect(franchise_item.franchise).to eq franchise
+        end
+
+        it "records one membership addition for both the franchise and the movie" do
+          post franchise_franchise_items_path(franchise_id: franchise), params: {franchise_item: valid_attributes}
+
+          item = franchise.franchise_items.find_by!(record: movie)
+          version = PaperTrail::Version.where(item: item).sole
+          expect(version).to have_attributes(event: "create", whodunnit: user.id.to_s,
+            catalog_record_type: "Franchise", catalog_record_id: franchise.id,
+            related_catalog_record_type: "Movie", related_catalog_record_id: movie.id)
+          expect(version.reference_labels).to include(
+            "record_id" => {movie.id.to_s => movie.translated_title},
+            "franchise_id" => {franchise.id.to_s => franchise.translated_title}
+          )
         end
 
         it "redirects to the franchise items editor path" do
@@ -99,7 +114,7 @@ RSpec.describe "FranchiseItems", type: :request do
     end
   end
 
-  describe "DELETE /franchises/:franchise_id/franchise_items/:id" do
+  describe "DELETE /franchises/:franchise_id/items/:id" do
     context "when user is not signed in" do
       it "redirects to the user sign in page" do
         franchise_item = franchise.franchise_items.create!(valid_attributes)
@@ -109,8 +124,9 @@ RSpec.describe "FranchiseItems", type: :request do
     end
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
@@ -120,6 +136,20 @@ RSpec.describe "FranchiseItems", type: :request do
         franchise_item = franchise.franchise_items.create!(valid_attributes)
         delete franchise_franchise_item_path(franchise_item, franchise_id: franchise)
         expect(franchise.reload.franchise_items).to eq []
+      end
+
+      it "retains one membership removal for both the franchise and the show" do
+        show = FactoryBot.create(:show)
+        item = franchise.franchise_items.create!(record: show)
+
+        delete franchise_franchise_item_path(item, franchise_id: franchise)
+        expect(response).to be_no_content
+
+        version = PaperTrail::Version.where(item: item, event: "destroy").sole
+        expect(version).to have_attributes(whodunnit: user.id.to_s,
+          catalog_record_type: "Franchise", catalog_record_id: franchise.id,
+          related_catalog_record_type: "Show", related_catalog_record_id: show.id)
+        expect(version.changeset.fetch("record_id")).to eq([show.id, nil])
       end
 
       it "renders no content" do

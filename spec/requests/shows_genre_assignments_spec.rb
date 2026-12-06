@@ -47,14 +47,26 @@ RSpec.describe "Shows GenreAssignments", type: :request do
     end
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
       end
 
       context "with valid params" do
+        it "records the signed-in contributor for the new genre assignment" do
+          post show_genre_assignments_path(show_id: show), params: {genre_assignment: valid_attributes}
+          expect(response).to have_http_status(:redirect)
+
+          genre_assignment = GenreAssignment.includes(:genre, :record).last
+          version = PaperTrail::Version.find_by!(item: genre_assignment, event: "create")
+          expect(version).to have_attributes(whodunnit: user.id.to_s,
+            catalog_record_type: "Show", catalog_record_id: show.id)
+          expect(version.changeset.fetch("genre_id")).to eq([nil, valid_attributes.fetch(:genre_id)])
+        end
+
         it "creates an genre assignment" do
           post show_genre_assignments_path(show_id: show), params: {genre_assignment: valid_attributes}
           genre_assignment = GenreAssignment.includes(:genre, :record).last

@@ -40,14 +40,26 @@ RSpec.describe "/content_ratings", type: :request do
 
   describe "POST /shows/:show_id/content_ratings" do
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
       end
 
       context "with valid parameters" do
+        it "records the signed-in contributor for the new content rating" do
+          post show_content_ratings_path(show), params: {content_rating: valid_attributes}
+          expect(response).to have_http_status(:redirect)
+
+          content_rating = ContentRating.includes(:show, :certification).last
+          version = PaperTrail::Version.find_by!(item: content_rating, event: "create")
+          expect(version).to have_attributes(whodunnit: user.id.to_s,
+            catalog_record_type: "Show", catalog_record_id: show.id)
+          expect(version.changeset.fetch("certification_id")).to eq([nil, valid_attributes.fetch(:certification_id)])
+        end
+
         it "creates a new ContentRating" do
           post show_content_ratings_path(show), params: {content_rating: valid_attributes}
           content_rating = ContentRating.includes(:show, :certification).last

@@ -49,14 +49,26 @@ RSpec.describe "Shows CastMembers", type: :request do
     end
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
       end
 
       context "with valid params" do
+        it "records the signed-in contributor for the new cast member" do
+          post show_cast_members_path(show_id: show), params: {cast_member: valid_attributes}
+          expect(response).to have_http_status(:redirect)
+
+          cast_member = CastMember.includes(:record, :person).last
+          version = PaperTrail::Version.find_by!(item: cast_member, event: "create")
+          expect(version).to have_attributes(whodunnit: user.id.to_s,
+            catalog_record_type: "Show", catalog_record_id: show.id)
+          expect(version.changeset.fetch("person_id")).to eq([nil, valid_attributes.fetch(:person_id)])
+        end
+
         it "creates an cast member" do
           post show_cast_members_path(show_id: show), params: {cast_member: valid_attributes}
           cast_member = CastMember.includes(:record, :person).last

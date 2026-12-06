@@ -1,4 +1,6 @@
 class Release < ApplicationRecord
+  include HasTrackedChanges
+
   TYPES = [
     PREMIERE = "Premiere",
     LIMITED_THEATRICAL = "Limited Theatrical",
@@ -12,6 +14,9 @@ class Release < ApplicationRecord
   belongs_to :movie
   belongs_to :certification
   has_one :country, through: :certification
+
+  audits_catalog_fields :certification_id, :type, :note, :date, owner: :movie,
+    references: {certification_id: [Certification, :code]}
 
   # Validations
   validates_presence_of :type, :date
