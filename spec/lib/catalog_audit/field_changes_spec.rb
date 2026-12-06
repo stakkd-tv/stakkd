@@ -51,7 +51,7 @@ RSpec.describe CatalogAudit::FieldChanges do
     end
 
     it "keeps contributor text intact and omits internal fields" do
-      overview = "<script>let value = 1;</script>\n\n#{'Long text. ' * 100}"
+      overview = "<script>let value = 1;</script>\n\n#{"Long text. " * 100}"
       version = PaperTrail::Version.new(item_type: "Show", object_changes: {
         "overview" => ["  ", overview], "id" => [nil, 42], "title_kebab" => ["old", "new"],
         "type" => ["series", "documentary"], "imdb_id" => [nil, "tt123"]

@@ -24,7 +24,7 @@ module CatalogAudit
     private
 
     def field_label(field)
-      field == "tag_id" ? "Keyword" : field.humanize
+      (field == "tag_id") ? "Keyword" : field.humanize
     end
 
     def display_value(field, value)
