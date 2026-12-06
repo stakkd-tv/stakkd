@@ -130,7 +130,7 @@ RSpec.feature "Movie filters", type: :system, js: true do
     comedy = FactoryBot.create(:genre, name: "Comedy")
     uk = FactoryBot.create(:country, code: "UK", translated_name: "Great Britain")
     us = FactoryBot.create(:country, code: "US", translated_name: "United States")
-    FactoryBot.create(
+    movie1 = FactoryBot.create(
       :movie,
       translated_title: "Ready Player One",
       genres: [action],
@@ -147,6 +147,8 @@ RSpec.feature "Movie filters", type: :system, js: true do
       keyword_list: ["jurassic"]
     )
     FactoryBot.create(:popularity, item: movie2, score: 10)
+    FactoryBot.create(:rating, item: movie1, score: 9)
+    FactoryBot.create(:rating, item: movie2, score: 6)
 
     visit movies_path
 
@@ -176,6 +178,15 @@ RSpec.feature "Movie filters", type: :system, js: true do
     second_h3 = find_all("#movies h3")[1]
     expect(first_h3.text).to eq "Jurassic Park"
     expect(second_h3.text).to eq "Ready Player One"
+
+    # Sorting rating
+    slim_select "Average rating", from: "sort"
+    click_button "Apply filter"
+    sleep 0.5
+    first_h3 = find_all("#movies h3")[0]
+    second_h3 = find_all("#movies h3")[1]
+    expect(first_h3.text).to eq "Ready Player One"
+    expect(second_h3.text).to eq "Jurassic Park"
   end
 
   scenario "Filtering movies with load more" do

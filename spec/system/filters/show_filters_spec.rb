@@ -168,6 +168,8 @@ RSpec.feature "Show filters", type: :system, js: true do
     season2 = FactoryBot.create(:season, show: show2)
     FactoryBot.create(:episode, number: 1, season: season2, original_air_date: Date.new(2021, 2, 21))
     FactoryBot.create(:popularity, item: show2, score: 10)
+    FactoryBot.create(:rating, item: show1, score: 9)
+    FactoryBot.create(:rating, item: show2, score: 6)
 
     visit shows_path
 
@@ -197,6 +199,15 @@ RSpec.feature "Show filters", type: :system, js: true do
     second_h3 = find_all("#shows h3")[1]
     expect(first_h3.text).to eq "Avatar: The Last Airbender"
     expect(second_h3.text).to eq "Game of Thrones"
+
+    # Sorting rating
+    slim_select "Average rating", from: "sort"
+    click_button "Apply filter"
+    sleep 0.5
+    first_h3 = find_all("#shows h3")[0]
+    second_h3 = find_all("#shows h3")[1]
+    expect(first_h3.text).to eq "Game of Thrones"
+    expect(second_h3.text).to eq "Avatar: The Last Airbender"
   end
 
   scenario "Filtering shows with load more" do

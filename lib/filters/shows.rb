@@ -89,7 +89,7 @@ module Filters
         {option_name: "Title", value: "translated_title", order_by: :translated_title},
         {option_name: "Premiere Date", value: "premiere_date", order_by: :premiere_date},
         {option_name: "Popularity", value: "popularity", order_by: ->(records) { records.ordered_by_popularity }},
-        {option_name: "Rating", value: "rating"}
+        {option_name: "Average rating", value: "average_rating", order_by: ->(records) { records.ordered_by_average_rating }}
       ]
     end
 

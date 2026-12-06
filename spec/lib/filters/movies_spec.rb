@@ -78,11 +78,36 @@ module Filters
         end
       end
 
-      context "when sort is rating" do
-        let(:options) { {sort: "rating"} }
+      context "when sort is average_rating" do
+        let(:options) { {sort: "average_rating"} }
 
-        it "sorts movies by rating" do
-          skip "TODO: rating sorting is not implemented yet"
+        it "sorts movies by descending average rating with unrated items last" do
+          unrated = FactoryBot.create(:movie, translated_title: "Alpha")
+          lower = FactoryBot.create(:movie, translated_title: "Beta")
+          higher = FactoryBot.create(:movie, translated_title: "Zulu")
+          [10, 2].each { |score| FactoryBot.create(:rating, item: lower, score:) }
+          FactoryBot.create(:rating, item: higher, score: 8)
+
+          expect(subject.to_a).to eq([higher, lower, unrated])
+        end
+
+        context "with grouped genre filters" do
+          let(:genres) { ["Action", "Adventure"].map { |name| FactoryBot.create(:genre, name:) } }
+          let(:options) { super().merge(genre_ids: genres.map(&:id)) }
+
+          it "paginates matching movies in rating order and excludes higher-rated non-matches" do
+            lower = FactoryBot.create(:movie, genres:)
+            higher = FactoryBot.create(:movie, genres:)
+            excluded = FactoryBot.create(:movie, genres: [genres.first])
+            FactoryBot.create(:rating, item: lower, score: 5)
+            FactoryBot.create(:rating, item: higher, score: 8)
+            FactoryBot.create(:rating, item: excluded, score: 10)
+
+            expect(subject.paginate(page: 1, per_page: 1).to_a).to eq([higher])
+            page = subject.paginate(page: 2, per_page: 1)
+            expect(page.to_a).to eq([lower])
+            expect(page.total_entries).to eq(2)
+          end
         end
       end
 
@@ -594,7 +619,7 @@ module Filters
           {name: "Title", value: "translated_title"},
           {name: "Release Date", value: "release_date"},
           {name: "Popularity", value: "popularity"},
-          {name: "Rating", value: "rating"}
+          {name: "Average rating", value: "average_rating"}
         ])
       end
     end
