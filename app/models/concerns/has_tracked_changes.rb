@@ -31,7 +31,7 @@ module HasTrackedChanges
         polymorphic_name
       end
       id = reflection ? ->(record) { record[reflection.foreign_key] } : ->(record) { record.id }
-      {:"#{prefix}_type" => type, :"#{prefix}_id" => id}
+      {"#{prefix}_type": type, "#{prefix}_id": id}
     end
   end
 

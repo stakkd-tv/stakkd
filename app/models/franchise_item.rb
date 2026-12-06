@@ -9,7 +9,7 @@ class FranchiseItem < ApplicationRecord
     record_types: %w[Movie Show], skip: [:date],
     references: {
       franchise_id: [Franchise, :translated_title],
-      record_id: [->(item) { item.record_type == "Movie" ? Movie : Show }, :translated_title]
+      record_id: [->(item) { (item.record_type == "Movie") ? Movie : Show }, :translated_title]
     }
 
   # Validations
