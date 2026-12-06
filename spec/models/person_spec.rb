@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_imdb"
@@ -109,4 +110,6 @@ RSpec.describe Person, type: :model do
   it_behaves_like "a model with imdb_id", Person
 
   it_behaves_like "a slugified model", :person, :translated_name
+
+  it_behaves_like "a model with tracked changes", :person, :biography, "Updated biography"
 end

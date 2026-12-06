@@ -8,8 +8,13 @@ class Show < ApplicationRecord
   include HasPopularity
   include Stackable
   include Rateable
+  include HasTrackedChanges
 
   acts_as_taggable_on :keywords
+
+  audits_catalog_fields :language_id, :country_id, :homepage, :imdb_id, :original_title,
+    :overview, :status, :translated_title, :type, :premiere_date,
+    skip: [:title_kebab], references: {country_id: Country, language_id: Language}
 
   STATUSES = [
     RETURNING = "returning",

@@ -138,14 +138,31 @@ RSpec.describe "Franchises", type: :request do
     }
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
       end
 
       context "with valid parameters" do
+        it "records the signed-in contributor and the overview change" do
+          franchise = Franchise.create!(valid_attributes)
+          original = franchise.overview
+          updated = new_attributes.fetch(:overview)
+
+          expect {
+            patch franchise_url(franchise), params: {franchise: {overview: updated}}
+          }.to change { franchise.versions.count }.by(1)
+
+          expect(response).to have_http_status(:redirect)
+          version = franchise.versions.find_by!(event: "update")
+          expect(version).to have_attributes(whodunnit: user.id.to_s,
+            catalog_record_type: "Franchise", catalog_record_id: franchise.id)
+          expect(version.changeset).to eq("overview" => [original, updated])
+        end
+
         it "updates the requested franchise" do
           franchise = Franchise.create! valid_attributes
           patch franchise_url(franchise), params: {franchise: new_attributes}

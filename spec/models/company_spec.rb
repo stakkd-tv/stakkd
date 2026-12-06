@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_galleries"
 require_relative "shared_examples/routable"
@@ -52,4 +53,20 @@ RSpec.describe Company, type: :model do
   end
 
   it_behaves_like "a slugified model", :company, :name
+
+  it_behaves_like "a model with tracked changes", :company, :description, "Updated company description" do
+    it "keeps both country labels when the company changes country" do
+      old_country = record.country
+      new_country = FactoryBot.create(:country, translated_name: "France")
+
+      record.update!(country: new_country)
+      version = versions.find_by!(event: "update")
+
+      expect(version.changeset.fetch("country_id")).to eq([old_country.id, new_country.id])
+      expect(version.reference_labels.fetch("country_id")).to eq(
+        old_country.id.to_s => old_country.translated_name,
+        new_country.id.to_s => new_country.translated_name
+      )
+    end
+  end
 end

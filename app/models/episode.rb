@@ -5,6 +5,10 @@ class Episode < ApplicationRecord
   include Routable
   include Stackable
   include Rateable
+  include HasTrackedChanges
+
+  audits_catalog_fields :number, :translated_name, :original_name, :overview, :original_air_date,
+    :episode_type, :runtime, :production_code, :imdb_id, skip: [:season_id]
 
   TYPES = [
     STANDARD = "standard",

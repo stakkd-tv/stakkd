@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/has_imdb"
 require_relative "shared_examples/has_galleries"
@@ -36,6 +37,26 @@ RSpec.describe Episode, type: :model do
   end
 
   describe "after_save :set_season_premiere_date" do
+    it "attributes the episode edit and resulting premiere dates to their own records" do
+      episode = FactoryBot.create(:episode)
+      season = episode.season
+      show = season.show
+      user = FactoryBot.create(:user)
+      original_date = episode.original_air_date
+      new_date = original_date + 1.day
+
+      CatalogAudit::Attribution.with_actor(user:) { episode.update!(original_air_date: new_date) }
+
+      {episode => "original_air_date", season => "premiere_date", show => "premiere_date"}.each do |record, field|
+        timeline = PaperTrail::Version.where(catalog_record_type: record.class.polymorphic_name,
+          catalog_record_id: record.id, whodunnit: user.id.to_s)
+        expect(timeline.count).to eq(1)
+        expect(timeline.first).to have_attributes(item_type: record.class.polymorphic_name, item_id: record.id)
+        expect(timeline.first.changeset.keys).to eq([field])
+        expect(timeline.first.changeset.fetch(field).map(&:to_s)).to eq([original_date.to_s, new_date.to_s])
+      end
+    end
+
     context "when episode is the first episode in the season" do
       it "sets the seasons premiere date" do
         show = FactoryBot.create(:show)
@@ -58,6 +79,8 @@ RSpec.describe Episode, type: :model do
       end
     end
   end
+
+  it_behaves_like "a model with tracked changes", :episode, :overview, "Updated episode overview"
 
   describe "before_destroy :reset_season_premiere_date" do
     context "when episode is the first episode in the season" do

@@ -3,6 +3,9 @@ class Franchise < ApplicationRecord
   include Slugify
   include HasGalleries
   include Routable
+  include HasTrackedChanges
+
+  audits_catalog_fields :original_title, :translated_title, :overview, :homepage, skip: [:title_kebab]
 
   searchable do
     attributes :original_title, :translated_title, :slug

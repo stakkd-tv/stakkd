@@ -3,6 +3,10 @@ class Company < ApplicationRecord
   include HasGalleries
   include Searchable
   include Routable
+  include HasTrackedChanges
+
+  audits_catalog_fields :description, :homepage, :name, :country_id,
+    skip: [:name_kebab], references: {country_id: Country}
 
   searchable do
     attributes :name, :slug

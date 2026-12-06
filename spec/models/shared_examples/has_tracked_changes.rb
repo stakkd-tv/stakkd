@@ -1,6 +1,7 @@
-RSpec.shared_examples "a catalog audit record" do |factory, field, new_value|
+RSpec.shared_examples "a model with tracked changes" do |factory, field, new_value|
   let(:record) { FactoryBot.create(factory) }
   let(:versions) { PaperTrail::Version.where(item: record) }
+  let(:destroy_catalog_record) { -> { record.destroy! } }
 
   it "records creation with System attribution and the initial values" do
     version = versions.find_by!(event: "create")
@@ -11,13 +12,16 @@ RSpec.shared_examples "a catalog audit record" do |factory, field, new_value|
 
   it "retains prior versions after the contributor and record are deleted" do
     user = FactoryBot.create(:user)
+    original = record.public_send(field)
     CatalogAudit::Attribution.with_actor(user:) { record.update!(field => new_value) }
     version = versions.find_by!(event: "update")
 
     user.destroy!
-    record.destroy!
+    destroy_catalog_record.call
 
-    expect(version.reload.whodunnit).to eq(user.id.to_s)
+    expect(version.reload).to have_attributes(whodunnit: user.id.to_s,
+      catalog_record_type: record.class.polymorphic_name, catalog_record_id: record.id)
+    expect(version.changeset.fetch(field.to_s)).to eq([original, new_value])
     expect(versions.find_by!(event: "destroy").changeset.fetch(field.to_s)).to eq([new_value, nil])
   end
 

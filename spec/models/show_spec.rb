@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/slugify"
@@ -69,7 +70,8 @@ RSpec.describe Show, type: :model do
 
       context "when translated title changes" do
         it "denormalizes translated title on seasons" do
-          show.update(translated_title: "New Title")
+          season_history = PaperTrail::Version.where(item: season1)
+          expect { show.update!(translated_title: "New Title") }.not_to change { season_history.count }
           expect(season1.reload.show_translated_title).to eq "New Title"
         end
 
@@ -85,6 +87,17 @@ RSpec.describe Show, type: :model do
           show.update(original_title: "New Title")
         end
       end
+    end
+  end
+
+  it_behaves_like "a model with tracked changes", :show, :overview, "Updated overview" do
+    let(:destroy_catalog_record) do
+      -> {
+        # Season teardown loads its dependent associations.
+        ActiveRecord::Associations::Preloader.new(records: [record], associations: :seasons).call
+        record.seasons.each { |season| season.strict_loading!(false) }
+        record.destroy!
+      }
     end
   end
 
