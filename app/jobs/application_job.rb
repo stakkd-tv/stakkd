@@ -1,4 +1,8 @@
 class ApplicationJob < ActiveJob::Base
+  around_perform do |_job, perform|
+    CatalogAudit::Attribution.with_actor(&perform)
+  end
+
   # Automatically retry jobs that encountered a deadlock
   # retry_on ActiveRecord::Deadlocked
 
