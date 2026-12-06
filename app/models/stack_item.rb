@@ -36,7 +36,30 @@ class StackItem < ApplicationRecord
   scope :ordered_by_release_date, ->(direction = :asc) { ordered_by_item_field(:release_date, direction) }
   # TODO: Do actual implementation for these and calculate runtime for shows and seasons
   scope :ordered_by_runtime, ->(direction = :asc) { ordered_by_position(direction) }
-  scope :ordered_by_popularity, ->(direction = :asc) { ordered_by_position(direction) }
+  scope :ordered_by_popularity, ->(direction = :asc) {
+    # Seasons and episodes share their parent show's score.
+    score_join = <<~SQL.squish
+      LEFT JOIN episodes AS popularity_episodes
+        ON stack_items.item_type = 'Episode' AND popularity_episodes.id = stack_items.item_id
+      LEFT JOIN seasons AS popularity_seasons
+        ON popularity_seasons.id = CASE stack_items.item_type
+          WHEN 'Season' THEN stack_items.item_id
+          WHEN 'Episode' THEN popularity_episodes.season_id
+        END
+      LEFT JOIN popularities AS stack_popularities
+        ON stack_popularities.item_type = CASE
+          WHEN stack_items.item_type IN ('Season', 'Episode') THEN 'Show'
+          ELSE stack_items.item_type
+        END
+        AND stack_popularities.item_id = CASE
+          WHEN stack_items.item_type IN ('Season', 'Episode') THEN popularity_seasons.show_id
+          ELSE stack_items.item_id
+        END
+    SQL
+
+    score = Arel.sql("COALESCE(stack_popularities.score, 0)")
+    joins(score_join).order(score => direction, arel_table[:position] => :asc, arel_table[:id] => :asc)
+  }
   scope :ordered_by_overall_rating, ->(direction = :asc) { ordered_by_position(direction) }
   # Scope factory for sort map
   scope :ordered_by_item_field, ->(field, direction = :asc) {

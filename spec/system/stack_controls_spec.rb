@@ -104,6 +104,30 @@ RSpec.feature "Stack controls", type: :system, js: true do
       slim_select "Shows", from: "filters"
       expect_stack_item_titles("King of the Hill")
     end
+
+    scenario "sorting mixed media by popularity" do
+      show = FactoryBot.create(:show)
+      season = FactoryBot.create(:season, show:)
+      episode = FactoryBot.create(:episode, season:)
+      movie = FactoryBot.create(:movie)
+      show_entry = FactoryBot.create(:stack_item, stack:, item: show, added_at: 4.minutes.ago)
+      movie_entry = FactoryBot.create(:stack_item, stack:, item: movie, added_at: 3.minutes.ago)
+      episode_entry = FactoryBot.create(:stack_item, stack:, item: episode, added_at: 2.minutes.ago)
+      season_entry = FactoryBot.create(:stack_item, stack:, item: season, added_at: 1.minute.ago)
+      FactoryBot.create(:popularity, item: show, score: 10)
+      FactoryBot.create(:popularity, item: movie, score: 5)
+
+      visit path_helper.call(*path_args)
+      expect_stack_item_order(show_entry, movie_entry, episode_entry, season_entry)
+
+      slim_select "Popularity", from: "sort"
+      expect_stack_item_order(movie_entry, show_entry, episode_entry, season_entry)
+      expect(page).to have_current_path(path_helper.call(*path_args, direction: "asc", sort: "popularity"))
+
+      page.find("i[data-direction='asc']").click
+      expect_stack_item_order(show_entry, episode_entry, season_entry, movie_entry)
+      expect(page).to have_current_path(path_helper.call(*path_args, direction: "desc", sort: "popularity"))
+    end
   end
 
   context "for user stack" do

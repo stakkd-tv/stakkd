@@ -166,15 +166,54 @@ RSpec.describe StackItem, type: :model do
   end
 
   describe ".ordered_by_popularity" do
+    let(:stack) { FactoryBot.create(:stack) }
+    let(:show) { FactoryBot.create(:show) }
+    let(:season) { FactoryBot.create(:season, show:) }
+    let(:episode) { FactoryBot.create(:episode, season:) }
+    let(:movie) { FactoryBot.create(:movie) }
+    let(:items) { StackItem.where(stack:) }
+
+    before do
+      FactoryBot.create(:popularity, item: show, score: 10)
+      FactoryBot.create(:popularity, item: movie, score: 5)
+    end
+
+    let(:mixed_entries) do
+      episode_entry = FactoryBot.create(:stack_item, stack:, item: episode)
+      movie_entry = FactoryBot.create(:stack_item, stack:, item: movie)
+      show_entry = FactoryBot.create(:stack_item, stack:, item: show)
+      season_entry = FactoryBot.create(:stack_item, stack:, item: season)
+      zero_entry = FactoryBot.create(:stack_item, stack:)
+      FactoryBot.create(:stack_item, item: movie)
+
+      [episode_entry, movie_entry, show_entry, season_entry, zero_entry]
+    end
+
     context "ascending" do
-      it "orders by popularity ascending" do
-        skip "TODO: Implement popularity sorting"
+      it "orders mixed stack items by popularity ascending" do
+        episode_entry, movie_entry, show_entry, season_entry, zero_entry = mixed_entries
+
+        expect(items.ordered_by_popularity).to eq([zero_entry, movie_entry, episode_entry, show_entry, season_entry])
       end
     end
 
     context "descending" do
-      it "orders by popularity descending" do
-        skip "TODO: Implement popularity sorting"
+      it "orders mixed stack items by popularity descending" do
+        episode_entry, movie_entry, show_entry, season_entry, zero_entry = mixed_entries
+
+        expect(items.ordered_by_popularity(:desc)).to eq([episode_entry, show_entry, season_entry, movie_entry, zero_entry])
+      end
+
+      it "breaks ties by stack position and then ID, treating a missing score as zero" do
+        first = FactoryBot.create(:stack_item, stack:)
+        missing = FactoryBot.create(:stack_item, stack:)
+        earlier_position = FactoryBot.create(:stack_item, stack:)
+        Popularity.find_by!(item_type: missing.item_type, item_id: missing.item_id).destroy!
+        first.update_columns(position: 2)
+        missing.update_columns(position: 2)
+        earlier_position.update_columns(position: 1)
+
+        expect(items.ordered_by_popularity(:desc)).to eq([earlier_position, first, missing])
       end
     end
   end
