@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/tracked_catalog_association"
 
 RSpec.describe Release, type: :model do
   describe "associations" do
@@ -74,4 +75,6 @@ RSpec.describe Release, type: :model do
       expect(Release.inheritance_column).to be_nil
     end
   end
+
+  it_behaves_like "tracked catalog content", :release, :movie, :certification_id
 end

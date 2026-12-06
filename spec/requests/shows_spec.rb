@@ -163,14 +163,31 @@ RSpec.describe "/shows", type: :request do
     }
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
       end
 
       context "with valid parameters" do
+        it "records the signed-in contributor and the overview change" do
+          show = Show.create!(valid_attributes)
+          original = show.overview
+          updated = new_attributes.fetch(:overview)
+
+          expect {
+            patch show_url(show), params: {show: {overview: updated}}
+          }.to change { show.versions.count }.by(1)
+
+          expect(response).to have_http_status(:redirect)
+          version = show.versions.find_by!(event: "update")
+          expect(version).to have_attributes(whodunnit: user.id.to_s,
+            catalog_record_type: "Show", catalog_record_id: show.id)
+          expect(version.changeset).to eq("overview" => [original, updated])
+        end
+
         it "updates the requested show" do
           show = Show.create! valid_attributes
           patch show_url(show), params: {show: new_attributes}

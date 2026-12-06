@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/tracked_catalog_association"
 
 RSpec.describe Video, type: :model do
   describe "associations" do
@@ -47,6 +48,13 @@ RSpec.describe Video, type: :model do
     it "should return the video icon" do
       video = Video.new(source: "YouTube", source_key: "abc123")
       expect(video.source_icon).to eq("fa-youtube")
+    end
+  end
+
+  it_behaves_like "tracked catalog content", :video, :record, :name do
+    before do
+      source = instance_double(Videos::YouTube, title: "A trailer", thumbnail_url: "https://example.com/thumb.jpg")
+      allow(Videos::YouTube).to receive(:new).and_return(source)
     end
   end
 end

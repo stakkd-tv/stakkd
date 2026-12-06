@@ -1,4 +1,6 @@
 class Video < ApplicationRecord
+  include HasTrackedChanges
+
   SOURCES = ["YouTube", "Vimeo"]
   TYPES = [
     "Trailer",
@@ -13,6 +15,9 @@ class Video < ApplicationRecord
 
   # Associations
   belongs_to :record, polymorphic: true
+
+  audits_catalog_fields :name, :source, :source_key, :type, owner: :record,
+    record_types: %w[Movie Show Season Episode], skip: [:thumbnail_url]
 
   # Validations
   validates_presence_of :name, :source, :source_key, :type

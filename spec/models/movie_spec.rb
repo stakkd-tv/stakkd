@@ -1,5 +1,6 @@
 require "rails_helper"
-require_relative "shared_examples/catalog_audit"
+require_relative "shared_examples/has_tracked_changes"
+require_relative "shared_examples/has_tracked_keywords"
 require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/slugify"
@@ -85,7 +86,8 @@ RSpec.describe Movie, type: :model do
           # world problems as Rails fetches fresh records on every request.
           release.reload
           expect(franchise_item.reload.date).to eq Date.today
-          release.update!(date: Date.tomorrow)
+          membership_history = PaperTrail::Version.where(item: franchise_item)
+          expect { release.update!(date: Date.tomorrow) }.not_to change { membership_history.count }
           expect(franchise_item.reload.date).to eq Date.tomorrow
         end
       end
@@ -111,7 +113,7 @@ RSpec.describe Movie, type: :model do
     end
   end
 
-  it_behaves_like "a catalog audit record", :movie, :overview, "Edited overview" do
+  it_behaves_like "a model with tracked changes", :movie, :overview, "Edited overview" do
     it "skips a change that fails validation" do
       expect { expect(record.update(status: "invalid")).to be(false) }.not_to change { versions.count }
       expect(record.reload.status).to eq("released")
@@ -337,4 +339,6 @@ RSpec.describe Movie, type: :model do
       expect(page.map(&:id)).to eq([second.id])
     end
   end
+
+  it_behaves_like "a model with tracked keywords", :movie
 end

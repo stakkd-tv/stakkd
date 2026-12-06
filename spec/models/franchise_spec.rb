@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_galleries"
 require_relative "shared_examples/routable"
@@ -51,4 +52,6 @@ RSpec.describe Franchise, type: :model do
     let(:records_for_polymorphic_paths) { {id: record} }
     let(:records_for_polymorphic_paths_with_full_id) { {franchise_id: record} }
   end
+
+  it_behaves_like "a model with tracked changes", :franchise, :overview, "Updated franchise overview"
 end

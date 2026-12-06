@@ -8,18 +8,13 @@ class Movie < ApplicationRecord
   include HasPopularity
   include Stackable
   include Rateable
+  include HasTrackedChanges
 
   acts_as_taggable_on :keywords
 
-  has_paper_trail on: [:create, :update, :destroy],
-    only: [:original_title, :translated_title, :overview, :status, :runtime, :revenue,
-      :budget, :homepage, :imdb_id, :country_id, :language_id, :release_date],
-    skip: [:created_at, :updated_at, :title_kebab],
-    meta: {
-      catalog_record_type: "Movie",
-      catalog_record_id: ->(movie) { movie.id },
-      whodunnit: ->(_movie) { CatalogAudit::Attribution.actor }
-    }
+  audits_catalog_fields :original_title, :translated_title, :overview, :status, :runtime, :revenue,
+    :budget, :homepage, :imdb_id, :country_id, :language_id, :release_date,
+    skip: [:title_kebab], references: {country_id: Country, language_id: Language}
 
   STATUSES = [
     RUMORED = "rumored",

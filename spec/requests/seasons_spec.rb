@@ -233,14 +233,31 @@ RSpec.describe "/shows/:show_id/seasons", type: :request do
     }
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
       end
 
       context "with valid parameters" do
+        it "records the signed-in contributor and the overview change" do
+          season = show.seasons.create!(valid_attributes)
+          original = season.overview
+          updated = new_attributes.fetch(:overview)
+
+          expect {
+            patch show_season_url(season, show_id: show), params: {season: {overview: updated}}
+          }.to change { season.versions.count }.by(1)
+
+          expect(response).to have_http_status(:redirect)
+          version = season.versions.find_by!(event: "update")
+          expect(version).to have_attributes(whodunnit: user.id.to_s,
+            catalog_record_type: "Season", catalog_record_id: season.id)
+          expect(version.changeset).to eq("overview" => [original, updated])
+        end
+
         it "updates the requested season" do
           season = show.seasons.create! valid_attributes
           patch show_season_url(season, show_id: show), params: {season: new_attributes}
