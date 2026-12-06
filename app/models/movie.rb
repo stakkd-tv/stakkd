@@ -114,6 +114,8 @@ class Movie < ApplicationRecord
       .includes(certification: :country)
       .where(certification: {country:}, type: [Release::THEATRICAL, Release::DIGITAL])
       .order(date: :asc)
+      .in_order_of(:type, [Release::THEATRICAL, Release::DIGITAL], filter: false)
+      .order(id: :asc)
   end
 
   def slug_source = translated_title

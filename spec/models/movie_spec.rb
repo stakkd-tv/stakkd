@@ -207,7 +207,7 @@ RSpec.describe Movie, type: :model do
       expect(movie.release).to eq release
     end
 
-    it "returns the theatrical release for the country even when there is a digital release" do
+    it "returns the theatrical release for the country when a digital release has the same date" do
       uk = FactoryBot.create(:country, code: "UK")
       cert_uk = FactoryBot.create(:certification, country: uk)
 
@@ -216,8 +216,20 @@ RSpec.describe Movie, type: :model do
 
       movie = FactoryBot.create(:movie, country: uk)
       FactoryBot.create(:release, movie:, type: Release::THEATRICAL, certification: cert_us)
-      release = FactoryBot.create(:release, movie:, type: Release::THEATRICAL, certification: cert_uk)
-      FactoryBot.create(:release, movie:, type: Release::DIGITAL, certification: cert_uk)
+      date = Date.new(2025, 6, 21)
+      FactoryBot.create(:release, movie:, type: Release::DIGITAL, certification: cert_uk, date:)
+      release = FactoryBot.create(:release, movie:, type: Release::THEATRICAL, certification: cert_uk, date:)
+      expect(movie.release).to eq release
+    end
+
+    it "returns the first created release when dates and types match" do
+      movie = FactoryBot.create(:movie)
+      certification = FactoryBot.create(:certification, country: movie.country)
+      date = Date.new(2025, 6, 21)
+
+      release = FactoryBot.create(:release, movie:, certification:, date:)
+      FactoryBot.create(:release, movie:, certification:, date:)
+
       expect(movie.release).to eq release
     end
 
