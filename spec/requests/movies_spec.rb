@@ -192,8 +192,9 @@ RSpec.describe "Movies", type: :request do
     }
 
     context "when user is signed in" do
+      let(:user) { FactoryBot.create(:user) }
+
       before do
-        user = FactoryBot.create(:user)
         session = Session.new(user:)
         allow(Current).to receive(:session).and_return(session)
         allow(Current).to receive(:user).and_return(user)
@@ -219,6 +220,23 @@ RSpec.describe "Movies", type: :request do
           movie = Movie.create! valid_attributes
           patch movie_url(movie), params: {movie: new_attributes}
           expect(response).to redirect_to(movie_url(movie))
+        end
+
+        it "records the signed-in contributor and the overview change" do
+          user.update!(private: true)
+          movie = Movie.create!(valid_attributes)
+
+          expect {
+            patch movie_path(movie), params: {movie: {overview: "A new overview"}}
+          }.to change { movie.versions.count }.by(1)
+
+          expect(response).to redirect_to(movie_url(movie))
+          version = movie.versions.find_by!(event: "update")
+          expect(version).to have_attributes(
+            event: "update", whodunnit: user.id.to_s,
+            catalog_record_type: "Movie", catalog_record_id: movie.id
+          )
+          expect(version.changeset).to eq("overview" => [valid_attributes[:overview], "A new overview"])
         end
       end
 

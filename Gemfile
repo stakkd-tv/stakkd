@@ -56,6 +56,9 @@ gem "acts-as-taggable-on", "~> 13.0"
 # ActiveRecord positioning
 gem "acts_as_list", "~> 1.2"
 
+# Active Record version tracking
+gem "paper_trail", "~> 17.0"
+
 # Video metadata extraction
 gem "google-api-client", "~> 0.53.0"
 gem "vimeo", "~> 1.5"
