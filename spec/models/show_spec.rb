@@ -1,5 +1,6 @@
 require "rails_helper"
 require_relative "shared_examples/has_tracked_changes"
+require_relative "shared_examples/has_tracked_keywords"
 require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/slugify"
@@ -287,4 +288,6 @@ RSpec.describe Show, type: :model do
       expect(Episode.with_rating_summary.find(episode.id).average_rating).to eq(5)
     end
   end
+
+  it_behaves_like "a model with tracked keywords", :show
 end
