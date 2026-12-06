@@ -3,6 +3,55 @@ RSpec.shared_examples "a rateable model" do
     it { should have_many(:ratings).dependent(:delete_all) }
   end
 
+  describe ".ordered_by_average_rating" do
+    let(:items) { described_class.where(id: [item.id, higher.id, unrated.id]) }
+    let(:higher) { FactoryBot.create(described_class.model_name.singular) }
+    let(:unrated) { FactoryBot.create(described_class.model_name.singular) }
+
+    before do
+      [8, 8, 9, 8].each { |score| FactoryBot.create(:rating, item:, score:) }
+      [8, 8, 9].each { |score| FactoryBot.create(:rating, item: higher, score:) }
+    end
+
+    it "defaults to highest average first and sorts at full precision" do
+      expect(items.ordered_by_average_rating.to_a).to eq([higher, item, unrated])
+    end
+
+    it "sorts ascending with unrated items still last" do
+      expect(items.ordered_by_average_rating(:asc).to_a).to eq([item, higher, unrated])
+    end
+
+    it "replaces existing ordering and breaks ties by ascending ID" do
+      tied = FactoryBot.create(described_class.model_name.singular)
+      [8, 8, 9, 8].each { |score| FactoryBot.create(:rating, item: tied, score:) }
+      relation = described_class.where(id: [item.id, tied.id]).order(id: :desc)
+
+      expect(relation.ordered_by_average_rating.to_a).to eq([item, tied])
+    end
+
+    it "paginates joined results without duplicating items or inflating votes" do
+      relation = items.joins(:ratings).distinct.ordered_by_average_rating
+
+      expect(relation.map(&:ratings_count)).to eq([3, 4])
+      page = relation.paginate(page: 2, per_page: 1)
+      expect(page.total_entries).to eq(2)
+      expect(page.to_a).to eq([item])
+    end
+
+    it "preserves grouped filters and their pagination totals" do
+      excluded = FactoryBot.create(described_class.model_name.singular)
+      FactoryBot.create(:rating, item: excluded, score: 10)
+      relation = described_class.where(id: [item.id, higher.id, excluded.id])
+        .joins(:ratings).group(described_class.arel_table[:id])
+        .having("COUNT(ratings.id) >= ?", 3).distinct.ordered_by_average_rating
+
+      expect(relation.paginate(page: 1, per_page: 1).to_a).to eq([higher])
+      page = relation.paginate(page: 2, per_page: 1)
+      expect(page.total_entries).to eq(2)
+      expect(page.to_a).to eq([item])
+    end
+  end
+
   describe ".with_rating_summary" do
     it "constrains the ratings scan to each selected item" do
       # A range prevents a constant primary-key lookup from masking a global aggregate.

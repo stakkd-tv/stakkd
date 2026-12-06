@@ -23,5 +23,19 @@ module Rateable
         "rating_summaries.ratings_count AS ratings_count"
       )
     }
+
+    scope :ordered_by_average_rating, ->(direction = :desc) {
+      # Apply joined filters before aggregating and sorting one row per item.
+      candidates = if joins_values.any? || left_outer_joins_values.any? || group_values.any?
+        ids = unscope(:order, :limit, :offset).reselect(arel_table[:id]).distinct(false)
+        unscoped.where(id: ids).limit(limit_value).offset(offset_value)
+      else
+        distinct(false)
+      end
+
+      average = Arel::Table.new(:rating_summaries)[:average_rating]
+      average_order = (direction.to_s == "asc") ? average.asc : average.desc
+      candidates.with_rating_summary.reorder(average_order.nulls_last, arel_table[:id].asc)
+    }
   end
 end
