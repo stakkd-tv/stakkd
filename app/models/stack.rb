@@ -14,7 +14,7 @@ class Stack < ApplicationRecord
     "release_date",
     "runtime",
     "popularity",
-    "overall_rating"
+    "average_rating"
   ]
 
   SORTING_DIRECTIONS = [

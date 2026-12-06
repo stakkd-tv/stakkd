@@ -218,16 +218,54 @@ RSpec.describe StackItem, type: :model do
     end
   end
 
-  describe ".ordered_by_overall_rating" do
+  describe ".ordered_by_average_rating" do
+    let(:stack) { FactoryBot.create(:stack) }
+    let(:show) { FactoryBot.create(:show) }
+    let(:season) { FactoryBot.create(:season, show:) }
+    let(:episode) { FactoryBot.create(:episode, season:) }
+    let(:movie) { FactoryBot.create(:movie) }
+    let(:items) { StackItem.where(stack:) }
+
+    let(:mixed_entries) do
+      entries = [episode, movie, show, season].map do |item|
+        FactoryBot.create(:stack_item, stack:, item:)
+      end
+      [*entries, FactoryBot.create(:stack_item, stack:)]
+    end
+
+    before do
+      FactoryBot.create(:rating, item: episode, score: 8)
+      FactoryBot.create(:rating, item: movie, score: 10)
+      FactoryBot.create(:rating, item: movie, score: 2)
+      FactoryBot.create(:rating, item: show, score: 9)
+      FactoryBot.create(:rating, item: season, score: 7)
+    end
+
     context "ascending" do
-      it "orders by overall rating ascending" do
-        skip "TODO: Implement overall rating sorting"
+      it "orders by each item's own average and keeps unrated items last" do
+        episode_entry, movie_entry, show_entry, season_entry, unrated = mixed_entries
+
+        expect(items.ordered_by_average_rating.to_a).to eq([movie_entry, season_entry, episode_entry, show_entry, unrated])
       end
     end
 
     context "descending" do
-      it "orders by overall rating descending" do
-        skip "TODO: Implement overall rating sorting"
+      it "returns mixed items in average rating order with their rating summaries" do
+        episode_entry, movie_entry, show_entry, season_entry, unrated = mixed_entries
+        ordered = items.ordered_by_average_rating(:desc).to_a
+
+        expect(ordered).to eq([show_entry, episode_entry, season_entry, movie_entry, unrated])
+        expect(ordered.map(&:average_rating)).to eq([9, 8, 7, 6, nil])
+        expect(ordered.map(&:ratings_count)).to eq([1, 1, 1, 2, 0])
+      end
+
+      it "breaks ties by stack position and then ID" do
+        first, second, earlier_position = FactoryBot.create_list(:stack_item, 3, stack:)
+        first.update_columns(position: 2)
+        second.update_columns(position: 2)
+        earlier_position.update_columns(position: 1)
+
+        expect(items.ordered_by_average_rating(:desc).to_a).to eq([earlier_position, first, second])
       end
     end
   end

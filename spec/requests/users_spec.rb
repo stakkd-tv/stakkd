@@ -346,7 +346,7 @@ RSpec.describe "Users", type: :request do
             allow(stack_items).to receive(:where).with(item_type: []).and_return(stack_items)
             ordered = instance_double("Association")
             expect(stack_items).to receive(:ordered_by_position).and_return(ordered)
-            expect(ordered).to receive(:includes).and_return([])
+            expect(ordered).to receive(:preload).and_return([])
             perform
           end
         end
@@ -360,7 +360,7 @@ RSpec.describe "Users", type: :request do
             allow(stack_items).to receive(:where).with(item_type: ["Movie"]).and_return(stack_items)
             ordered = instance_double("Association")
             expect(stack_items).to receive(:ordered_by_position).and_return(ordered)
-            expect(ordered).to receive(:includes).and_return([])
+            expect(ordered).to receive(:preload).and_return([])
             perform
           end
         end
@@ -376,7 +376,7 @@ RSpec.describe "Users", type: :request do
             allow(stack_items).to receive(:where).and_return(stack_items)
             ordered = instance_double("Association")
             expect(stack_items).to receive(:ordered_by_position).and_return(ordered)
-            expect(ordered).to receive(:includes).and_return([])
+            expect(ordered).to receive(:preload).and_return([])
             perform
             assert_select "select#sort" do
               assert_select "option[selected][value='position']"
@@ -393,7 +393,7 @@ RSpec.describe "Users", type: :request do
             allow(stack_items).to receive(:where).and_return(stack_items)
             ordered = instance_double("Association")
             expect(stack_items).to receive(:ordered_by_position).and_return(ordered)
-            expect(ordered).to receive(:includes).and_return([])
+            expect(ordered).to receive(:preload).and_return([])
             perform
             assert_select "select#sort" do
               assert_select "option[selected][value='position']"
@@ -412,7 +412,7 @@ RSpec.describe "Users", type: :request do
             allow(stack_items).to receive(:where).and_return(stack_items)
             ordered = instance_double("Association")
             expect(stack_items).to receive(:ordered_by_position).with(:desc).and_return(ordered)
-            expect(ordered).to receive(:includes).and_return([])
+            expect(ordered).to receive(:preload).and_return([])
             perform
             assert_select "i[data-direction='desc']"
           end
@@ -427,7 +427,7 @@ RSpec.describe "Users", type: :request do
             allow(stack_items).to receive(:where).and_return(stack_items)
             ordered = instance_double("Association")
             expect(stack_items).to receive(:ordered_by_position).with(:asc).and_return(ordered)
-            expect(ordered).to receive(:includes).and_return([])
+            expect(ordered).to receive(:preload).and_return([])
             perform
             assert_select "i[data-direction='asc']"
           end

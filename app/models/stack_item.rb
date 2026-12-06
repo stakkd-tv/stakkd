@@ -60,7 +60,21 @@ class StackItem < ApplicationRecord
     score = Arel.sql("COALESCE(stack_popularities.score, 0)")
     joins(score_join).order(score => direction, arel_table[:position] => :asc, arel_table[:id] => :asc)
   }
-  scope :ordered_by_overall_rating, ->(direction = :asc) { ordered_by_position(direction) }
+  scope :ordered_by_average_rating, ->(direction = :asc) {
+    summary_join = <<~SQL.squish
+      CROSS JOIN LATERAL (
+        SELECT AVG(ratings.score) AS average_rating, COUNT(*) AS ratings_count
+        FROM ratings
+        WHERE ratings.item_type = stack_items.item_type AND ratings.item_id = stack_items.item_id
+      ) AS rating_summaries
+    SQL
+
+    average = Arel.sql("average_rating")
+    average_order = (direction.to_s == "asc") ? average.asc : average.desc
+    joins(summary_join)
+      .select("stack_items.*", "rating_summaries.average_rating", "rating_summaries.ratings_count")
+      .order(average_order.nulls_last, arel_table[:position] => :asc, arel_table[:id] => :asc)
+  }
   # Scope factory for sort map
   scope :ordered_by_item_field, ->(field, direction = :asc) {
     sql = SORT_MAP.map do |type, fields|

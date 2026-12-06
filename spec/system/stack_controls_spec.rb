@@ -128,6 +128,36 @@ RSpec.feature "Stack controls", type: :system, js: true do
       expect_stack_item_order(show_entry, episode_entry, season_entry, movie_entry)
       expect(page).to have_current_path(path_helper.call(*path_args, direction: "desc", sort: "popularity"))
     end
+
+    scenario "sorting mixed media by average rating" do
+      show = FactoryBot.create(:show)
+      season = FactoryBot.create(:season, show:)
+      episode = FactoryBot.create(:episode, season:)
+      movie = FactoryBot.create(:movie)
+      show_entry = FactoryBot.create(:stack_item, stack:, item: show, added_at: 4.minutes.ago)
+      movie_entry = FactoryBot.create(:stack_item, stack:, item: movie, added_at: 3.minutes.ago)
+      episode_entry = FactoryBot.create(:stack_item, stack:, item: episode, added_at: 2.minutes.ago)
+      season_entry = FactoryBot.create(:stack_item, stack:, item: season, added_at: 1.minute.ago)
+      FactoryBot.create(:rating, item: show, score: 9)
+      FactoryBot.create(:rating, item: episode, score: 7)
+      FactoryBot.create(:rating, item: movie, score: 5)
+
+      visit path_helper.call(*path_args)
+      expect_stack_item_order(show_entry, movie_entry, episode_entry, season_entry)
+
+      # Sorting rating
+      slim_select "Average rating", from: "sort"
+      expect_stack_item_order(movie_entry, episode_entry, show_entry, season_entry)
+      expect(page).to have_current_path(path_helper.call(*path_args, direction: "asc", sort: "average_rating"))
+
+      page.find("i[data-direction='asc']").click
+      expect_stack_item_order(show_entry, episode_entry, movie_entry, season_entry)
+      expect(page).to have_current_path(path_helper.call(*path_args, direction: "desc", sort: "average_rating"))
+
+      stack.update!(sorting_method: "average_rating", sorting_direction: "desc")
+      visit path_helper.call(*path_args)
+      expect_stack_item_order(show_entry, episode_entry, movie_entry, season_entry)
+    end
   end
 
   context "for user stack" do
