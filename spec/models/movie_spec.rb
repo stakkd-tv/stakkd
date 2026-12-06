@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/catalog_audit"
 require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/slugify"
@@ -107,6 +108,29 @@ RSpec.describe Movie, type: :model do
 
       expect { movie.destroy! }.to change { person_popularity.reload.requested_revision }.by(1)
       expect(CastMember.exists?(credit.id)).to be(false)
+    end
+  end
+
+  it_behaves_like "a catalog audit record", :movie, :overview, "Edited overview" do
+    it "skips a change that fails validation" do
+      expect { expect(record.update(status: "invalid")).to be(false) }.not_to change { versions.count }
+      expect(record.reload.status).to eq("released")
+    end
+
+    it "excludes rating changes and poster uploads from audit storage" do
+      user = FactoryBot.create(:user)
+      released_movie = FactoryBot.create(:movie, :with_release_date)
+
+      expect {
+        Manage::Ratings.new(user).set!(released_movie, score: 8)
+      }.not_to change(PaperTrail::Version, :count)
+
+      expect {
+        File.open(Rails.root.join("spec/support/assets/300x450.png")) do |image|
+          released_movie.posters.attach(io: image, filename: "poster.png", content_type: "image/png")
+        end
+      }.not_to change(PaperTrail::Version, :count)
+      expect(released_movie.posters).to be_attached
     end
   end
 
