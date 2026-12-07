@@ -1,6 +1,19 @@
 require "rails_helper"
 
 RSpec.describe CatalogAudit::Entries do
+  describe CatalogAudit::Entries::Entry do
+    describe "#icon" do
+      {"Created" => "plus", "Added" => "plus", "Deleted" => "minus", "Removed" => "minus", "Updated" => "pen"}.each do |action, icon|
+        it "uses the #{icon} icon for #{action} entries" do
+          entry = described_class.new(id: 1, contributor: "System", timestamp: Time.current,
+            action:, subject: "movie", summary: "#{action} movie", changes: [])
+
+          expect(entry.icon).to eq(icon)
+        end
+      end
+    end
+  end
+
   describe ".for" do
     it "groups fields from one edit into one entry and keeps the page metadata" do
       movie = FactoryBot.create(:movie)

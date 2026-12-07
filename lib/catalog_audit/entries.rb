@@ -1,6 +1,14 @@
 module CatalogAudit
   class Entries
-    Entry = Data.define(:id, :contributor, :timestamp, :action, :subject, :summary, :changes)
+    Entry = Data.define(:id, :contributor, :timestamp, :action, :subject, :summary, :changes) do
+      def icon
+        case action
+        when "Created", "Added" then "plus"
+        when "Deleted", "Removed" then "minus"
+        else "pen"
+        end
+      end
+    end
 
     def self.for(record, page: 1, per_page: Timeline::PER_PAGE)
       versions = Timeline.for(record, page:, per_page:)

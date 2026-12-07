@@ -1,0 +1,20 @@
+<%# locals: (field_change:, action:) %>
+<% values = [] %>
+<% values << ["Before", field_change.before, "border-s-red-400/60"] unless action.in?(%w[Created Added]) %>
+<% values << ["After", field_change.after, "border-s-emerald-400/60"] unless action.in?(%w[Deleted Removed]) %>
+
+<div class="py-4 first:pt-0 last:pb-0">
+  <dt class="mb-2 text-sm font-bold wrap-anywhere"><%= field_change.label %></dt>
+  <dd class="grid gap-3 <%= "sm:grid-cols-2" if values.size == 2 %>">
+    <% values.each do |label, value, accent| %>
+      <div class="min-w-0 rounded-md border-s-2 bg-background px-3 py-2 <%= accent %>">
+        <p class="mb-1 text-xs font-bold text-white/75"><%= label %></p>
+        <% if value.nil? || (value.is_a?(String) && value.blank?) %>
+          <p class="text-sm italic text-white/75">Not set</p>
+        <% else %>
+          <p class="whitespace-pre-wrap text-sm wrap-anywhere"><%= value.to_s %></p>
+        <% end %>
+      </div>
+    <% end %>
+  </dd>
+</div>

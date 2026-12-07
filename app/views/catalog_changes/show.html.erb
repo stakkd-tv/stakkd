@@ -1,15 +1,27 @@
 <% content_for :title, "Stakkd - #{@record} changes" %>
 
-<main class="max-w-7xl mx-auto my-8 px-6">
-  <h1 class="text-2xl font-bold font-domine">Change history</h1>
+<%= render "#{@record.model_name.route_key}/header", @record.related_records %>
+
+<main class="mx-auto my-8 max-w-5xl px-6">
+  <div class="flex items-center gap-3">
+    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-pop/10 text-pop" aria-hidden="true">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+    </span>
+    <h1 class="text-2xl font-bold font-domine">Change history</h1>
+  </div>
 
   <% if @entries.empty? %>
-    <p class="mt-4">No changes recorded yet.</p>
+    <div class="mt-6 rounded-lg bg-background-darker p-6">
+      <p class="font-bold">No changes recorded yet.</p>
+      <p class="mt-2 text-sm text-white/75">New catalog edits will appear here. Changes made before tracking began aren’t included.</p>
+    </div>
   <% else %>
-    <ul class="mt-4 space-y-2">
-      <% @entries.each do |entry| %>
-        <li><%= entry.summary %></li>
-      <% end %>
-    </ul>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/15 pb-3 text-sm text-white/75">
+      <p><%= pluralize(@entries.total_entries, "recorded change") %></p>
+      <p><i class="fa-solid fa-arrow-down-wide-short me-1 text-pop" aria-hidden="true"></i> Newest first</p>
+    </div>
+    <ol class="mt-4 ms-2 list-none border-s border-white/15 ps-5 sm:ps-8" role="list" aria-label="Catalog changes, newest first">
+      <%= render partial: "catalog_changes/entry", collection: @entries %>
+    </ol>
   <% end %>
 </main>

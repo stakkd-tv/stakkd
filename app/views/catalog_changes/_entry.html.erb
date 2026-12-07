@@ -1,0 +1,21 @@
+<%# locals: (entry:) %>
+<% timestamp = time_tag(entry.timestamp, entry.timestamp.strftime("%-d %b %Y, %H:%M %Z")) %>
+<% subheader = safe_join([entry.contributor, timestamp], " · ") %>
+
+<li class="relative min-w-0 pb-4 last:pb-0">
+  <span aria-hidden="true" class="absolute top-8 -start-5 size-2 -translate-x-1/2 rounded-full bg-pop ring-4 ring-background sm:-start-8"></span>
+  <%= render "shared/disclosure",
+        title: entry.summary,
+        subheader:,
+        icon: entry.icon,
+        view_text: "View changes",
+        hide_text: "Hide changes" do %>
+    <% if entry.changes.empty? %>
+      <p class="text-sm text-white/75">Field details are unavailable for this change.</p>
+    <% else %>
+      <dl class="divide-y divide-white/10">
+        <%= render partial: "catalog_changes/field_change", collection: entry.changes, locals: {action: entry.action} %>
+      </dl>
+    <% end %>
+  <% end %>
+</li>
