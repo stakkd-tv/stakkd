@@ -1,8 +1,8 @@
 class PeopleController < ApplicationController
   include CatalogChanges
 
-  before_action :require_authentication, except: [:index, :show, :changes]
-  before_action :set_person, only: [:show, :edit, :update, :images, :changes]
+  before_action :require_authentication, except: [:index, :show, :changes, :load_more_changes]
+  before_action :set_person, only: [:show, :edit, :update, :images, :changes, :load_more_changes]
 
   def index
     @people_filter = ::Filters::People.new(params)

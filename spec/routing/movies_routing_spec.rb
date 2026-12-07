@@ -109,5 +109,9 @@ RSpec.describe MoviesController, type: :routing do
     it "routes to #changes" do
       expect(get: "/movies/example-movie/changes").to route_to("movies#changes", id: "example-movie")
     end
+
+    it "routes to #load_more_changes" do
+      expect(get: "/movies/example-movie/load-more-changes").to route_to("movies#load_more_changes", id: "example-movie")
+    end
   end
 end

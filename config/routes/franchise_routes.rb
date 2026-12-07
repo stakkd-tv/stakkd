@@ -12,4 +12,5 @@ resources :franchises, except: [:destroy] do
   get :backgrounds, on: :member
   get :logos, on: :member
   get :changes, on: :member
+  get :load_more_changes, on: :member, path: "load-more-changes"
 end

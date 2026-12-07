@@ -9,6 +9,7 @@ RSpec.describe "catalog_changes/show.html.erb", type: :view do
     allow(movie).to receive(:to_param).and_return("alien")
     allow(movie).to receive(:persisted?).and_return(true)
     assign(:record, movie)
+    assign(:load_more_changes_path, load_more_changes_movie_path(movie, page: 2, format: :turbo_stream))
   end
 
   def assign_entries(entries, total_entries: entries.size)
@@ -53,6 +54,7 @@ RSpec.describe "catalog_changes/show.html.erb", type: :view do
     expect(document.css("summary .font-domine").map(&:text)).to eq(["Updated movie", "Created movie"])
     assert_select "main p", text: "15 recorded changes"
     assert_select "main p", text: "Newest first"
+    assert_select "turbo-frame#load_more_changes[loading='lazy'][src='/movies/alien/load-more-changes.turbo_stream?page=2']"
     assert_select "summary", text: /System/
     assert_select "summary", text: /Deleted user/
     assert_select "summary time[datetime='2026-12-07T14:42:00Z']", count: 2
@@ -67,6 +69,7 @@ RSpec.describe "catalog_changes/show.html.erb", type: :view do
 
     render
 
+    assert_select "turbo-frame[id='load_more_changes']", count: 0
     assert_select "details script", count: 0
     expect(Nokogiri::HTML.fragment(rendered).css("dd p").map(&:text)).to include(overview)
     assert_select "dd p", text: "Not set"

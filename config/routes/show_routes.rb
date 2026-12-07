@@ -38,6 +38,7 @@ resources :shows, except: [:destroy] do
       get :cast, on: :member
       get :load_more_top_stacks, on: :member, path: "load-more-top-stacks"
       get :changes, on: :member
+      get :load_more_changes, on: :member, path: "load-more-changes"
 
       put :set_rating, on: :member, path: "rating"
       delete :remove_rating, on: :member, path: "rating"
@@ -61,6 +62,7 @@ resources :shows, except: [:destroy] do
     get :cast, on: :member
     get :load_more_top_stacks, on: :member, path: "load-more-top-stacks"
     get :changes, on: :member
+    get :load_more_changes, on: :member, path: "load-more-changes"
 
     put :set_rating, on: :member, path: "rating"
     delete :remove_rating, on: :member, path: "rating"
@@ -87,6 +89,7 @@ resources :shows, except: [:destroy] do
   get :cast, on: :member
   get :load_more_top_stacks, on: :member, path: "load-more-top-stacks"
   get :changes, on: :member
+  get :load_more_changes, on: :member, path: "load-more-changes"
 
   put :set_rating, on: :member, path: "rating"
   delete :remove_rating, on: :member, path: "rating"

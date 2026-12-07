@@ -1,8 +1,8 @@
 class CompaniesController < ApplicationController
   include CatalogChanges
 
-  before_action :require_authentication, except: [:index, :show, :changes]
-  before_action :set_company, only: [:show, :edit, :update, :logos, :changes]
+  before_action :require_authentication, except: [:index, :show, :changes, :load_more_changes]
+  before_action :set_company, only: [:show, :edit, :update, :logos, :changes, :load_more_changes]
 
   COMPANY_ASSIGNMENTS_PER_PAGE = 10
 

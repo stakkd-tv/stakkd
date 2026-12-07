@@ -20,8 +20,11 @@
       <p><%= pluralize(@entries.total_entries, "recorded change") %></p>
       <p><i class="fa-solid fa-arrow-down-wide-short me-1 text-pop" aria-hidden="true"></i> Newest first</p>
     </div>
-    <ol class="mt-4 ms-2 list-none border-s border-white/15 ps-5 sm:ps-8" role="list" aria-label="Catalog changes, newest first">
+    <ol id="catalog_changes" class="mt-4 ms-2 list-none border-s border-white/15 ps-5 sm:ps-8" role="list" aria-label="Catalog changes, newest first">
       <%= render partial: "catalog_changes/entry", collection: @entries %>
     </ol>
+    <% if @entries.next_page.present? %>
+      <%= render "catalog_changes/load_more", load_more_changes_path: @load_more_changes_path %>
+    <% end %>
   <% end %>
 </main>

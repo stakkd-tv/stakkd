@@ -37,5 +37,9 @@ RSpec.describe CompaniesController, type: :routing do
     it "routes to #changes" do
       expect(get: "/companies/example-company/changes").to route_to("companies#changes", id: "example-company")
     end
+
+    it "routes to #load_more_changes" do
+      expect(get: "/companies/example-company/load-more-changes").to route_to("companies#load_more_changes", id: "example-company")
+    end
   end
 end

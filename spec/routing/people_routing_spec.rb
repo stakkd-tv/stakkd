@@ -37,5 +37,9 @@ RSpec.describe PeopleController, type: :routing do
     it "routes to #changes" do
       expect(get: "/people/example-person/changes").to route_to("people#changes", id: "example-person")
     end
+
+    it "routes to #load_more_changes" do
+      expect(get: "/people/example-person/load-more-changes").to route_to("people#load_more_changes", id: "example-person")
+    end
   end
 end

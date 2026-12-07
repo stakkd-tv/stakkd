@@ -1,0 +1,11 @@
+<%= turbo_stream.append "catalog_changes" do %>
+  <%= render partial: "catalog_changes/entry", collection: @entries %>
+<% end %>
+
+<% if @entries.next_page.present? %>
+  <%= turbo_stream.replace "load_more_changes" do %>
+    <%= render "catalog_changes/load_more", load_more_changes_path: @load_more_changes_path %>
+  <% end %>
+<% else %>
+  <%= turbo_stream.remove "load_more_changes" %>
+<% end %>

@@ -7,7 +7,7 @@ class SeasonsController < ApplicationController
 
   EPISODES_PER_PAGE = 20
 
-  before_action :require_authentication, except: [:show, :cast, :load_more_top_stacks, :changes]
+  before_action :require_authentication, except: [:show, :cast, :load_more_top_stacks, :changes, :load_more_changes]
   before_action :set_show
   before_action :set_season, except: [:new, :create]
 

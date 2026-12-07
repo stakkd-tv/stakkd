@@ -109,5 +109,9 @@ RSpec.describe ShowsController, type: :routing do
     it "routes to #changes" do
       expect(get: "/shows/example-show/changes").to route_to("shows#changes", id: "example-show")
     end
+
+    it "routes to #load_more_changes" do
+      expect(get: "/shows/example-show/load-more-changes").to route_to("shows#load_more_changes", id: "example-show")
+    end
   end
 end

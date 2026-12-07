@@ -93,5 +93,9 @@ RSpec.describe EpisodesController, type: :routing do
     it "routes to #changes" do
       expect(get: "/shows/example-show/seasons/2/episodes/3/changes").to route_to("episodes#changes", id: "3", season_id: "2", show_id: "example-show")
     end
+
+    it "routes to #load_more_changes" do
+      expect(get: "/shows/example-show/seasons/2/episodes/3/load-more-changes").to route_to("episodes#load_more_changes", id: "3", season_id: "2", show_id: "example-show")
+    end
   end
 end
