@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require_relative "shared_examples/editor_navigation"
 
 RSpec.feature "Episode form", type: :system, js: true do
   before do
@@ -16,6 +17,8 @@ RSpec.feature "Episode form", type: :system, js: true do
     user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
+
+  include_examples "editor navigation", :episode, "Videos", "Crew"
 
   scenario "Using the episode form", :ignore_form_failures do
     visit show_season_path(@show, @season)

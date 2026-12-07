@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require_relative "shared_examples/editor_navigation"
 
 RSpec.feature "Movie form", type: :system, js: true do
   before do
@@ -27,6 +28,8 @@ RSpec.feature "Movie form", type: :system, js: true do
     user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
+
+  include_examples "editor navigation", :movie, "Videos", "Taglines"
 
   scenario "Using the movie form", :ignore_form_failures do
     visit movies_path

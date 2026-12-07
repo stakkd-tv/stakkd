@@ -1,6 +1,6 @@
 <% content_for :title, "Stakkd - Edit #{@movie.translated_title}" %>
 
-<%= render "header", movie: @movie %>
+<%= render "header", movie: @movie, editor_navigation: true %>
 
 <div class="max-w-7xl mx-auto my-8 px-6">
   <%= render "form", movie: @movie %>

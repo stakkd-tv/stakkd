@@ -8,7 +8,6 @@
   <h3 class="text-4xl font-bold font-domine text-white text-center mb-8">Your Settings</h3>
 
   <div class="form" data-controller="settings">
-    <%# render "form_nav", user: %>
     <%= form_with model: @user do |form| %>
       <div class="flex flex-wrap gap-8">
         <div data-action="click->settings#triggerProfilePicture">

@@ -1,5 +1,5 @@
 <% content_for :title, "Stakkd - Edit #{@movie.translated_title}" %>
 
-<%= render "header", movie: @movie %>
+<%= render "header", movie: @movie, editor_navigation: true %>
 
 <%= render "shared/posters_editor", object: @movie %>

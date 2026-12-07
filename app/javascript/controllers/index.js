@@ -23,7 +23,7 @@ import CollectionControlsController from './collection_controls_controller'
 import DetailsAutoOpenController from './details_auto_open_controller'
 import FaqDisclosureController from './faq_disclosure_controller'
 import FlashItemController from './flash_item_controller'
-import FormNavController from './form_nav_controller'
+import HeaderNavController from './header_nav_controller'
 import HistoryControlsController from './history_controls_controller'
 import JumpToController from './jump_to_controller'
 import LivesearchController from './livesearch_controller'
@@ -31,7 +31,6 @@ import MarkdownEditorController from './markdown_editor_controller'
 import MarkdownRendererController from './markdown_renderer_controller'
 import MoreOptionsController from './more_options_controller'
 import NavController from './nav_controller'
-import ProfileNavController from './profile_nav_controller'
 import RatingChartController from './rating_chart_controller'
 import RatingsControlsController from './ratings_controls_controller'
 import SearchResultsController from './search_results_controller'
@@ -61,7 +60,6 @@ application.register('watchlist-button', WatchlistButtonController)
 application.register('details-auto-open', DetailsAutoOpenController)
 application.register('faq-disclosure', FaqDisclosureController)
 application.register('flash-item', FlashItemController)
-application.register('form-nav', FormNavController)
 application.register('history-controls', HistoryControlsController)
 application.register('jump-to', JumpToController)
 application.register('livesearch', LivesearchController)
@@ -69,7 +67,7 @@ application.register('markdown-editor', MarkdownEditorController)
 application.register('markdown-renderer', MarkdownRendererController)
 application.register('more-options', MoreOptionsController)
 application.register('nav', NavController)
-application.register('profile-nav', ProfileNavController)
+application.register('header-nav', HeaderNavController)
 application.register('rating-chart', RatingChartController)
 application.register('ratings-controls', RatingsControlsController)
 application.register('search-results', SearchResultsController)

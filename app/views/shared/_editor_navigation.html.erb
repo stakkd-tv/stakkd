@@ -1,0 +1,8 @@
+<% if record&.persisted? %>
+  <div class="border-y border-white/15">
+    <%= render "shared/header_navigation",
+          label: "Editor navigation",
+          scroll_key: "editor:#{record.model_name.param_key}:#{record.id}",
+          links: render("#{record.model_name.route_key}/nav_links", record.related_records) %>
+  </div>
+<% end %>

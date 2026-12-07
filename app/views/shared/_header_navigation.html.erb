@@ -1,0 +1,16 @@
+<nav aria-label="<%= label %>" class="max-w-7xl mx-auto flex min-w-0"
+     data-controller="header-nav"
+     data-header-nav-scroll-key-value="<%= scroll_key %>"
+     data-action="turbo:before-cache@document->header-nav#save click->header-nav#save">
+  <button type="button" aria-label="Scroll <%= label.downcase %> links left" class="header-nav-arrow" hidden
+          data-header-nav-target="previous" data-action="header-nav#previous" disabled>
+    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+  </button>
+  <div class="header-nav-row no-scrollbar" data-header-nav-target="row" data-action="scroll->header-nav#scroll">
+    <%= links %>
+  </div>
+  <button type="button" aria-label="Scroll <%= label.downcase %> links right" class="header-nav-arrow" hidden
+          data-header-nav-target="next" data-action="header-nav#next">
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+  </button>
+</nav>

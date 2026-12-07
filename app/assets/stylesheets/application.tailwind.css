@@ -185,49 +185,8 @@
         @apply font-bold cursor-pointer py-2 px-4 border border-pop rounded-lg text-sm hover:bg-pop/75 transition duration-300 ease-in-out w-fit;
     }
 
-    .form .form-nav::-webkit-scrollbar {
-        display: none;
-    }
-
-    .form-nav {
-        @apply flex gap-4 p-3 border-b border-pop flex-wrap relative;
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-    }
-
-    .form div[data-controller="form-nav"] .form-nav {
-        @apply flex-nowrap overflow-x-scroll;
-    }
-
-    .form-nav a {
-        @apply font-bold cursor-pointer py-2 px-4 border border-pop rounded-lg text-sm focus:bg-pop/75 hover:bg-pop/75 transition duration-300 ease-in-out w-fit min-w-fit;
-    }
-
-    @media (max-width: 768px) {
-        .form-nav a {
-            @apply text-xs py-1 px-3;
-        }
-
-        .form-nav {
-            @apply gap-2;
-        }
-    }
-
-    .form .form-nav a[data-active="true"],
     .link[data-active="true"] {
         @apply bg-pop/75;
-    }
-
-    .form .form-nav a[data-disabled="true"] {
-        @apply cursor-default border-gray-300 text-gray-300 hover:bg-transparent;
-    }
-
-    div[data-controller="form-nav"] div[data-form-nav-target="leftGrad"] {
-        @apply opacity-0 absolute pointer-events-none left-0 top-0 h-full w-10 rounded-t-lg bg-gradient-to-r from-pop/75 to-transparent z-10 transition-opacity duration-300 ease-in-out;
-    }
-
-    div[data-controller="form-nav"] div[data-form-nav-target="rightGrad"] {
-        @apply opacity-0 absolute pointer-events-none right-0 top-0 h-full w-10 rounded-t-lg bg-gradient-to-l from-pop/75 to-transparent z-10 transition-opacity duration-300 ease-in-out;
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -243,28 +202,28 @@
         @apply bg-pop/50;
     }
 
-    .profile-nav-row {
+    .header-nav-row {
         @apply flex flex-1 min-w-0 gap-6 overflow-x-auto px-6;
         overflow-anchor: none;
     }
 
-    .profile-nav-arrow:not([hidden]) + .profile-nav-row {
+    .header-nav-arrow:not([hidden]) + .header-nav-row {
         @apply px-0;
     }
 
-    .profile-nav-link {
+    .header-nav-link {
         @apply shrink-0 whitespace-nowrap py-4 text-sm text-white/65 border-b-2 border-transparent transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-pop focus-visible:-outline-offset-4;
     }
 
-    .profile-nav-link[data-active="true"] {
+    .header-nav-link[data-active="true"] {
         @apply text-white border-pop;
     }
 
-    .profile-nav-arrow {
+    .header-nav-arrow {
         @apply shrink-0 w-11 cursor-pointer text-white/75 hover:text-pop disabled:opacity-25 disabled:cursor-default;
     }
 
-    .profile-nav-arrow[hidden] {
+    .header-nav-arrow[hidden] {
         display: none;
     }
 

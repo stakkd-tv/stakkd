@@ -1,0 +1,2 @@
+<%= link_to "Details", edit_company_path(company), class: "header-nav-link", data: {active: %w[edit update].include?(action_name)} %>
+<%= link_to "Logos", logos_company_path(company), class: "header-nav-link", data: {active: action_name == "logos"} %>

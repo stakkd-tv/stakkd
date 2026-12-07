@@ -1,11 +1,9 @@
 <% content_for :title, "Stakkd - #{@franchise} itemss" %>
 
-<%= render "franchises/header", {franchise: @franchise} %>
+<%= render "franchises/header", {franchise: @franchise, editor_navigation: true} %>
 
 <div class="max-w-7xl mx-auto my-8 px-6">
   <div class="form">
-    <%= render "franchises/form_nav", {franchise: @franchise} %>
-
     <%= render "shared/table_editor", table_presenter: @table_presenter, path_prefix: franchise_franchise_items_path(@franchise) %>
 
     <%= form_with model: [@franchise, FranchiseItem.new] do |form| %>
