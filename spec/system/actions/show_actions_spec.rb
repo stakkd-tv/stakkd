@@ -310,17 +310,17 @@ RSpec.feature "Show actions", type: :system, js: true do
     page.refresh
     click_button "Season_#{specials.id}_more_options"
     within ".Season-#{specials.id}-more-options" do
-      expect(page).to have_css "span", text: "Remove from watchlist"
-      expect(page).not_to have_css "span", text: "Add to watchlist"
+      expect(page).to have_button "Watchlist", exact: true
+      expect(page).to have_css "button[data-watchlist-button-watchlisted-value='true']"
 
-      click_button "Add to watchlist"
-      expect(page).not_to have_css "span", text: "Remove from watchlist"
-      expect(page).to have_css "span", text: "Add to watchlist"
+      click_button "Watchlist", exact: true
+      expect(page).to have_button "Watchlist", exact: true
+      expect(page).to have_css "button[data-watchlist-button-watchlisted-value='false']"
       expect(@user.watchlist.reload.stack_items.count).to eq 0
 
-      click_button "Add to watchlist"
-      expect(page).to have_css "span", text: "Remove from watchlist"
-      expect(page).not_to have_css "span", text: "Add to watchlist"
+      click_button "Watchlist", exact: true
+      expect(page).to have_button "Watchlist", exact: true
+      expect(page).to have_css "button[data-watchlist-button-watchlisted-value='true']"
       expect(@user.watchlist.reload.stack_items.count).to eq 1
     end
   end

@@ -15,20 +15,15 @@
         View history
       <% end %>
 
-      <button class="link w-full cursor-pointer"
-        title="Add to watchlist"
+      <button class="link w-full cursor-pointer data-[watchlist-button-watchlisted-value=true]:bg-pop"
+        title="Watchlist"
         data-controller="watchlist-button"
         data-watchlist-button-watchlisted-value="<%= watchlisted %>"
         data-watchlist-button-record-path-value="<%= polymorphic_record_path(record, nil) %>"
         data-action="watchlist-button#submit">
-        <span class="<%= watchlisted ? "" : "hidden!" %>" data-watchlist-button-target="activeState">
-          <i class="fa-solid fa-bookmark mr-2"></i>
-          Remove from watchlist
-        </span>
-        <span class="<%= watchlisted ? "hidden!" : "" %>" data-watchlist-button-target="inactiveState">
-          <i class="fa-regular fa-bookmark mr-2"></i>
-          Add to watchlist
-        </span>
+        <i class="<%= watchlisted ? "" : "hidden!" %> fa-solid fa-bookmark mr-2" data-watchlist-button-target="activeState" aria-hidden="true"></i>
+        <i class="<%= watchlisted ? "hidden!" : "" %> fa-regular fa-bookmark mr-2" data-watchlist-button-target="inactiveState" aria-hidden="true"></i>
+        <span>Watchlist</span>
       </button>
 
       <%= render "shared/actions/buttons/collection", record: record, compact: true, collection_status: local_assigns.fetch(:collection_status, :none) %>
