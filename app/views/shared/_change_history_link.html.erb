@@ -1,0 +1,6 @@
+<%# locals: (record:) %>
+
+<%= link_to polymorphic_record_path(record, "changes"), class: "link link-flex justify-center w-full" do %>
+  <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+  Change history
+<% end %>

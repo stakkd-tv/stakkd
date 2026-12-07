@@ -53,11 +53,14 @@
         <% end %>
       </p>
     <% end %>
-    <% if @episode.imdb_url.present? %>
-      <%= link_to @episode.imdb_url, class: "link link-imdb w-fit text-4xl mt-6" do %>
-        <i class="fa-brands fa-imdb"></i>
+    <div class="mt-6 flex w-fit flex-col gap-4">
+      <% if @episode.imdb_url.present? %>
+        <%= link_to @episode.imdb_url, class: "link link-imdb w-fit text-4xl" do %>
+          <i class="fa-brands fa-imdb"></i>
+        <% end %>
       <% end %>
-    <% end %>
+      <%= render "shared/change_history_link", record: @episode %>
+    </div>
   </div>
 
   <%= render "shared/cast_members", cast_members: @cast_members, full_cast_path: cast_show_season_episode_path(@episode, season_id: @season, show_id: @show) %>

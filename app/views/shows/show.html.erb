@@ -57,18 +57,21 @@
         <%= render "shared/companies", companies: @show.companies %>
       <% end %>
       <div class="flex gap-4 flex-col w-full">
-        <div class="flex gap-4 w-full">
-        <% if @show.homepage.present? %>
-          <%= link_to @show.homepage, class: "link link-flex justify-center w-full" do %>
-            <i class="fa-solid fa-globe text-2xl"></i>
-          <% end %>
+        <% if @show.homepage.present? || @show.imdb_url.present? %>
+          <div class="flex gap-4 w-full">
+            <% if @show.homepage.present? %>
+              <%= link_to @show.homepage, class: "link link-flex justify-center w-full" do %>
+                <i class="fa-solid fa-globe text-2xl"></i>
+              <% end %>
+            <% end %>
+            <% if @show.imdb_url.present? %>
+              <%= link_to @show.imdb_url, class: "link link-imdb w-full" do %>
+                <i class="fa-brands fa-imdb text-4xl"></i>
+              <% end %>
+            <% end %>
+          </div>
         <% end %>
-        <% if @show.imdb_url.present? %>
-          <%= link_to @show.imdb_url, class: "link link-imdb w-full" do %>
-            <i class="fa-brands fa-imdb text-4xl"></i>
-          <% end %>
-        <% end %>
-        </div>
+        <%= render "shared/change_history_link", record: @show %>
       </div>
     </div>
 
