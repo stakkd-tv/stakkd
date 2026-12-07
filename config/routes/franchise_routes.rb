@@ -11,4 +11,5 @@ resources :franchises, except: [:destroy] do
   get :posters, on: :member
   get :backgrounds, on: :member
   get :logos, on: :member
+  get :changes, on: :member
 end

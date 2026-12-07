@@ -105,5 +105,9 @@ RSpec.describe MoviesController, type: :routing do
     it "routes to #remove_rating" do
       expect(delete: "/movies/1/rating").to route_to("movies#remove_rating", id: "1")
     end
+
+    it "routes to #changes" do
+      expect(get: "/movies/example-movie/changes").to route_to("movies#changes", id: "example-movie")
+    end
   end
 end

@@ -27,6 +27,7 @@ resources :movies, except: [:destroy] do
   get :logos, on: :member
   get :cast, on: :member
   get :load_more_top_stacks, on: :member, path: "load-more-top-stacks"
+  get :changes, on: :member
 
   put :set_rating, on: :member, path: "rating"
   delete :remove_rating, on: :member, path: "rating"

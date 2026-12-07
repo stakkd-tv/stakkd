@@ -89,5 +89,9 @@ RSpec.describe SeasonsController, type: :routing do
     it "routes to #remove_rating" do
       expect(delete: "/shows/1/seasons/1/rating").to route_to("seasons#remove_rating", id: "1", show_id: "1")
     end
+
+    it "routes to #changes" do
+      expect(get: "/shows/example-show/seasons/2/changes").to route_to("seasons#changes", id: "2", show_id: "example-show")
+    end
   end
 end

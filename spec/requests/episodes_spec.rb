@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/catalog_changes"
 require_relative "shared_examples/rating_summary"
 require_relative "shared_examples/actions/history"
 require_relative "shared_examples/actions/stacks"
@@ -336,5 +337,9 @@ RSpec.describe "/shows/:show_id/seasons/:season_id/episodes", type: :request do
 
   it_behaves_like "a media page with a rating summary", 1 do
     let(:record) { FactoryBot.create(:episode) }
+  end
+
+  it_behaves_like "public catalog changes", :episode do
+    let(:changes_path) { changes_show_season_episode_path(record.season.show, record.season, record) }
   end
 end

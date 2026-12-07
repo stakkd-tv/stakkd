@@ -1,0 +1,15 @@
+<% content_for :title, "Stakkd - #{@record} changes" %>
+
+<main class="max-w-7xl mx-auto my-8 px-6">
+  <h1 class="text-2xl font-bold font-domine">Change history</h1>
+
+  <% if @entries.empty? %>
+    <p class="mt-4">No changes recorded yet.</p>
+  <% else %>
+    <ul class="mt-4 space-y-2">
+      <% @entries.each do |entry| %>
+        <li><%= entry.summary %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</main>

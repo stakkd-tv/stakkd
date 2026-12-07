@@ -3,8 +3,9 @@ class EpisodesController < ApplicationController
   include Actions::History
   include Actions::Ratings
   include Actions::Stacks
+  include CatalogChanges
 
-  before_action :require_authentication, except: [:show, :cast, :load_more_top_stacks]
+  before_action :require_authentication, except: [:show, :cast, :load_more_top_stacks, :changes]
   before_action :set_show
   before_action :set_season
   before_action :set_episode, except: [:new, :create]

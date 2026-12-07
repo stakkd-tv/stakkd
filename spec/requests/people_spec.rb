@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/catalog_changes"
 
 RSpec.describe "People", type: :request do
   let(:valid_attributes) {
@@ -281,5 +282,9 @@ RSpec.describe "People", type: :request do
         expect(response).to redirect_to new_session_path
       end
     end
+  end
+
+  it_behaves_like "public catalog changes", :person do
+    let(:changes_path) { changes_person_path(record) }
   end
 end

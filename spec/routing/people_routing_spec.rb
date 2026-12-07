@@ -33,5 +33,9 @@ RSpec.describe PeopleController, type: :routing do
     it "routes to #images via GET" do
       expect(get: "/people/1/images").to route_to("people#images", id: "1")
     end
+
+    it "routes to #changes" do
+      expect(get: "/people/example-person/changes").to route_to("people#changes", id: "example-person")
+    end
   end
 end

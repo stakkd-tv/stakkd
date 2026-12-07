@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/catalog_changes"
 require_relative "shared_examples/rating_summary"
 require_relative "shared_examples/actions/history"
 require_relative "shared_examples/actions/stacks"
@@ -427,5 +428,9 @@ RSpec.describe "Movies", type: :request do
 
   it_behaves_like "a media page with a rating summary", 2 do
     let(:record) { FactoryBot.create(:movie, :with_release_date) }
+  end
+
+  it_behaves_like "public catalog changes", :movie do
+    let(:changes_path) { changes_movie_path(record) }
   end
 end

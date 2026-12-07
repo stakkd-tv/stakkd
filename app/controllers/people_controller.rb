@@ -1,6 +1,8 @@
 class PeopleController < ApplicationController
-  before_action :require_authentication, except: [:index, :show]
-  before_action :set_person, only: [:show, :edit, :update, :images]
+  include CatalogChanges
+
+  before_action :require_authentication, except: [:index, :show, :changes]
+  before_action :set_person, only: [:show, :edit, :update, :images, :changes]
 
   def index
     @people_filter = ::Filters::People.new(params)
@@ -57,4 +59,6 @@ class PeopleController < ApplicationController
   def images_params
     params.expect(person: [images: []])
   end
+
+  def record = @person
 end

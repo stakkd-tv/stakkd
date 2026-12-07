@@ -105,5 +105,9 @@ RSpec.describe ShowsController, type: :routing do
     it "routes to #remove_rating" do
       expect(delete: "/shows/1/rating").to route_to("shows#remove_rating", id: "1")
     end
+
+    it "routes to #changes" do
+      expect(get: "/shows/example-show/changes").to route_to("shows#changes", id: "example-show")
+    end
   end
 end

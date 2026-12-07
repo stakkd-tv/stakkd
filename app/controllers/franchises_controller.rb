@@ -1,6 +1,8 @@
 class FranchisesController < ApplicationController
-  before_action :require_authentication, except: [:index, :show]
-  before_action :set_movie, except: [:index, :new, :create]
+  include CatalogChanges
+
+  before_action :require_authentication, except: [:index, :show, :changes]
+  before_action :set_franchise, except: [:index, :new, :create]
 
   def index
     @franchise_filter = ::Filters::Franchises.new(params)
@@ -57,7 +59,9 @@ class FranchisesController < ApplicationController
     params.expect(franchise: [:original_title, :translated_title, :overview, :homepage])
   end
 
-  def set_movie
+  def set_franchise
     @franchise = Franchise.includes(franchise_items: :record).from_slug(params.expect(:id))
   end
+
+  def record = @franchise
 end

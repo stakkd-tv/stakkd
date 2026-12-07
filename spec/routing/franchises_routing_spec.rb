@@ -41,5 +41,9 @@ RSpec.describe FranchisesController, type: :routing do
     it "routes to #logos" do
       expect(get: "/franchises/1/logos").to route_to("franchises#logos", id: "1")
     end
+
+    it "routes to #changes" do
+      expect(get: "/franchises/example-franchise/changes").to route_to("franchises#changes", id: "example-franchise")
+    end
   end
 end

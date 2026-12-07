@@ -1,6 +1,8 @@
 class CompaniesController < ApplicationController
-  before_action :require_authentication, except: [:index, :show]
-  before_action :set_company, only: [:show, :edit, :update, :logos]
+  include CatalogChanges
+
+  before_action :require_authentication, except: [:index, :show, :changes]
+  before_action :set_company, only: [:show, :edit, :update, :logos, :changes]
 
   COMPANY_ASSIGNMENTS_PER_PAGE = 10
 
@@ -52,4 +54,6 @@ class CompaniesController < ApplicationController
   def company_params
     params.expect(company: [:description, :homepage, :name, :country_id])
   end
+
+  def record = @company
 end
