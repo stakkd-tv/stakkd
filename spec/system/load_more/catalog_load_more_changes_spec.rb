@@ -21,7 +21,12 @@ RSpec.feature "Catalog load more changes", type: :system, js: true do
       end
 
       page.current_window.resize_to(1920, 500)
-      visit public_send("changes_#{record.route_name}_path", record.records_for_polymorphic_paths)
+      route_params = record.records_for_polymorphic_paths
+      record_path = public_send("#{record.route_name}_path", route_params)
+      changes_path = public_send("changes_#{record.route_name}_path", route_params)
+      visit record_path
+      click_link "Change history", href: changes_path
+      expect(page).to have_current_path(changes_path)
 
       expect(page).to have_css("#catalog_changes > li", count: per_page)
       expect(page).not_to have_content("Created #{type}")
@@ -37,6 +42,14 @@ RSpec.feature "Catalog load more changes", type: :system, js: true do
       expect(page).to have_css("#catalog_changes > li", count: per_page * 2 + 1)
       expect(page).to have_css("#catalog_changes > li:last-child summary", text: "Created #{type}")
       expect(page).to have_no_css("turbo-frame#load_more_changes", visible: :all)
+
+      within first("#catalog_changes > li") do
+        find("summary").click
+        expect(page).to have_text("Catalog text revision #{per_page * 2}")
+      end
+
+      find("a[href='#{record_path}']", match: :first).click
+      expect(page).to have_current_path(record_path)
     end
   end
 end
