@@ -412,9 +412,11 @@ RSpec.describe "shows/show", type: :view do
       allow(view).to receive(:authenticated?).and_return(true)
       def view.current_user = FactoryBot.build_stubbed(:user)
       render
-      assert_select "i.fa-solid.fa-bookmark"
-      assert_select "i.fa-solid.fa-bookmark.hidden\\!", count: 0
-      assert_select "i.fa-regular.fa-bookmark.hidden\\!"
+      assert_select "button[data-controller='watchlist-button'][data-watchlist-button-record-path-value='#{view.polymorphic_record_path(@show, nil)}']", count: 1 do
+        assert_select "i.fa-solid.fa-bookmark"
+        assert_select "i.fa-solid.fa-bookmark.hidden\\!", count: 0
+        assert_select "i.fa-regular.fa-bookmark.hidden\\!"
+      end
     end
   end
 
@@ -425,9 +427,11 @@ RSpec.describe "shows/show", type: :view do
       allow(view).to receive(:authenticated?).and_return(true)
       def view.current_user = FactoryBot.build_stubbed(:user)
       render
-      assert_select "i.fa-solid.fa-bookmark.hidden\\!"
-      assert_select "i.fa-regular.fa-bookmark"
-      assert_select "i.fa-regular.fa-bookmark.hidden\\!", count: 0
+      assert_select "button[data-controller='watchlist-button'][data-watchlist-button-record-path-value='#{view.polymorphic_record_path(@show, nil)}']", count: 1 do
+        assert_select "i.fa-solid.fa-bookmark.hidden\\!"
+        assert_select "i.fa-regular.fa-bookmark"
+        assert_select "i.fa-regular.fa-bookmark.hidden\\!", count: 0
+      end
     end
   end
 
