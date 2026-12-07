@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require_relative "shared_examples/editor_navigation"
 
 RSpec.feature "Franchise form", type: :system, js: true do
   before do
@@ -9,6 +10,8 @@ RSpec.feature "Franchise form", type: :system, js: true do
     user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
+
+  include_examples "editor navigation", :franchise, "Items", "Logos"
 
   scenario "Using the franchise form", :ignore_form_failures do
     visit franchises_path

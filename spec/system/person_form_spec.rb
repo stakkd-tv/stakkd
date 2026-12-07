@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require_relative "shared_examples/editor_navigation"
 
 RSpec.feature "Person form", type: :system, js: true do
   before do
     user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
+
+  include_examples "editor navigation", :person, "Images", "Details", overflowing: false
 
   scenario "Using the person form", :ignore_form_failures do
     visit people_path

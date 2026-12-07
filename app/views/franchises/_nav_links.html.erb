@@ -1,0 +1,5 @@
+<%= link_to "Details", edit_franchise_path(franchise), class: "header-nav-link", data: {active: %w[edit update].include?(action_name)} %>
+<%= link_to "Posters", posters_franchise_path(franchise), class: "header-nav-link", data: {active: action_name == "posters"} %>
+<%= link_to "Backgrounds", backgrounds_franchise_path(franchise), class: "header-nav-link", data: {active: action_name == "backgrounds"} %>
+<%= link_to "Logos", logos_franchise_path(franchise), class: "header-nav-link", data: {active: action_name == "logos"} %>
+<%= link_to "Items", editor_franchise_franchise_items_path(franchise), class: "header-nav-link", data: {active: controller_name == "franchise_items"} %>

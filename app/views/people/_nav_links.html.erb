@@ -1,0 +1,2 @@
+<%= link_to "Details", edit_person_path(person), class: "header-nav-link", data: {active: %w[edit update].include?(action_name)} %>
+<%= link_to "Images", images_person_path(person), class: "header-nav-link", data: {active: action_name == "images"} %>

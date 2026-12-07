@@ -1,0 +1,13 @@
+<%= link_to "Details", edit_movie_path(movie), class: "header-nav-link", data: {active: %w[edit update].include?(action_name)} %>
+<%= link_to "Posters", posters_movie_path(movie), class: "header-nav-link", data: {active: action_name == "posters"} %>
+<%= link_to "Backgrounds", backgrounds_movie_path(movie), class: "header-nav-link", data: {active: action_name == "backgrounds"} %>
+<%= link_to "Logos", logos_movie_path(movie), class: "header-nav-link", data: {active: action_name == "logos"} %>
+<%= link_to "Alternative Names", movie_alternative_names_path(movie), class: "header-nav-link", data: {active: controller_name == "alternative_names"} %>
+<%= link_to "Cast", movie_cast_members_path(movie), class: "header-nav-link", data: {active: controller_name == "cast_members"} %>
+<%= link_to "Crew", movie_crew_members_path(movie), class: "header-nav-link", data: {active: controller_name == "crew_members"} %>
+<%= link_to "Genres", movie_genre_assignments_path(movie), class: "header-nav-link", data: {active: controller_name == "genre_assignments"} %>
+<%= link_to "Keywords", movie_keywords_path(movie), class: "header-nav-link", data: {active: controller_name == "keywords"} %>
+<%= link_to "Companies", movie_company_assignments_path(movie), class: "header-nav-link", data: {active: controller_name == "company_assignments"} %>
+<%= link_to "Releases", editor_movie_releases_path(movie), class: "header-nav-link", data: {active: controller_name == "releases"} %>
+<%= link_to "Taglines", movie_taglines_path(movie), class: "header-nav-link", data: {active: controller_name == "taglines"} %>
+<%= link_to "Videos", movie_videos_path(movie), class: "header-nav-link", data: {active: controller_name == "videos"} %>

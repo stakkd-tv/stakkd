@@ -1,11 +1,9 @@
 <% content_for :title, "Stakkd - #{@season} regulars" %>
 
-<%= render "seasons/header", @season.related_records %>
+<%= render "seasons/header", @season.related_records.merge(editor_navigation: true) %>
 
 <div class="max-w-7xl mx-auto my-8 px-6">
   <div class="form">
-    <%= render "seasons/form_nav", @season.related_records %>
-
     <%= render "shared/table_editor", table_presenter: @table_presenter, path_prefix: show_season_season_regulars_path(@season, show_id: @show) %>
 
     <%= form_with model: CastMember.new, url: show_season_season_regulars_path(@season, show_id: @show) do |form| %>

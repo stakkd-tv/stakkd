@@ -1,21 +1,21 @@
 import { Controller } from '@hotwired/stimulus'
 
-// Keep each user's tab position across full-page Turbo Drive visits.
+// Keep each header navigation position across full-page Turbo Drive visits.
 const positions = new Map<string, number>()
 
 export default class extends Controller {
   static targets = ['row', 'previous', 'next']
-  static values = { userId: String }
+  static values = { scrollKey: String }
 
   declare rowTarget: HTMLElement
   declare previousTarget: HTMLButtonElement
   declare nextTarget: HTMLButtonElement
-  declare userIdValue: string
+  declare scrollKeyValue: string
   private observer?: ResizeObserver
 
   connect() {
     this.updateOverflow()
-    const saved = positions.get(this.userIdValue)
+    const saved = positions.get(this.scrollKeyValue)
     if (saved !== undefined) this.rowTarget.scrollLeft = saved
     // Keep the saved position unless it hides the newly active section.
     const active = this.rowTarget.querySelector<HTMLElement>(
@@ -48,7 +48,7 @@ export default class extends Controller {
   save() {
     // Desktop has no horizontal overflow; don't overwrite a saved position.
     if (this.rowTarget.scrollWidth > this.rowTarget.clientWidth) {
-      positions.set(this.userIdValue, this.rowTarget.scrollLeft)
+      positions.set(this.scrollKeyValue, this.rowTarget.scrollLeft)
     }
   }
 

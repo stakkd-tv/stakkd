@@ -1,0 +1,4 @@
+<%= link_to "Details", edit_show_season_path(season, show_id: season.show), class: "header-nav-link", data: {active: %w[edit update].include?(action_name)} %>
+<%= link_to "Posters", posters_show_season_path(season, show_id: season.show), class: "header-nav-link", data: {active: action_name == "posters"} %>
+<%= link_to "Season Regulars", show_season_season_regulars_path(season, show_id: season.show), class: "header-nav-link", data: {active: controller_name == "season_regulars"} %>
+<%= link_to "Videos", show_season_videos_path(season, show_id: season.show), class: "header-nav-link", data: {active: controller_name == "videos"} %>

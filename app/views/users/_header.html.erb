@@ -20,22 +20,7 @@
         <h4 class="text-sm text-white/75">This user's profile is private. You won't be able to see their activity unless they accept your follow request.</h4>
       </div>
     <% else %>
-      <nav aria-label="User profile" class="max-w-7xl mx-auto flex min-w-0"
-           data-controller="profile-nav"
-           data-profile-nav-user-id-value="<%= user.id %>"
-           data-action="turbo:before-cache@document->profile-nav#save click->profile-nav#save">
-        <button type="button" aria-label="Scroll profile links left" class="profile-nav-arrow" hidden
-                data-profile-nav-target="previous" data-action="profile-nav#previous" disabled>
-          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-        </button>
-        <div class="profile-nav-row no-scrollbar" data-profile-nav-target="row" data-action="scroll->profile-nav#scroll">
-          <%= render "users/nav_links", user: user %>
-        </div>
-        <button type="button" aria-label="Scroll profile links right" class="profile-nav-arrow" hidden
-                data-profile-nav-target="next" data-action="profile-nav#next">
-          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-        </button>
-      </nav>
+      <%= render "shared/header_navigation", label: "User profile", scroll_key: "profile:user:#{user.id}", links: render("users/nav_links", user: user) %>
     <% end %>
   </div>
 </header>

@@ -1,5 +1,4 @@
 <div class="form">
-  <%= render "form_nav", season: %>
   <%# Fixes the case where a request is sent with a nil params[:number]. This should never happen but a precaution. %>
   <% season.number = 0 if season.number.nil? %>
   <%= form_with model: [show, season] do |form| %>

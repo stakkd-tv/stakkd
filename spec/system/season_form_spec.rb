@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require_relative "shared_examples/editor_navigation"
 
 RSpec.feature "Season form", type: :system, js: true do
   before do
@@ -12,6 +13,8 @@ RSpec.feature "Season form", type: :system, js: true do
     user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
+
+  include_examples "editor navigation", :season, "Videos", "Season Regulars"
 
   scenario "Updating a season navigates to the updated page and displays the notice" do
     season = FactoryBot.create(:season, show: @show)

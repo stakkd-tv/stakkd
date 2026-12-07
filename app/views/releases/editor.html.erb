@@ -1,11 +1,9 @@
 <% content_for :title, "Stakkd - #{@movie} releases" %>
 
-<%= render "movies/header", {movie: @movie} %>
+<%= render "movies/header", {movie: @movie, editor_navigation: true} %>
 
 <div class="max-w-7xl mx-auto my-8 px-6">
   <div class="form">
-    <%= render "movies/form_nav", {movie: @movie} %>
-
     <%= render "shared/table_editor", table_presenter: @table_presenter, path_prefix: movie_releases_path(@movie) %>
 
     <%= form_with model: [@movie, Release.new] do |form| %>
