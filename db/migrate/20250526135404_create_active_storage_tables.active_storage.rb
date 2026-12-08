@@ -13,6 +13,7 @@ class CreateActiveStorageTables < ActiveRecord::Migration[7.0]
       t.bigint :byte_size, null: false
       t.string :checksum
       t.text :colours, array: true, default: ["#f7567c"]
+      t.references :uploaded_by, type: foreign_key_type, foreign_key: {to_table: :users, on_delete: :nullify}
 
       if connection.supports_datetime_with_precision?
         t.datetime :created_at, precision: 6, null: false

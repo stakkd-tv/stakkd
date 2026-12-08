@@ -27,6 +27,7 @@ class User < ApplicationRecord
   has_many :history_items, dependent: :delete_all
   has_many :stacks, dependent: :destroy
   has_many :ratings, dependent: :delete_all
+  has_many :uploaded_images, class_name: "ActiveStorage::Blob", foreign_key: :uploaded_by_id, inverse_of: :uploaded_by, dependent: :nullify
   has_one :watchlist, -> { where(type: "watchlist") }, class_name: "Stack"
   has_one_attached :profile_picture
   has_one_attached :background

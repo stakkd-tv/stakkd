@@ -35,7 +35,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
     t.string "key", null: false
     t.text "metadata"
     t.string "service_name", null: false
+    t.bigint "uploaded_by_id"
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+    t.index ["uploaded_by_id"], name: "index_active_storage_blobs_on_uploaded_by_id"
   end
 
   create_table "active_storage_variant_records", force: :cascade do |t|
@@ -533,6 +535,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_blobs", "users", column: "uploaded_by_id", on_delete: :nullify
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "alternative_names", "countries"
   add_foreign_key "cast_members", "people"
