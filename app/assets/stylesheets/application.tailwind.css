@@ -143,6 +143,10 @@
         @apply border rounded-lg border-pop bg-background-darker;
     }
 
+    .form-notice {
+        @apply rounded-lg border border-pop bg-pop/10 p-4;
+    }
+
     .form > form,
     .form .inner-form {
         @apply flex flex-col gap-6 p-6;
