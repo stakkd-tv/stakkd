@@ -7,9 +7,24 @@ RSpec.describe "Images", type: :request do
     let(:record_type) { record.class.to_s }
     let(:type) { "images" }
     let(:image) { Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png") }
+    let(:user) { FactoryBot.create(:user) }
+
+    before do
+      allow(Current).to receive(:session).and_return(user && Session.new(user:))
+      allow(Current).to receive(:user).and_return(user)
+    end
 
     def perform
       post upload_path, params: {record_id:, record_type:, type:, image:}
+    end
+
+    context "when the user is not signed in" do
+      let(:user) { nil }
+
+      it "requires authentication before creating a blob" do
+        expect { perform }.not_to change(ActiveStorage::Blob, :count)
+        expect(response).to redirect_to(new_session_path)
+      end
     end
 
     context "when the record_id is not present" do
@@ -42,6 +57,37 @@ RSpec.describe "Images", type: :request do
         expect(response.status).to eq 400
         json = JSON.parse(response.body)
         expect(json["message"]).to eq "Invalid type"
+      end
+    end
+
+    context "when the record type is not an uploadable catalog model" do
+      let(:record_type) { "User" }
+
+      it "rejects the model before creating a blob" do
+        expect { perform }.not_to change(ActiveStorage::Blob, :count)
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body["message"]).to eq "Invalid record type"
+      end
+    end
+
+    context "when the type names a writable attribute" do
+      let(:type) { "alias" }
+
+      it "only permits image galleries" do
+        perform
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body["message"]).to eq "Invalid type"
+      end
+    end
+
+    context "when the type names a video gallery" do
+      let(:record) { FactoryBot.create(:movie) }
+      let(:type) { "videos" }
+
+      it "rejects non-image galleries" do
+        perform
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body["message"]).to eq "Invalid type"
       end
     end
 
@@ -100,6 +146,17 @@ RSpec.describe "Images", type: :request do
       it "attaches the image" do
         perform
         expect(record.images.count).to eq 1
+      end
+
+      it "attributes the blob to the signed-in user and returns the complete card" do
+        other_user = FactoryBot.create(:user)
+        post upload_path, params: {record_id:, record_type:, type:, image:, uploaded_by_id: other_user.id}
+
+        expect(record.images.first.blob.uploaded_by).to eq user
+        card = Nokogiri::HTML.fragment(response.parsed_body.fetch("html"))
+        expect(card.at_css("a[href='#{user_path(user)}']").text).to eq user.username
+        expect(card.css("button[disabled]").count).to eq 3
+        expect(card.at_css("time")["datetime"]).to eq record.images.first.blob.created_at.iso8601
       end
     end
   end

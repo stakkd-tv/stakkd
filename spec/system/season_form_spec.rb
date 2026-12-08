@@ -2,19 +2,22 @@
 
 require "rails_helper"
 require_relative "shared_examples/editor_navigation"
+require_relative "shared_examples/image_uploads"
 
 RSpec.feature "Season form", type: :system, js: true do
+  let(:user) { FactoryBot.create(:user, :confirmed) }
+
   before do
     @show = FactoryBot.create(:show)
 
     FactoryBot.create(:person, translated_name: "John Doe")
     @obi = FactoryBot.create(:person, translated_name: "Obi Wan")
 
-    user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
 
   include_examples "editor navigation", :season, "Videos", "Season Regulars"
+  it_behaves_like "image uploads", :season, :posters
 
   scenario "Updating a season navigates to the updated page and displays the notice" do
     season = FactoryBot.create(:season, show: @show)

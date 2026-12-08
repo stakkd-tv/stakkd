@@ -1,0 +1,35 @@
+<% layout = image_upload_layout(field) %>
+
+<div class="max-w-7xl mx-auto my-8 px-4 sm:px-6">
+  <div class="form" data-controller="uploads" data-uploads-record-type-value="<%= object.class.name %>" data-uploads-record-id-value="<%= object.id %>" data-uploads-type-value="<%= field %>">
+    <form>
+      <div>
+        <div class="mb-6 rounded-lg border border-pop bg-pop/10 p-4">
+          <h4 class="mb-2 font-domine text-xl font-bold">Image requirements:</h4>
+          <ul class="list-disc list-inside">
+            <li>Only JPGs and PNGs are supported</li>
+            <li>Width must be between <%= layout[:width].begin %>px and <%= layout[:width].end %>px</li>
+            <li>Height must be between <%= layout[:height].begin %>px and <%= layout[:height].end %>px</li>
+            <li>Aspect ratio must be <%= layout[:ratio] %></li>
+          </ul>
+        </div>
+        <label for="<%= field %>_upload_input" class="sr-only">Upload <%= field %></label>
+        <input id="<%= field %>_upload_input" type="file" data-uploads-target="input" name="upload_input" class="mb-6" multiple accept="image/png,image/jpg,image/jpeg">
+        <div data-uploads-target="statuses" class="flex flex-col gap-4" aria-live="polite">
+          <div data-uploads-target="template" class="hidden items-center gap-4 rounded-lg border border-pop p-2">
+            <div class="flex size-4 items-center justify-center" aria-hidden="true">
+              <i class="loading fa-solid fa-spinner animate-spin"></i>
+              <i class="error-icon fa-solid fa-square-xmark text-red-400 hidden!"></i>
+              <i class="success-icon fa-solid fa-square-check text-green-300 hidden!"></i>
+            </div>
+            <p class="fileUploadText">Uploading</p>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="grid <%= layout[:grid] %> items-start gap-4 px-3 sm:px-6 mb-6" data-uploads-target="images">
+      <%= render partial: "shared/image_card", collection: object.public_send(field).includes(blob: {uploaded_by: {profile_picture_attachment: :blob}}).map(&:blob), as: :image, locals: {field:} %>
+    </div>
+  </div>
+</div>

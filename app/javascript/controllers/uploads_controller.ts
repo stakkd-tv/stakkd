@@ -1,10 +1,9 @@
 import { Controller } from '@hotwired/stimulus'
 import { csrfToken } from '../helpers/csrfToken'
 
-// TODO: System specs
 // Connects to data-controller="uploads"
 export default class extends Controller {
-  static targets = ['input', 'statuses', 'template', 'imageTemplate', 'images']
+  static targets = ['input', 'statuses', 'template', 'images']
 
   static values = { recordType: String, recordId: String, type: String }
 
@@ -15,7 +14,6 @@ export default class extends Controller {
   declare readonly inputTarget: HTMLInputElement
   declare readonly statusesTarget: HTMLDivElement
   declare readonly templateTarget: HTMLDivElement
-  declare readonly imageTemplateTarget: HTMLDivElement
   declare readonly imagesTarget: HTMLDivElement
 
   connect() {
@@ -65,13 +63,7 @@ export default class extends Controller {
         successElement.classList.remove('hidden!')
         textElement.textContent = `${file.name} uploaded`
 
-        const newImgElement = this.imageTemplateTarget.cloneNode(
-          true
-        ) as HTMLElement
-        newImgElement.classList.remove('hidden')
-        const img = newImgElement.querySelector('.newImg') as HTMLImageElement
-        img.src = json.image
-        this.imagesTarget.appendChild(newImgElement)
+        this.imagesTarget.insertAdjacentHTML('beforeend', json.html)
       }
     } catch (err) {
       console.error(err)

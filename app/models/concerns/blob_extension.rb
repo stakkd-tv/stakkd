@@ -2,6 +2,8 @@ module BlobExtension
   extend ActiveSupport::Concern
 
   included do
+    belongs_to :uploaded_by, class_name: "User", optional: true, inverse_of: :uploaded_images
+
     after_create :extract_colour
   end
 

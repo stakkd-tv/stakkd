@@ -1,6 +1,10 @@
 require "rails_helper"
 
 RSpec.describe ActiveStorage::Blob, type: :model do
+  describe "associations" do
+    it { should belong_to(:uploaded_by).class_name("User").optional(true).inverse_of(:uploaded_images) }
+  end
+
   describe "after_create :extract_colour" do
     it "enqueues a colour extraction job" do
       expect(ExtractColourJob).to receive(:perform_later)

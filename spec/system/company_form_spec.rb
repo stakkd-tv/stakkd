@@ -2,16 +2,19 @@
 
 require "rails_helper"
 require_relative "shared_examples/editor_navigation"
+require_relative "shared_examples/image_uploads"
 
 RSpec.feature "Company form", type: :system, js: true do
+  let(:user) { FactoryBot.create(:user, :confirmed) }
+
   before do
     @uk = FactoryBot.create(:country, translated_name: "United Kingdom")
     @us = FactoryBot.create(:country, translated_name: "United States")
-    user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
 
   include_examples "editor navigation", :company, "Logos", "Details", overflowing: false
+  it_behaves_like "image uploads", :company, :logos
 
   scenario "Using the company form", :ignore_form_failures do
     visit companies_path

@@ -2,8 +2,11 @@
 
 require "rails_helper"
 require_relative "shared_examples/editor_navigation"
+require_relative "shared_examples/image_uploads"
 
 RSpec.feature "Show form", type: :system, js: true do
+  let(:user) { FactoryBot.create(:user, :confirmed) }
+
   before do
     @english = FactoryBot.create(:language, translated_name: "English")
     @arab = FactoryBot.create(:language, translated_name: "Arabic")
@@ -24,11 +27,11 @@ RSpec.feature "Show form", type: :system, js: true do
     FactoryBot.create(:job, name: "Actor")
     @producer = FactoryBot.create(:job, name: "Producer")
 
-    user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
 
   include_examples "editor navigation", :show, "Videos", "Taglines"
+  it_behaves_like "image uploads", :show, :posters, :backgrounds, :logos
 
   scenario "Using the show form", :ignore_form_failures do
     visit shows_path

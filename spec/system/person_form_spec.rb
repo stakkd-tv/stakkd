@@ -2,14 +2,17 @@
 
 require "rails_helper"
 require_relative "shared_examples/editor_navigation"
+require_relative "shared_examples/image_uploads"
 
 RSpec.feature "Person form", type: :system, js: true do
+  let(:user) { FactoryBot.create(:user, :confirmed) }
+
   before do
-    user = FactoryBot.create(:user, :confirmed)
     sign_in(user)
   end
 
   include_examples "editor navigation", :person, "Images", "Details", overflowing: false
+  it_behaves_like "image uploads", :person, :images
 
   scenario "Using the person form", :ignore_form_failures do
     visit people_path

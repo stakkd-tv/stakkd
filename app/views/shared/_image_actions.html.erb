@@ -1,0 +1,10 @@
+<div class="flex items-center gap-1 border-t border-white/10 p-1.5" role="group" aria-label="Image actions (coming soon)">
+  <% {like: "thumbs-up", dislike: "thumbs-down", report: "flag"}.each do |action, icon| %>
+    <button type="button" disabled title="<%= action.capitalize %> — coming soon" aria-label="<%= action.capitalize %> — coming soon" class="<%= "ml-auto" if action == :report %> flex min-h-11 min-w-8 cursor-default items-center justify-center gap-1.5 rounded p-1.5 text-xs text-white/40">
+      <i class="fa-regular fa-<%= icon %>" aria-hidden="true"></i>
+      <% unless action == :report %>
+        <span class="hidden @min-[180px]:inline"><%= action.capitalize %></span>
+      <% end %>
+    </button>
+  <% end %>
+</div>

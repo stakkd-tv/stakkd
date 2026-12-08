@@ -4,7 +4,6 @@ RSpec.describe User, type: :model do
   include ActiveSupport::Testing::TimeHelpers
 
   describe "associations" do
-    it { should have_many(:ratings).dependent(:delete_all) }
     it { should have_many(:collection_items).dependent(:destroy) }
     it { should have_many(:collection_formats).dependent(:destroy) }
     it { should belong_to(:banned_by).class_name("User").optional(true) }
@@ -12,6 +11,8 @@ RSpec.describe User, type: :model do
     it { should have_many(:confirmation_tokens).dependent(:destroy) }
     it { should have_many(:history_items).dependent(:delete_all) }
     it { should have_many(:stacks).dependent(:destroy) }
+    it { should have_many(:ratings).dependent(:delete_all) }
+    it { should have_many(:uploaded_images).class_name("ActiveStorage::Blob").with_foreign_key(:uploaded_by_id).inverse_of(:uploaded_by).dependent(:nullify) }
     it { should have_one(:watchlist) }
     it { should have_one_attached(:profile_picture) }
     it { should have_one_attached(:background) }

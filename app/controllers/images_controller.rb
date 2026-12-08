@@ -1,6 +1,9 @@
 class ImagesController < ApplicationController
   class InvalidRecordType < StandardError; end
 
+  RECORD_TYPES = %w[Movie Show Season Episode Person Company Franchise].freeze
+
+  before_action :require_authentication
   before_action :validate_record_id
   before_action :set_record
   before_action :validate_type
@@ -16,20 +19,23 @@ class ImagesController < ApplicationController
 
   def upload
     validator = Uploads::Validators::Base.for(klass: model, field: type)
-    upload = Uploads::Upload.new(record: @record, field: type, image:, validator_class: validator)
+    upload = Uploads::Upload.new(record: @record, field: type, image:, validator_class: validator, uploaded_by: current_user)
     unless upload.validate_and_save!
       render json: {message: upload.errors.full_messages.join(", ")}, status: 422
       return
     end
-    render json: {image: upload.url}
+    render json: {
+      image: upload.url,
+      html: render_to_string(partial: "shared/image_card", formats: [:html], locals: {image: upload.blob, field: type})
+    }
   end
 
   private
 
   def model
+    raise InvalidRecordType unless RECORD_TYPES.include?(params[:record_type])
+
     params[:record_type].constantize
-  rescue
-    raise InvalidRecordType
   end
 
   def rescue_model
@@ -47,7 +53,7 @@ class ImagesController < ApplicationController
   end
 
   def validate_type
-    type_valid = @record.respond_to?(type) && @record.respond_to?("#{type}=")
+    type_valid = model.available_galleries.include?(type) && model.attachment_reflections.key?(type.to_s)
     return if type_valid
     render json: {message: "Invalid type"}, status: 400
   end
