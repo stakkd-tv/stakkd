@@ -14,6 +14,9 @@ default: &default
   update_people_popularities:
     class: UpdatePeoplePopularitiesJob
     schedule: every 5 minutes
+  prune_local_mail:
+    class: PruneLocalMailJob
+    schedule: every day at midnight
   prune_unconfirmed_users:
     class: PruneUnconfirmedUsersJob
     schedule: every day at noon
