@@ -37,10 +37,7 @@ Rails.application.configure do
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
-  # Set localhost to be used by links generated in mailer templates.
-  default_url_options = {host: "localhost", protocol: "http", port: ENV["RAILS_PORT"] || 3000}
-  routes.default_url_options = default_url_options
-  config.action_mailer.default_url_options = default_url_options
+  # Mail delivery and public URLs are configured in initializers/mailer.rb.
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
