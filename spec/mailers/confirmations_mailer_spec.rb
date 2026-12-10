@@ -5,8 +5,8 @@ require "rails_helper"
 RSpec.describe ConfirmationsMailer, type: :mailer do
   describe "#confirm" do
     it "sends an email to the users email address" do
-      user = instance_double(User, username: "user007", email_address: "user@example.com", password_reset_token: "token")
-      token = instance_double(ConfirmationToken, token: "token", user: user)
+      user = FactoryBot.create(:user, username: "user007", email_address: "user@example.com")
+      token = user.confirmation_tokens.create!(token: "token")
       email = ConfirmationsMailer.confirm(token)
       assert_emails 1 do
         email.deliver_now
@@ -22,8 +22,8 @@ RSpec.describe ConfirmationsMailer, type: :mailer do
 
   describe "#reminder" do
     it "sends an email to the users email address" do
-      user = instance_double(User, username: "user007", email_address: "user@example.com", password_reset_token: "token")
-      token = instance_double(ConfirmationToken, token: "token", user: user)
+      user = FactoryBot.create(:user, username: "user007", email_address: "user@example.com")
+      token = user.confirmation_tokens.create!(token: "token")
       email = ConfirmationsMailer.reminder(user, token)
       assert_emails 1 do
         email.deliver_now

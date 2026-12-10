@@ -18,7 +18,8 @@ module AppConfig
   YOUTUBE_API_KEY = ENV["YOUTUBE_API_KEY"]
 
   # Public instance URL and outgoing email defaults.
-  APP_PORT = ENV.fetch("PORT", ENV.fetch("RAILS_PORT", "3000"))
+  # Match Procfile.dev; Foreman gives each process a different PORT value.
+  APP_PORT = ENV.fetch("RAILS_PORT", "3000")
   MAIL_DELIVERY_METHOD = ENV["MAIL_DELIVERY_METHOD"]
   MAIL_REPLY_TO = ENV.fetch("MAIL_REPLY_TO", "")
   SMTP_PORT = ENV["SMTP_PORT"]

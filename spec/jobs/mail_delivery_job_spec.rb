@@ -13,6 +13,20 @@ RSpec.describe MailDeliveryJob, type: :job do
   end
 
   describe "#perform" do
+    it "delivers a confirmation after the token is serialized and reloaded by the queue" do
+      user = FactoryBot.create(:user)
+      token = user.confirmation_tokens.create!
+      job = described_class.new("ConfirmationsMailer", "confirm", "deliver_now", args: [token])
+
+      expect {
+        ActiveJob::Base.execute(job.serialize)
+      }.to change { ActionMailer::Base.deliveries.size }.by(1)
+
+      email = ActionMailer::Base.deliveries.last
+      expect(email.to).to eq([user.email_address])
+      expect(email.text_part.decoded).to include(token.token)
+    end
+
     it "retries temporary SMTP errors" do
       allow_any_instance_of(Mail::TestMailer).to receive(:deliver!).and_raise(Net::OpenTimeout)
       expect {

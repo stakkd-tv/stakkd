@@ -1,4 +1,7 @@
 class ConfirmationToken < ApplicationRecord
+  # Tokens must be able to load their user after background-job deserialization.
+  self.strict_loading_by_default = false
+
   # Associations
   belongs_to :user
 
