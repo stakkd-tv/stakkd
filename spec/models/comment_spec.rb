@@ -80,16 +80,19 @@ RSpec.describe Comment, type: :model do
       expect(comment.errors.of_kind?(:record, :required)).to be true
     end
 
-    it "rechecks the parent before inserting a reply" do
+    it "rechecks the parent when the query cache still holds its live state" do
       root = post_comment
       post_comment(parent: root)
       reply = record.comments.new(parent: root, user: author, body: "Hi")
-      expect(reply).to be_valid
+      described_class.cache do
+        expect(reply).to be_valid
 
-      root.remove!
+        # Keep the cached lookup intact, as a delete on another connection would.
+        described_class.uncached(dirties: false) { root.remove! }
 
-      expect(reply.save(validate: false)).to be false
-      expect(reply.errors[:parent]).to include("has been deleted")
+        expect(reply.save(validate: false)).to be false
+        expect(reply.errors[:parent]).to include("has been deleted")
+      end
     end
 
     it "rejects creation for unsupported record types" do

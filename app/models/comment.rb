@@ -54,7 +54,8 @@ class Comment < ApplicationRecord
     # Account cleanup takes the user lock before taking any discussion locks.
     errors.add(:user, :required) unless User.where(id: user_id).lock.pick(:id)
     errors.add(:record, :required) unless lock_discussion
-    validate_parent
+    # The validation before the lock may have cached the parent's old state.
+    self.class.uncached { validate_parent }
     throw :abort if errors.any?
   end
 
