@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/commentable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/has_imdb"
@@ -81,6 +82,8 @@ RSpec.describe Episode, type: :model do
   end
 
   it_behaves_like "a model with tracked changes", :episode, :overview, "Updated episode overview"
+
+  it_behaves_like "a commentable model", :episode
 
   describe "before_destroy :reset_season_premiere_date" do
     context "when episode is the first episode in the season" do

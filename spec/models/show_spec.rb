@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/commentable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/has_tracked_keywords"
 require_relative "shared_examples/has_popularity"
@@ -98,6 +99,17 @@ RSpec.describe Show, type: :model do
         ActiveRecord::Associations::Preloader.new(records: [record], associations: :seasons).call
         record.seasons.each { |season| season.strict_loading!(false) }
         record.destroy!
+      }
+    end
+  end
+
+  it_behaves_like "a commentable model", :show do
+    let(:destroy_discussed_record) do
+      -> {
+        # Season teardown loads its dependent associations.
+        ActiveRecord::Associations::Preloader.new(records: [discussed_record], associations: :seasons).call
+        discussed_record.seasons.each { |season| season.strict_loading!(false) }
+        discussed_record.destroy!
       }
     end
   end

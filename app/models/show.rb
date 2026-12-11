@@ -9,6 +9,7 @@ class Show < ApplicationRecord
   include Stackable
   include Rateable
   include HasTrackedChanges
+  include Commentable
 
   acts_as_taggable_on :keywords
 

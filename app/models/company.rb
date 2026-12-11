@@ -4,6 +4,7 @@ class Company < ApplicationRecord
   include Searchable
   include Routable
   include HasTrackedChanges
+  include Commentable
 
   audits_catalog_fields :description, :homepage, :name, :country_id,
     skip: [:name_kebab], references: {country_id: Country}

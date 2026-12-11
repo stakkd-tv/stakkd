@@ -13,6 +13,7 @@ RSpec.describe User, type: :model do
     it { should have_many(:stacks).dependent(:destroy) }
     it { should have_many(:ratings).dependent(:delete_all) }
     it { should have_many(:uploaded_images).class_name("ActiveStorage::Blob").with_foreign_key(:uploaded_by_id).inverse_of(:uploaded_by).dependent(:nullify) }
+    it { should have_many(:comments) }
     it { should have_one(:watchlist) }
     it { should have_one_attached(:profile_picture) }
     it { should have_one_attached(:background) }
@@ -66,6 +67,29 @@ RSpec.describe User, type: :model do
       expect(watchlist.type).to eq "watchlist"
       expect(watchlist.sorting_method).to eq "position"
       expect(watchlist.sorting_direction).to eq "asc"
+    end
+  end
+
+  describe "before_destroy :remove_authored_comments" do
+    it "erases authored comments, keeping only placeholders needed by surviving replies" do
+      user = FactoryBot.create(:user)
+      other_user = FactoryBot.create(:user)
+      record = FactoryBot.create(:franchise)
+      root = record.comments.create!(user:, body: "Root")
+      middle = record.comments.create!(user:, parent: root, body: "Middle")
+      survivor = record.comments.create!(user: other_user, parent: middle, body: "Survivor")
+      abandoned = record.comments.create!(user:, body: "Abandoned root")
+      record.comments.create!(user:, parent: abandoned, body: "Abandoned reply")
+      record.comments.create!(user:, body: "Standalone")
+      middle.remove!
+      deleted_at = middle.reload.deleted_at
+
+      user.destroy!
+
+      expect(record.comments.reload).to contain_exactly(root, middle, survivor)
+      expect(root.reload).to have_attributes(body: nil, user_id: nil, deleted?: true)
+      expect(middle.reload).to have_attributes(body: nil, user_id: nil, deleted_at:)
+      expect(survivor.reload).to have_attributes(body: "Survivor", user_id: other_user.id, parent_id: middle.id)
     end
   end
 

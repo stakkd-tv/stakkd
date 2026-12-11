@@ -4,6 +4,7 @@ class Franchise < ApplicationRecord
   include HasGalleries
   include Routable
   include HasTrackedChanges
+  include Commentable
 
   audits_catalog_fields :original_title, :translated_title, :overview, :homepage, skip: [:title_kebab]
 

@@ -1,0 +1,190 @@
+require "rails_helper"
+
+RSpec.describe Comment, type: :model do
+  include ActiveSupport::Testing::TimeHelpers
+
+  let(:record) { FactoryBot.create(:franchise) }
+  let(:author) { FactoryBot.create(:user, :confirmed) }
+
+  def post_comment(parent: nil)
+    record.comments.create!(user: author, parent:, body: "**A comment**")
+  end
+
+  describe "associations" do
+    it { should belong_to(:record).required }
+    it { should belong_to(:user).optional }
+    it { should belong_to(:parent).class_name("Comment").inverse_of(:replies).optional }
+    it { should have_many(:replies).class_name("Comment").with_foreign_key(:parent_id).inverse_of(:parent) }
+
+    it "associates each reply with the discussion and its direct parent" do
+      root = post_comment
+      reply = post_comment(parent: root)
+      grandchild = post_comment(parent: reply)
+
+      expect(record.comments).to contain_exactly(root, reply, grandchild)
+      expect(described_class.includes(:replies).find(root.id).replies).to contain_exactly(reply)
+      expect(described_class.includes(:replies).find(reply.id).replies).to contain_exactly(grandchild)
+    end
+  end
+
+  describe "validations" do
+    it { should validate_presence_of(:user_id) }
+    it { should validate_presence_of(:body) }
+    it { should validate_length_of(:body).is_at_most(10_000) }
+    it { should_not allow_value(" \n").for(:body) }
+    it { should_not allow_value("User").for(:record_type) }
+
+    context "when deleted" do
+      subject { described_class.new(deleted_at: Time.current) }
+
+      it { should validate_absence_of(:body) }
+      it { should_not validate_presence_of(:user_id) }
+    end
+
+    it "rejects cross-record parents" do
+      root = post_comment
+      other_record = FactoryBot.create(:franchise)
+      reply = other_record.comments.new(parent: root, user: author, body: "Hi")
+
+      expect(reply).not_to be_valid
+      expect(reply.errors[:parent]).to include("must belong to the same discussion")
+    end
+
+    it "rejects new replies to a deleted parent while allowing edits to existing replies" do
+      root = post_comment
+      reply = post_comment(parent: root)
+      root.remove!
+      new_reply = record.comments.new(parent: root, user: author, body: "Hi")
+
+      expect(new_reply).not_to be_valid
+      expect(new_reply.errors[:parent]).to include("has been deleted")
+      expect(reply.update(body: "Edited reply")).to be true
+      expect(post_comment(parent: reply)).to be_persisted
+    end
+  end
+
+  describe "before_create :lock_discussion_for_creation" do
+    it "rejects creation when the author no longer exists" do
+      comment = record.comments.new(user: author, body: "Hi")
+      author.destroy!
+
+      expect(comment.save(validate: false)).to be false
+      expect(comment.errors.of_kind?(:user, :required)).to be true
+    end
+
+    it "rejects creation when the discussed record no longer exists" do
+      comment = record.comments.new(user: author, body: "Hi")
+      record.destroy!
+
+      expect(comment.save(validate: false)).to be false
+      expect(comment.errors.of_kind?(:record, :required)).to be true
+    end
+
+    it "rechecks the parent before inserting a reply" do
+      root = post_comment
+      post_comment(parent: root)
+      reply = record.comments.new(parent: root, user: author, body: "Hi")
+      expect(reply).to be_valid
+
+      root.remove!
+
+      expect(reply.save(validate: false)).to be false
+      expect(reply.errors[:parent]).to include("has been deleted")
+    end
+
+    it "rejects creation for unsupported record types" do
+      comment = described_class.new(record: author, user: author, body: "Hi")
+
+      expect(comment.save(validate: false)).to be false
+      expect(comment.errors.of_kind?(:record, :required)).to be true
+    end
+  end
+
+  describe "#deleted?" do
+    it "returns false for a live comment" do
+      expect(post_comment).not_to be_deleted
+    end
+
+    it "identifies a retained placeholder" do
+      root = post_comment
+      post_comment(parent: root)
+      root.remove!
+
+      expect(root.reload).to be_deleted
+    end
+  end
+
+  describe "#edited?" do
+    it "returns false for a new comment" do
+      expect(post_comment).not_to be_edited
+    end
+
+    it "marks body edits without marking a comment when replies arrive" do
+      root = post_comment
+
+      travel 1.second do
+        post_comment(parent: root)
+        expect(root.reload).not_to be_edited
+
+        root.update!(body: "Revised comment")
+        expect(root).to be_edited
+      end
+    end
+
+    it "returns false for a deleted comment even if the author edited it" do
+      root = post_comment
+      post_comment(parent: root)
+      travel(1.second) { root.update!(body: "Revised comment") }
+      root.remove!
+
+      expect(root.reload).not_to be_edited
+    end
+  end
+
+  describe "#remove!" do
+    it "erases the body of a comment with replies and retains the author" do
+      root = post_comment
+      reply = post_comment(parent: root)
+
+      root.remove!
+
+      expect(root.reload).to have_attributes(body: nil, deleted?: true, user_id: author.id)
+      expect(reply.reload.parent_id).to eq(root.id)
+    end
+
+    it "prunes empty deleted ancestors while preserving branches with replies" do
+      root = post_comment
+      middle = post_comment(parent: root)
+      leaf = post_comment(parent: middle)
+      sibling = post_comment(parent: root)
+      root.remove!
+      middle.remove!
+
+      leaf.remove!
+
+      expect(record.comments.reload).to contain_exactly(root, sibling)
+
+      sibling.remove!
+      expect(record.comments.reload).to be_empty
+    end
+
+    it "keeps a live parent when its last reply is removed" do
+      root = post_comment
+      reply = post_comment(parent: root)
+
+      reply.remove!
+
+      expect(record.comments.reload).to contain_exactly(root)
+    end
+
+    it "can be retried after the comment or its record is gone" do
+      comment = post_comment
+      comment.remove!
+
+      expect { comment.remove! }.not_to raise_error
+      record.destroy!
+
+      expect { comment.remove! }.not_to raise_error
+    end
+  end
+end

@@ -6,6 +6,7 @@ class Person < ApplicationRecord
   include Routable
   include HasPopularity
   include HasTrackedChanges
+  include Commentable
 
   audits_catalog_fields :alias, :biography, :dob, :dod, :gender, :imdb_id, :known_for,
     :original_name, :translated_name, skip: [:name_kebab]

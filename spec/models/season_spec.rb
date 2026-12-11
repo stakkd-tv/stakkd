@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/commentable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/rateable"
 require_relative "shared_examples/has_galleries"
@@ -83,6 +84,8 @@ RSpec.describe Season, type: :model do
   end
 
   it_behaves_like "a model with tracked changes", :season, :translated_name, "Updated season name"
+
+  it_behaves_like "a commentable model", :season
 
   describe "destroy" do
     it "marks season regulars pending when their season is destroyed" do
