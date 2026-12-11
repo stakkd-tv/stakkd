@@ -5,12 +5,14 @@ class CommentsController < ApplicationController
   before_action :set_parent, only: [:create, :replies]
 
   def index
-    render json: find_record(params).comments.where(parent_id: nil).order(created_at: :desc, id: :desc).limit(PAGE_SIZE),
-      only: response_fields
+    record = find_record(params)
+    comments = record.comments.where(parent_id: nil).order(created_at: :desc, id: :desc)
+    render_page(comments)
   end
 
   def replies
-    render json: @parent.replies.order(:created_at, :id).limit(PAGE_SIZE), only: response_fields
+    replies = @parent.replies.order(:created_at, :id)
+    render_page(replies)
   end
 
   def create
@@ -78,6 +80,13 @@ class CommentsController < ApplicationController
   def conflicting_record?(attributes)
     (attributes.key?(:record_type) && attributes[:record_type] != @parent.record_type) ||
       (attributes.key?(:record_id) && attributes[:record_id].to_s != @parent.record_id.to_s)
+  end
+
+  def render_page(scope)
+    comments = scope.paginate(page: params[:page], per_page: PAGE_SIZE)
+    render json: {comments: comments.as_json(only: response_fields), next_page: comments.next_page}
+  rescue WillPaginate::InvalidPage
+    render json: {errors: ["Invalid comment page"]}, status: :bad_request
   end
 
   def response_fields

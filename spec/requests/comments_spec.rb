@@ -52,7 +52,37 @@ RSpec.describe "Comments", type: :request do
       get comments_path, params: record_params
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.pluck("id")).to eq([last.id, first.id])
+      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([last.id, first.id])
+    end
+
+    it "returns the next page number for top-level comments" do
+      comments = Array.new(21) { post_comment }
+      get comments_path, params: record_params
+
+      expect(response.parsed_body.fetch("comments").pluck("id")).to eq(comments.last(20).reverse.map(&:id))
+      next_page = response.parsed_body.fetch("next_page")
+      expect(next_page).to eq(2)
+
+      get comments_path, params: record_params.merge(page: next_page)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([comments.first.id])
+      expect(response.parsed_body.fetch("next_page")).to be_nil
+    end
+
+    it "returns bad request for an invalid page number" do
+      get comments_path, params: record_params.merge(page: "invalid")
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body.fetch("errors")).to eq(["Invalid comment page"])
+    end
+
+    it "returns an empty result for a page beyond the end of a discussion" do
+      post_comment
+      get comments_path, params: record_params.merge(page: 2)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq({"comments" => [], "next_page" => nil})
     end
 
     it "rejects an unsupported record type" do
@@ -79,12 +109,37 @@ RSpec.describe "Comments", type: :request do
       get replies_comment_path(root)
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.pluck("id")).to eq([first.id, last.id])
+      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([first.id, last.id])
 
       get replies_comment_path(first)
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.pluck("id")).to eq([nested.id])
+      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([nested.id])
+    end
+
+    it "paginates a nested reply branch independently of its sibling" do
+      root = post_comment
+      parent = post_comment(parent: root)
+      sibling = post_comment(parent: root)
+      replies = Array.new(21) { post_comment(parent:) }
+      sibling_reply = post_comment(parent: sibling)
+
+      get replies_comment_path(parent)
+      expect(response.parsed_body.fetch("comments").pluck("id")).to eq(replies.first(20).map(&:id))
+      next_page = response.parsed_body.fetch("next_page")
+      expect(next_page).to eq(2)
+
+      get replies_comment_path(sibling), params: {page: next_page}
+      expect(response.parsed_body).to eq({"comments" => [], "next_page" => nil})
+
+      get replies_comment_path(sibling)
+      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([sibling_reply.id])
+      expect(response.parsed_body.fetch("next_page")).to be_nil
+
+      get replies_comment_path(parent), params: {page: next_page}
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([replies.last.id])
+      expect(response.parsed_body.fetch("next_page")).to be_nil
     end
 
     it "returns not found for a missing parent" do
