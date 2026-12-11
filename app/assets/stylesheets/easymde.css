@@ -1,13 +1,20 @@
 .EasyMDEContainer {
+    --editor-inner-radius: calc(var(--radius-lg) - 1px);
     border: 1px solid var(--color-pop);
     border-radius: var(--radius-lg);
 }
 
 .editor-toolbar {
+    background-color: var(--color-background-darker);
     border-left: none !important;
     border-right: none !important;
     border-top: none !important;
     border-bottom: 1px solid var(--color-pop);
+}
+
+.EasyMDEContainer .editor-toolbar:not(.fullscreen) {
+    border-top-left-radius: var(--editor-inner-radius);
+    border-top-right-radius: var(--editor-inner-radius);
 }
 
 .EasyMDEContainer .CodeMirror {
@@ -23,6 +30,12 @@
     border-color: white !important;
 }
 
+.EasyMDEContainer .editor-statusbar {
+    background-color: var(--color-background-darker);
+    border-bottom-left-radius: var(--editor-inner-radius);
+    border-bottom-right-radius: var(--editor-inner-radius);
+}
+
 .editor-toolbar button {
     margin-right: 3px !important;
 }
@@ -32,4 +45,32 @@
     background: var(--color-background) !important;
     border-color: var(--color-pop) !important;
     color: var(--color-pop) !important;
+}
+
+.comment-markdown-editor .editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 4px 6px;
+}
+
+.comment-markdown-editor .editor-toolbar button {
+    width: 30px;
+    height: 30px;
+    margin-right: 0 !important;
+}
+
+.comment-markdown-editor .editor-toolbar .preview {
+    margin-left: auto;
+}
+
+.comment-markdown-editor .EasyMDEContainer .CodeMirror {
+    min-height: 5rem;
+}
+
+@media (pointer: coarse) {
+    .comment-markdown-editor .editor-toolbar button {
+        width: 44px;
+        height: 44px;
+    }
 }

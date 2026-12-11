@@ -7,13 +7,38 @@ RSpec.describe "Comments", type: :request do
   let(:record_params) { {record_type: record.class.polymorphic_name, record_id: record.id} }
   let(:body) { "**New comment**" }
 
+  let(:composer_id) { "comment_composer_franchise_#{record.id}" }
+  let(:oversized_body) { "Draft " + "a" * 10_000 }
+
   def sign_in(user)
     allow(Current).to receive(:session).and_return(Session.new(user:))
     allow(Current).to receive(:user).and_return(user)
   end
 
-  def post_comment(parent: nil, user: author)
-    record.comments.create!(user:, parent:, body: "Original comment")
+  def post_comment(parent: nil, user: author, body: "Original comment")
+    record.comments.create!(user:, parent:, body:)
+  end
+
+  def frame_headers(id)
+    {"Turbo-Frame" => id, "Accept" => "text/vnd.turbo-stream.html, text/html"}
+  end
+
+  def assert_draft(frame_id, body, field_error: true)
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "turbo-frame[id=?]", frame_id do
+      assert_select "textarea[data-markdown-editor-compact-value='true'][aria-invalid='true']", text: body
+      if field_error
+        assert_select "textarea[data-field-error='true'] + small"
+        assert_select "[role=alert]", count: 0
+      else
+        assert_select "textarea[aria-describedby=?]", "#{frame_id}_errors"
+        assert_select "[role=alert][id=?]", "#{frame_id}_errors"
+      end
+    end
+  end
+
+  def rendered_comment_ids
+    Nokogiri::HTML.fragment(response.body).css("article[id^='comment_']").map { |node| node["id"].delete_prefix("comment_").to_i }
   end
 
   shared_examples "a comment write requiring an active user" do
@@ -52,29 +77,59 @@ RSpec.describe "Comments", type: :request do
       get comments_path, params: record_params
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([last.id, first.id])
+      expect(rendered_comment_ids).to eq([last.id, first.id])
     end
 
-    it "returns the next page number for top-level comments" do
-      comments = Array.new(21) { post_comment }
+    it "passes live Markdown to the renderer and displays deleted comments as placeholders" do
+      source = "**Great movie** <img src='poster.png'>"
+      live_comment = post_comment(body: source)
+      deleted_comment = post_comment
+      post_comment(parent: deleted_comment)
+      deleted_comment.remove!
+
       get comments_path, params: record_params
 
-      expect(response.parsed_body.fetch("comments").pluck("id")).to eq(comments.last(20).reverse.map(&:id))
-      next_page = response.parsed_body.fetch("next_page")
-      expect(next_page).to eq(2)
+      assert_select "article#comment_#{live_comment.id}" do
+        assert_select ".rendered-markdown[data-controller='markdown-renderer'][data-markdown-renderer-markdown-value=?]", source
+        assert_select "img", count: 0
+      end
+      assert_select "article#comment_#{deleted_comment.id}" do
+        assert_select "p", text: "Comment deleted"
+        assert_select "[data-controller='markdown-renderer']", count: 0
+      end
+    end
 
-      get comments_path, params: record_params.merge(page: next_page)
+    it "appends more comments and replaces or removes the load button" do
+      comments = Array.new(41) { post_comment }
+      list_id = "comments_franchise_#{record.id}"
+      load_more_id = "load_more_#{list_id}"
+      second_path = comments_path(**record_params, page: 2)
+      third_path = comments_path(**record_params, page: 3)
 
-      expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([comments.first.id])
-      expect(response.parsed_body.fetch("next_page")).to be_nil
+      get comments_path, params: record_params
+
+      expect(rendered_comment_ids).to eq(comments.last(20).reverse.map(&:id))
+      assert_select "turbo-frame[id=?] + turbo-frame[id=?] a[href=?][data-turbo-stream='true']",
+        list_id, load_more_id, second_path, text: "Load more"
+
+      get second_path, headers: frame_headers(load_more_id)
+
+      expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
+      expect(rendered_comment_ids).to eq(comments[1, 20].reverse.map(&:id))
+      assert_select "turbo-stream[action=append][target=?]", list_id
+      assert_select "turbo-stream[action=replace][target=?] a[href=?]", load_more_id, third_path
+
+      get third_path, headers: frame_headers(load_more_id)
+
+      expect(rendered_comment_ids).to eq([comments.first.id])
+      assert_select "turbo-stream[action=append][target=?]", list_id
+      assert_select "turbo-stream[action=remove][target=?]", load_more_id
     end
 
     it "returns bad request for an invalid page number" do
       get comments_path, params: record_params.merge(page: "invalid")
 
       expect(response).to have_http_status(:bad_request)
-      expect(response.parsed_body.fetch("errors")).to eq(["Invalid comment page"])
     end
 
     it "returns an empty result for a page beyond the end of a discussion" do
@@ -82,7 +137,7 @@ RSpec.describe "Comments", type: :request do
       get comments_path, params: record_params.merge(page: 2)
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body).to eq({"comments" => [], "next_page" => nil})
+      expect(rendered_comment_ids).to be_empty
     end
 
     it "rejects an unsupported record type" do
@@ -109,12 +164,12 @@ RSpec.describe "Comments", type: :request do
       get replies_comment_path(root)
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([first.id, last.id])
+      expect(rendered_comment_ids).to eq([first.id, last.id])
 
       get replies_comment_path(first)
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([nested.id])
+      expect(rendered_comment_ids).to eq([nested.id])
     end
 
     it "paginates a nested reply branch independently of its sibling" do
@@ -125,25 +180,143 @@ RSpec.describe "Comments", type: :request do
       sibling_reply = post_comment(parent: sibling)
 
       get replies_comment_path(parent)
-      expect(response.parsed_body.fetch("comments").pluck("id")).to eq(replies.first(20).map(&:id))
-      next_page = response.parsed_body.fetch("next_page")
-      expect(next_page).to eq(2)
+      expect(rendered_comment_ids).to eq(replies.first(20).map(&:id))
+      next_path = replies_comment_path(parent, page: 2)
+      list_id = "replies_comment_#{parent.id}"
+      load_more_id = "load_more_#{list_id}"
+      assert_select "turbo-frame[id=?] a[href=?][data-turbo-stream='true']", load_more_id, next_path, text: "Load more"
 
-      get replies_comment_path(sibling), params: {page: next_page}
-      expect(response.parsed_body).to eq({"comments" => [], "next_page" => nil})
+      get replies_comment_path(sibling), params: {page: 2}
+      expect(rendered_comment_ids).to be_empty
 
       get replies_comment_path(sibling)
-      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([sibling_reply.id])
-      expect(response.parsed_body.fetch("next_page")).to be_nil
+      expect(rendered_comment_ids).to eq([sibling_reply.id])
+      assert_select "a", text: "Load more", count: 0
 
-      get replies_comment_path(parent), params: {page: next_page}
+      get next_path, headers: frame_headers(load_more_id)
+
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.fetch("comments").pluck("id")).to eq([replies.last.id])
-      expect(response.parsed_body.fetch("next_page")).to be_nil
+      expect(rendered_comment_ids).to eq([replies.last.id])
+      assert_select "turbo-stream[action=append][target=?]", list_id
+      assert_select "turbo-stream[action=remove][target=?]", load_more_id
+      assert_select "turbo-stream[target=?]", "replies_comment_#{sibling.id}", count: 0
     end
 
     it "returns not found for a missing parent" do
       get replies_comment_path(0)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "GET /comments/new" do
+    it "shows a sign-in prompt in place of the editor for guests" do
+      get new_comment_path, params: record_params
+
+      expect(response).to have_http_status(:ok)
+      assert_select "turbo-frame[id=?]", composer_id do
+        assert_select "a[href=?][data-turbo-frame='_top']", new_session_path, text: "Log in"
+        assert_select "textarea", count: 0
+      end
+    end
+
+    it "shows the compact editor and record fields for active accounts" do
+      sign_in(author)
+      get new_comment_path, params: record_params
+
+      assert_select "turbo-frame[id=?]", composer_id do
+        assert_select "form[action=?]", comments_path
+        assert_select "textarea[data-controller='markdown-editor'][data-markdown-editor-compact-value='true'][aria-label='Write a comment'][maxlength='10000']"
+        assert_select "input[type=submit][value='Post comment']"
+        assert_select "a", text: "Cancel", count: 0
+        assert_select "input[name='comment[record_type]'][value='Franchise']"
+        assert_select "input[name='comment[record_id]'][value=?]", record.id.to_s
+      end
+    end
+
+    it "shows the same sign-in prompt for an inactive account" do
+      sign_in(author)
+      author.ban!(reason: "Spam")
+      get new_comment_path, params: record_params
+
+      assert_select "turbo-frame[id=?]", composer_id do
+        assert_select "a[href=?][data-turbo-frame='_top']", new_session_path, text: "Log in"
+        assert_select "textarea", count: 0
+      end
+    end
+  end
+
+  describe "GET /comments/:id/reply" do
+    let(:parent) { post_comment }
+    let(:reply_id) { "reply_comment_#{parent.id}" }
+
+    it "loads a reply editor in its own frame" do
+      sign_in(other_user)
+      get reply_comment_path(parent), headers: frame_headers(reply_id)
+
+      assert_select "turbo-frame[id=?]", reply_id do
+        assert_select "form[action=?]", replies_comment_path(parent)
+        assert_select "textarea[aria-label='Write a reply']"
+        assert_select "a[href=?]", reply_comment_path(parent, cancel: "1"), text: "Cancel"
+      end
+    end
+
+    it "empties the reply frame on cancellation" do
+      sign_in(other_user)
+      get reply_comment_path(parent, cancel: "1"), headers: frame_headers(reply_id)
+
+      assert_select "turbo-frame[id=?]", reply_id do
+        assert_select "form", count: 0
+      end
+    end
+
+    it "returns unauthorized for guests" do
+      get reply_comment_path(parent), headers: frame_headers(reply_id)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "returns not found for a deleted placeholder" do
+      record.comments.create!(user: other_user, parent:, body: "Existing reply")
+      parent.remove!
+      sign_in(other_user)
+
+      get reply_comment_path(parent), headers: frame_headers(reply_id)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "GET /comments/:id/edit" do
+    let(:parent) { post_comment }
+    let(:edit_id) { "edit_comment_#{parent.id}" }
+
+    it "loads the author's Markdown in the edit frame" do
+      sign_in(author)
+      get edit_comment_path(parent), headers: frame_headers(edit_id)
+
+      assert_select "turbo-frame[id=?]", edit_id do
+        assert_select "form[action=?]", comment_path(parent)
+        assert_select "input[name='_method'][value='patch']"
+        assert_select "textarea[aria-label='Edit comment']", text: "Original comment"
+        assert_select "input[name='comment[record_id]']", count: 0
+        assert_select "input[type=submit][value='Save changes']"
+        assert_select "a[href=?]", edit_comment_path(parent, cancel: "1"), text: "Cancel"
+      end
+    end
+
+    it "empties the edit frame on cancellation" do
+      sign_in(author)
+      get edit_comment_path(parent, cancel: "1"), headers: frame_headers(edit_id)
+
+      assert_select "turbo-frame[id=?]", edit_id do
+        assert_select "form", count: 0
+      end
+    end
+
+    it "returns not found to anyone other than the author" do
+      sign_in(other_user)
+      get edit_comment_path(parent), headers: frame_headers(edit_id)
 
       expect(response).to have_http_status(:not_found)
     end
@@ -159,19 +332,22 @@ RSpec.describe "Comments", type: :request do
 
       it "creates a top-level comment using the session author" do
         root = post_comment
-        post comments_path(id: root.id), params: {comment: record_params.merge(body:, user_id: other_user.id)}
+        post comments_path(id: root.id), params: {comment: record_params.merge(body:, user_id: other_user.id)}, headers: frame_headers(composer_id)
 
-        expect(response).to have_http_status(:created)
-        comment = Comment.find(response.parsed_body.fetch("id"))
+        expect(response).to have_http_status(:ok)
+        assert_select "turbo-frame[id=?]", composer_id do
+          assert_select "textarea", text: ""
+          assert_select "[role=alert]", count: 0
+        end
+        comment = Comment.find_by!(body:)
         expect(comment).to have_attributes(record_id: record.id, user_id: author.id, body:, parent_id: nil)
       end
 
-      it "returns validation errors for invalid Markdown" do
-        post comments_path, params: {comment: record_params.merge(body: " ")}
+      it "keeps an invalid Markdown draft and displays the error beside the editor" do
+        post comments_path, params: {comment: record_params.merge(body: oversized_body)}, headers: frame_headers(composer_id)
 
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body.fetch("errors")).to include("Body can't be blank")
-        expect(record.comments).to be_empty
+        assert_draft(composer_id, oversized_body)
+        expect(Comment.where(record:)).to be_empty
       end
 
       it "returns not found for a missing catalogue record" do
@@ -191,29 +367,20 @@ RSpec.describe "Comments", type: :request do
     context "with an active account" do
       before { sign_in(author) }
 
-      it "derives the discussion from its parent and accepts replies at any depth" do
+      it "uses the parent in the URL to place a nested reply in the right discussion" do
         child = post_comment(parent:, user: other_user)
-        post replies_comment_path(child), params: {comment: {body:, parent_id: parent.id}}
+        post replies_comment_path(child), params: {
+          comment: {body:, parent_id: parent.id, record_type: "Movie", record_id: record.id + 1}
+        }
 
-        expect(response).to have_http_status(:created)
-        expect(response.parsed_body).to include(
-          "parent_id" => child.id, "record_id" => record.id,
-          "record_type" => record.class.polymorphic_name, "user_id" => author.id
+        expect(response).to have_http_status(:ok)
+        assert_select "turbo-frame[id=?]", "reply_comment_#{child.id}" do
+          assert_select "textarea", text: ""
+          assert_select "[role=alert]", count: 0
+        end
+        expect(Comment.find_by!(body:)).to have_attributes(
+          parent_id: child.id, record_id: record.id, record_type: "Franchise", user_id: author.id
         )
-      end
-
-      it "rejects a conflicting record type" do
-        post replies_comment_path(parent), params: {comment: {body:, record_type: "Show"}}
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(parent.replies).to be_empty
-      end
-
-      it "rejects a conflicting record ID" do
-        post replies_comment_path(parent), params: {comment: {body:, record_id: record.id + 1}}
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(parent.replies).to be_empty
       end
 
       it "rejects a direct reply to a deleted placeholder" do
@@ -223,7 +390,8 @@ RSpec.describe "Comments", type: :request do
         expect { submit_request.call }.not_to change(Comment, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body.fetch("errors")).to include("Parent has been deleted")
+        assert_draft("reply_comment_#{parent.id}", body, field_error: false)
+        assert_select "[role=alert]", text: "Parent has been deleted"
         expect(Comment.exists?(existing_reply.id)).to be true
       end
     end
@@ -243,16 +411,19 @@ RSpec.describe "Comments", type: :request do
       patch comment_path(reply), params: {comment: {body:, parent_id: nil, user_id: other_user.id, record_id: 0}}
 
       expect(response).to have_http_status(:ok)
+      assert_select "turbo-frame[id=?]", "edit_comment_#{reply.id}" do
+        assert_select "[data-markdown-renderer-markdown-value=?]", body
+      end
       expect(reply.reload).to have_attributes(body:, parent_id: comment.id, user_id: author.id, record_id: record.id)
     end
 
     it "returns validation errors for an invalid edit" do
       sign_in(author)
 
-      patch comment_path(comment), params: {comment: {body: " "}}
+      frame_id = "edit_comment_#{comment.id}"
+      patch comment_path(comment), params: {comment: {body: oversized_body}}, headers: frame_headers(frame_id)
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body.fetch("errors")).to include("Body can't be blank")
+      assert_draft(frame_id, oversized_body)
       expect(comment.reload.body).to eq("Original comment")
     end
 

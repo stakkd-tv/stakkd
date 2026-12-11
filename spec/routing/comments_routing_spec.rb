@@ -15,6 +15,18 @@ RSpec.describe CommentsController, type: :routing do
       expect(post: "/comments/1/replies").to route_to("comments#create", id: "1")
     end
 
+    it "routes to #new" do
+      expect(get: "/comments/new").to route_to("comments#new")
+    end
+
+    it "routes to #new_reply" do
+      expect(get: "/comments/1/reply").to route_to("comments#new_reply", id: "1")
+    end
+
+    it "routes to #edit" do
+      expect(get: "/comments/1/edit").to route_to("comments#edit", id: "1")
+    end
+
     it "routes to #update" do
       expect(patch: "/comments/1").to route_to("comments#update", id: "1")
     end

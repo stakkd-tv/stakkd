@@ -377,6 +377,29 @@ RSpec.describe "movies/show", type: :view do
     end
   end
 
+  describe "comments" do
+    it "shows the sign-in prompt within the movie's comments section for guests" do
+      render
+
+      assert_select "section[aria-labelledby='movie-comments-heading']" do
+        assert_select "h4#movie-comments-heading", text: "Comments"
+        assert_select "turbo-frame[id=?] a[href=?]", "comment_composer_movie_#{@movie.id}", new_session_path, text: "Log in"
+        assert_select "textarea", count: 0
+      end
+    end
+
+    it "renders the compact composer for the current movie for active users" do
+      allow(view).to receive(:authenticated?).and_return(true)
+      allow(view).to receive(:current_user).and_return(FactoryBot.build_stubbed(:user, :confirmed))
+      render
+
+      assert_select "section[aria-labelledby='movie-comments-heading'] turbo-frame[id=?]", "comment_composer_movie_#{@movie.id}" do
+        assert_select "textarea[data-markdown-editor-compact-value='true']"
+        assert_select "input[name='comment[record_id]'][value=?]", @movie.id.to_s
+      end
+    end
+  end
+
   it_behaves_like "collection action buttons" do
     let(:collection_record) { @movie }
   end
