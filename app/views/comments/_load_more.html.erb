@@ -1,0 +1,4 @@
+<%# locals: (load_more_id:, next_path:) %>
+<%= turbo_frame_tag load_more_id, class: "block pt-3" do %>
+  <%= link_to "Load more", next_path, class: "link inline-block", data: {turbo_stream: true} %>
+<% end %>

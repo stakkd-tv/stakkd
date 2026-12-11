@@ -1,0 +1,40 @@
+<%# locals: (comment:, frame_id:, form_path:, label:, submit_label:, method: :post, cancel_path: nil, record: nil) %>
+<%= turbo_frame_tag frame_id, class: "block min-w-0 dim-while-busy" do %>
+  <% if current_user&.active? %>
+    <%= form_with model: comment, url: form_path, method:, class: "flex flex-col gap-2" do |form| %>
+      <% if record %>
+        <%= form.hidden_field :record_type, value: record.class.polymorphic_name, id: nil %>
+        <%= form.hidden_field :record_id, value: record.id, id: nil %>
+      <% end %>
+
+      <% form_errors = comment.errors.reject { |error| error.attribute == :body } %>
+      <% errors_id = "#{frame_id}_errors" %>
+      <div class="comment-markdown-editor">
+        <%= form.text_area :body, id: "#{frame_id}_body", rows: 3, maxlength: Comment::MAX_BODY_LENGTH,
+              placeholder: "#{label}…", autocomplete: "off", class: "w-full",
+              aria: {label:, describedby: (errors_id if form_errors.any?), invalid: (true if comment.errors.any?)},
+              data: {controller: "markdown-editor", markdown_editor_compact_value: true,
+                     action: "turbo:before-cache@document->markdown-editor#disconnect"} %>
+      </div>
+
+      <% if form_errors.any? %>
+        <ul id="<%= errors_id %>" role="alert" class="text-sm text-pop">
+          <% form_errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <% if cancel_path %>
+          <%= link_to "Cancel", cancel_path, class: "link" %>
+        <% end %>
+        <%= form.submit submit_label, class: "link primary-btn" %>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="rounded-lg border border-white/15 bg-background-darker px-4 py-3 text-sm">
+      <%= link_to "Log in", new_session_path, class: "underline", data: {turbo_frame: "_top"} %> to join the discussion.
+    </p>
+  <% end %>
+<% end %>

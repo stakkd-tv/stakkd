@@ -1,0 +1,11 @@
+<%= turbo_stream.append list_id do %>
+  <%= render partial: "comments/comment", collection: comments %>
+<% end %>
+
+<% if next_path %>
+  <%= turbo_stream.replace load_more_id do %>
+    <%= render "comments/load_more", load_more_id:, next_path: %>
+  <% end %>
+<% else %>
+  <%= turbo_stream.remove load_more_id %>
+<% end %>

@@ -15,7 +15,8 @@ Rails.application.routes.draw do
   draw :people_routes
   draw :company_routes
 
-  resources :comments, only: [:index, :create, :update, :destroy] do
+  resources :comments, only: [:index, :new, :create, :edit, :update, :destroy] do
+    get :reply, on: :member, action: :new_reply
     get :replies, on: :member
     post :replies, on: :member, action: :create
   end

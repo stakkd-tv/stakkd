@@ -1,0 +1,8 @@
+<%# locals: (comments:, list_id:, load_more_id:, next_path:) %>
+<%= turbo_frame_tag list_id, class: "block min-w-0 dim-while-busy" do %>
+  <%= render partial: "comments/comment", collection: comments %>
+<% end %>
+
+<% if next_path %>
+  <%= render "comments/load_more", load_more_id:, next_path: %>
+<% end %>
