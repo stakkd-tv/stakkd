@@ -6,6 +6,7 @@ class Episode < ApplicationRecord
   include Stackable
   include Rateable
   include HasTrackedChanges
+  include Commentable
 
   audits_catalog_fields :number, :translated_name, :original_name, :overview, :original_air_date,
     :episode_type, :runtime, :production_code, :imdb_id, skip: [:season_id]

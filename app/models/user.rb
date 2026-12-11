@@ -28,6 +28,7 @@ class User < ApplicationRecord
   has_many :stacks, dependent: :destroy
   has_many :ratings, dependent: :delete_all
   has_many :uploaded_images, class_name: "ActiveStorage::Blob", foreign_key: :uploaded_by_id, inverse_of: :uploaded_by, dependent: :nullify
+  has_many :comments
   has_one :watchlist, -> { where(type: "watchlist") }, class_name: "Stack"
   has_one_attached :profile_picture
   has_one_attached :background
@@ -47,6 +48,7 @@ class User < ApplicationRecord
 
   # Callbacks
   before_destroy :request_popularity_recalculation, prepend: true
+  before_destroy :remove_authored_comments
   before_validation :normalize_email
   after_create :create_watchlist
 
@@ -107,6 +109,12 @@ class User < ApplicationRecord
     # Keep new writes waiting until the account and its contributions are deleted.
     User.lock.where(id:).pick(:id)
     Popularity.request_recalculation_for_contributions(PopularityContribution.where(user_id: id))
+  end
+
+  def remove_authored_comments
+    comments.find_each(cursor: [:record_type, :record_id, :id]) do |comment|
+      comment.remove!(forget_author: true)
+    end
   end
 
   def username_exclusions

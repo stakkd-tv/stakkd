@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/commentable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_galleries"
@@ -54,4 +55,6 @@ RSpec.describe Franchise, type: :model do
   end
 
   it_behaves_like "a model with tracked changes", :franchise, :overview, "Updated franchise overview"
+
+  it_behaves_like "a commentable model", :franchise
 end

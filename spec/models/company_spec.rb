@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/commentable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_galleries"
@@ -69,4 +70,6 @@ RSpec.describe Company, type: :model do
       )
     end
   end
+
+  it_behaves_like "a commentable model", :company
 end
