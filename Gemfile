@@ -102,7 +102,7 @@ group :development, :test do
   gem "parallel_tests"
 
   # Mock HTTP requests
-  gem "webmock", "~> 3.40"
+  gem "webmock", "~> 4.4"
 
   # Load environment variables from .env files
   gem "dotenv"
