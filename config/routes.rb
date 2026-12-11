@@ -15,6 +15,11 @@ Rails.application.routes.draw do
   draw :people_routes
   draw :company_routes
 
+  resources :comments, only: [:index, :create, :update, :destroy] do
+    get :replies, on: :member
+    post :replies, on: :member, action: :create
+  end
+
   resources :users, only: [:show, :new, :create, :update] do
     resources :stacks, except: [:edit], controller: "users/stacks" do
       resources :stack_items, only: [:destroy], controller: "users/stack_items" do
