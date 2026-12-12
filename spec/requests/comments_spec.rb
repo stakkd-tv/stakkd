@@ -458,6 +458,16 @@ RSpec.describe "Comments", type: :request do
 
     it_behaves_like "a comment write requiring an active user"
 
+    it "renders the updated body in the edit frame for an HTML response" do
+      sign_in(author)
+      frame_id = "edit_comment_#{comment.id}"
+      patch comment_path(comment), params: {comment: {body:}}, headers: {"Turbo-Frame" => frame_id, "Accept" => "text/html"}
+
+      expect(response).to have_http_status(:ok)
+      assert_select "turbo-frame[id=?] [data-markdown-renderer-markdown-value=?]", frame_id, body
+      expect(comment.reload.body).to eq(body)
+    end
+
     it "allows the author to edit the body of a live reply to a deleted parent" do
       reply = post_comment(parent: comment)
       comment.remove!
