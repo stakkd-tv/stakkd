@@ -7,12 +7,16 @@
 }
 
 .comment-reply-branch:has(> turbo-frame > article) {
-    border-inline-start: var(--reply-rail, 2px) solid color-mix(in srgb, var(--color-pop) 35%, transparent);
+    border-inline-start: var(--reply-rail, 2px) solid
+        color-mix(in srgb, var(--color-pop) 35%, transparent);
     margin-block-start: 0.5rem;
     padding-inline-start: var(--reply-indent);
 }
 
-.comment-reply-branch .comment-reply-branch .comment-reply-branch .comment-reply-branch {
+.comment-reply-branch
+    .comment-reply-branch
+    .comment-reply-branch
+    .comment-reply-branch {
     --reply-indent: 0px;
     --reply-rail: 0px;
 }
