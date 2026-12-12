@@ -1,6 +1,6 @@
 RSpec.shared_examples "a record discussion view" do
   let(:discussion_key) { "#{discussed_record.model_name.param_key}_#{discussed_record.id}" }
-  let(:heading_id) { "comments_heading_#{discussion_key}" }
+  let(:heading_id) { "comments" }
 
   it "renders comments with a load replies link and leaves the replies unloaded" do
     author = FactoryBot.create(:user, :confirmed)

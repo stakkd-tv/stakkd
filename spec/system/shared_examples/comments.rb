@@ -6,7 +6,7 @@ RSpec.shared_examples "a record discussion in the browser" do |factory|
   scenario "Shows the sign-in prompt on the record page for guests" do
     visit discussion_path
 
-    within("section[aria-labelledby='comments_heading_#{discussion_key}']") do
+    within("section[aria-labelledby='comments']") do
       expect(page).to have_link("Log in", href: new_session_path)
       expect(page).not_to have_css(".CodeMirror")
     end
@@ -190,7 +190,7 @@ RSpec.shared_examples "a record discussion in the browser" do |factory|
     expect(find("#comment_#{sibling.id}")).to match_style("border-top-width" => "1px")
     expect(find("#reply_branch_comment_#{chain[2].id}")).to match_style("padding-inline-start" => /\A[1-9]/)
     expect(find("#reply_branch_comment_#{chain[3].id}")).to match_style("padding-inline-start" => "0px")
-    section = find("section[aria-labelledby='comments_heading_#{discussion_key}']").native.rect
+    section = find("section[aria-labelledby='comments']").native.rect
     body = find("#comment_#{chain.last.id} .comment-body").native.rect
     expect(body.x + body.width).to be <= section.x + section.width
   end

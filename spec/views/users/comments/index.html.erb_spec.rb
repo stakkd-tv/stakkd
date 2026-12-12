@@ -45,23 +45,29 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
       assert_select "time[datetime=?]", comment.created_at.iso8601, text: "7 Dec 2026"
       assert_select "span", text: "· edited"
       assert_select ".rendered-markdown[data-controller='markdown-renderer'][data-markdown-renderer-markdown-value=?]", comment.body
-      assert_select ".rendered-markdown + div" do
-        assert_select "p", text: "Forks"
+      assert_select ".rendered-markdown + a" do
+        assert_select "p", text: "Comments on Forks"
         assert_select "p", text: "#{episode.show.translated_title} · S#{episode.season.number} E#{episode.number}"
       end
     end
   end
 
-  it "renders the existing icon for each record type" do
+  it "links to the discussion for each record type with its existing icon" do
     episode = FactoryBot.create(:episode)
+    show = episode.show
+    season = episode.season
+    movie = FactoryBot.create(:movie)
+    franchise = FactoryBot.create(:franchise)
+    person = FactoryBot.create(:person)
+    company = FactoryBot.create(:company)
     records = {
-      FactoryBot.create(:movie) => "fa-video",
-      episode.show => "fa-tv",
-      episode.season => "fa-tv",
-      episode => "fa-play",
-      FactoryBot.create(:franchise) => "fa-toolbox",
-      FactoryBot.create(:person) => "fa-person",
-      FactoryBot.create(:company) => "fa-building"
+      movie => [movie_path(movie), "fa-video"],
+      show => [show_path(show), "fa-tv"],
+      season => [show_season_path(season, show_id: show), "fa-tv"],
+      episode => [show_season_episode_path(episode, show_id: show, season_id: season), "fa-play"],
+      franchise => [franchise_path(franchise), "fa-toolbox"],
+      person => [person_path(person), "fa-person"],
+      company => [company_path(company), "fa-building"]
     }
     comments = records.keys.map { |record| record.comments.create!(user:, body: "A comment about this record") }
     assign(:comments, comments)
@@ -69,7 +75,10 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
     render
 
     comments.each do |comment|
-      assert_select "article#comment_#{comment.id} [aria-hidden='true'] i.fa-solid.#{records.fetch(comment.record)}"
+      path, icon = records.fetch(comment.record)
+      assert_select "article#comment_#{comment.id} a[href=?][data-turbo-frame='_top']", "#{path}#comments" do
+        assert_select "[aria-hidden='true'] i.fa-solid.#{icon}"
+      end
     end
   end
 
