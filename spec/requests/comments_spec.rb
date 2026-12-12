@@ -58,11 +58,16 @@ RSpec.describe "Comments", type: :request do
     end
 
     context "with a session for a subsequently banned account" do
-      it "returns forbidden without changing comments" do
-        sign_in(author)
+      it "ends the session and redirects to sign-in without changing comments" do
+        post session_path, params: {email_address: author.email_address, password: author.password}
+        session = author.sessions.sole
         author.ban!(reason: "Spam")
+
         expect { submit_request.call }.not_to change { Comment.order(:id).pluck(:id, :body, :deleted_at) }
-        expect(response).to have_http_status(:forbidden)
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(new_session_path)
+        expect(Session.exists?(session.id)).to be(false)
+        expect(cookies[:session_id]).to be_blank
       end
     end
   end
@@ -276,9 +281,8 @@ RSpec.describe "Comments", type: :request do
       end
     end
 
-    it "shows the same sign-in prompt for an inactive account" do
-      sign_in(author)
-      author.ban!(reason: "Spam")
+    it "shows the same sign-in prompt for an unconfirmed account" do
+      sign_in(FactoryBot.create(:user))
       get new_comment_path, params: record_params
 
       assert_select "turbo-frame[id=?]", composer_id do
