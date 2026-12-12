@@ -1,6 +1,41 @@
 require "rails_helper"
 
 RSpec.describe CommentsHelper, type: :helper do
+  describe "#profile_comment_record_label" do
+    let(:show) { FactoryBot.build_stubbed(:show, translated_title: "The Bear", premiere_date: Date.new(2022, 6, 23)) }
+    let(:season) { FactoryBot.build_stubbed(:season, show:, number: 2, translated_name: "Season 2") }
+
+    it "includes the show and episode numbers for an episode" do
+      episode = FactoryBot.build_stubbed(:episode, season:, number: 7, translated_name: "Forks")
+      allow(episode).to receive(:show).and_return(show)
+
+      expect(helper.profile_comment_record_label(episode)).to eq(["Forks", "The Bear · S2 E7"])
+    end
+
+    it "includes the show title for a season" do
+      expect(helper.profile_comment_record_label(season)).to eq(["Season 2", "The Bear"])
+    end
+
+    it "includes the year for a movie or show when available" do
+      movie = FactoryBot.build_stubbed(:movie, translated_title: "Arrival", release_date: Date.new(2016, 11, 11))
+
+      expect(helper.profile_comment_record_label(movie)).to eq(["Arrival", "Movie · 2016"])
+      expect(helper.profile_comment_record_label(show)).to eq(["The Bear", "Show · 2022"])
+    end
+
+    it "shows only the type when the year is missing" do
+      movie = FactoryBot.build_stubbed(:movie, translated_title: "Arrival", release_date: nil)
+
+      expect(helper.profile_comment_record_label(movie)).to eq(["Arrival", "Movie"])
+    end
+
+    it "uses the plain record type for other records" do
+      company = FactoryBot.build_stubbed(:company, name: "Studio Ghibli")
+
+      expect(helper.profile_comment_record_label(company)).to eq(["Studio Ghibli", "Company"])
+    end
+  end
+
   describe "#new_comment_form" do
     it "builds a composer for the record's discussion" do
       record = FactoryBot.build_stubbed(:movie)
