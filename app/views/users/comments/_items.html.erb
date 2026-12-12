@@ -1,0 +1,5 @@
+<%# locals: (comments:) %>
+<% comments.each do |comment| %>
+  <% next unless comment.record %>
+  <li id="<%= dom_id(comment, :profile_row) %>"><%= render "users/comments/comment", comment: %></li>
+<% end %>

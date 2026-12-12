@@ -1,6 +1,12 @@
 class Users::CommentsController < Users::BaseController
   def index
     @comments = @user.comments.top_level.where(deleted_at: nil)
-      .limit(Comment::PER_PAGE).preload(record: [:season, :show]).select(&:record)
+      .preload(record: [:season, :show])
+      .paginate(page: params[:page], per_page: Comment::PER_PAGE)
+
+    respond_to do |format|
+      format.html
+      format.turbo_stream
+    end
   end
 end

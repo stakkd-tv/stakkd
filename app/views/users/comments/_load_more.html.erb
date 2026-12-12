@@ -1,0 +1,1 @@
+<%= turbo_frame_tag "load_more_profile_comments", src: user_comments_path(@user, page: @comments.next_page, format: :turbo_stream), loading: :lazy %>

@@ -1,0 +1,11 @@
+<%= turbo_stream.append "profile_comments" do %>
+  <%= render "items", comments: @comments %>
+<% end %>
+
+<% if @comments.next_page %>
+  <%= turbo_stream.replace "load_more_profile_comments" do %>
+    <%= render "load_more" %>
+  <% end %>
+<% else %>
+  <%= turbo_stream.remove "load_more_profile_comments" %>
+<% end %>

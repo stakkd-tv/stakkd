@@ -3,14 +3,13 @@ require "rails_helper"
 RSpec.describe "users/comments/index.html.erb", type: :view do
   let(:user) { FactoryBot.create(:user, username: "bob") }
   let(:current_user) { nil }
-  let(:comments) { [] }
 
   before do
     allow(view).to receive(:params).and_return({controller: "users/comments", action: "index"})
     def view.current_user = @current_user
     assign(:current_user, current_user)
     assign(:user, user)
-    assign(:comments, comments)
+    assign(:comments, user.comments.paginate(page: 1, per_page: 20))
   end
 
   it "renders the profile owner's heading" do
@@ -33,11 +32,23 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
     assert_select "p", text: "No comments yet."
   end
 
+  it "renders the lazy frame after the initial comments when another batch is available" do
+    comment = FactoryBot.create(:franchise).comments.create!(user:, body: "A comment")
+    comment.record.comments.create!(user:, body: "Another comment", created_at: 1.day.ago)
+    assign(:comments, user.comments.top_level.paginate(page: 1, per_page: 1))
+
+    render
+
+    assert_select "#profile_comments article#comment_#{comment.id}"
+    assert_select "#profile_comments + turbo-frame#load_more_profile_comments[loading='lazy'][src=?]",
+      user_comments_path(user, page: 2, format: :turbo_stream)
+  end
+
   it "renders comment Markdown above the record name and context, with a date and edit indicator" do
     episode = FactoryBot.create(:episode, translated_name: "Forks")
     timestamp = Time.zone.local(2026, 12, 7, 12)
     comment = episode.comments.create!(user:, body: "An **edited** comment", created_at: timestamp, updated_at: timestamp + 1.hour)
-    assign(:comments, [comment])
+    assign(:comments, user.comments.paginate(page: 1, per_page: 20))
 
     render
 
@@ -70,7 +81,7 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
       company => [company_path(company), "fa-building"]
     }
     comments = records.keys.map { |record| record.comments.create!(user:, body: "A comment about this record") }
-    assign(:comments, comments)
+    assign(:comments, user.comments.paginate(page: 1, per_page: 20))
 
     render
 
@@ -92,7 +103,7 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
 
     it "renders comments without comment actions" do
       comment = FactoryBot.create(:franchise).comments.create!(user:, body: "My comment")
-      assign(:comments, [comment])
+      assign(:comments, user.comments.paginate(page: 1, per_page: 20))
 
       render
 

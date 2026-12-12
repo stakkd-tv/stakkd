@@ -48,6 +48,28 @@ module Users
         end
       end
 
+      it "loads the second page in order when comments share a timestamp" do
+        stub_const("Comment::PER_PAGE", 2)
+        record = FactoryBot.create(:franchise)
+        timestamp = Time.current.change(usec: 123456)
+        oldest, older, boundary, newest = Array.new(4) { record.comments.create!(user:, body: "A comment", created_at: timestamp) }
+
+        get user_comments_path(user)
+        assert_select "#profile_comments article", count: 2 do |entries|
+          expect(entries.map { |entry| entry["id"] }).to eq(["comment_#{newest.id}", "comment_#{boundary.id}"])
+        end
+        next_path = Nokogiri::HTML(response.body).at_css("#load_more_profile_comments")["src"]
+        expect(next_path).to eq(user_comments_path(user, page: 2, format: :turbo_stream))
+
+        get next_path
+
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        assert_select "turbo-stream[action='append'][target='profile_comments'] article", count: 2 do |entries|
+          expect(entries.map { |entry| entry["id"] }).to eq(["comment_#{older.id}", "comment_#{oldest.id}"])
+        end
+        assert_select "turbo-stream[action='remove'][target='load_more_profile_comments']"
+      end
+
       context "when the profile is private" do
         let!(:comment) { FactoryBot.create(:franchise).comments.create!(user:, body: "A private profile owner's comment") }
 
@@ -69,6 +91,20 @@ module Users
 
           get user_comments_path(user)
           expect(response).to redirect_to(user_path(user))
+        end
+
+        it "redirects a subsequent batch request after the profile becomes private" do
+          stub_const("Comment::PER_PAGE", 1)
+          comment.record.comments.create!(user:, body: "One more comment")
+          user.update!(private: false)
+          get user_comments_path(user)
+          next_path = Nokogiri::HTML(response.body).at_css("#load_more_profile_comments")["src"]
+          user.update!(private: true)
+
+          get next_path
+
+          expect(response).to redirect_to(user_path(user))
+          expect(response.body).not_to include(comment.body)
         end
 
         it "allows the profile owner to open their comments tab" do
