@@ -11,11 +11,8 @@ RSpec.feature "Markdown Rendering", type: :system, js: true do
       <center>Hello</center>
       <picture><source media="media" height="24px" onerror="alert('error')"></picture>
       <script>console.error('error')</script>
-
-      **@MiXeD** and @NoSuchUser. `@Code` and [@Link](/about).
-      An email a@Email.example and a URL https://example.test/@URL.
-      Escaped \\@Escaped and &#64;Entity. ||@Spoiler||
     MARKDOWN
+    markdown += "\n#{File.read(File.expand_path("../support/assets/markdown_mentions.md", __dir__))}"
     @user = FactoryBot.create(:user, :confirmed, biography: markdown)
   end
 
@@ -47,9 +44,13 @@ RSpec.feature "Markdown Rendering", type: :system, js: true do
       expect(page).to have_link("@NoSuchUser", href: "/users/NoSuchUser")
       expect(page).to have_css(".spoiler a[href='/users/Spoiler']", text: "@Spoiler", visible: :all)
       expect(page).to have_link("@Link", href: "/about")
-      %w[Code Link Email URL Escaped Entity].each do |username|
+      %w[Sam_42 _crew 42 mixed new confirm me].each do |username|
+        expect(page).to have_link("@#{username}", href: "/users/#{username}")
+      end
+      %w[Code Link Image Email URL FTP Escaped Entity Unicode Double Fenced].each do |username|
         expect(page).not_to have_css("a[href='/users/#{username}']", visible: :all)
       end
+      expect(page).not_to have_link("@Kelvin")
     end
   end
 
@@ -68,7 +69,7 @@ RSpec.feature "Markdown Rendering", type: :system, js: true do
 
   scenario "Links comment previews and navigates from a nested reply to a profile" do
     movie = FactoryBot.create(:movie)
-    target = FactoryBot.create(:user, :confirmed, username: "ScreenName")
+    target = FactoryBot.create(:user, :confirmed, username: "ScreenName", private: true, biography: "Private biography text")
     comment = movie.comments.create!(user: @user, body: "A comment")
     reply = movie.comments.create!(user: @user, parent: comment, body: "@screenName and @NoSuchUser")
     sign_in(@user)
@@ -89,5 +90,7 @@ RSpec.feature "Markdown Rendering", type: :system, js: true do
     end
     expect(page).to have_current_path("/users/screenName")
     expect(page).to have_css("h1", text: target.username)
+    expect(page).to have_text("This user's profile is private.")
+    expect(page).not_to have_text(target.biography)
   end
 end

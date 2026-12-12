@@ -14,14 +14,16 @@ RSpec.describe Comment, type: :model do
     it "returns existing users once each in first-mention order and reflects body changes" do
       sam = FactoryBot.create(:user, username: "Sam_42")
       alex = FactoryBot.create(:user, username: "alex")
-      comment = described_class.new(body: "**@ALEX** @missing @Sam_42 @alex `@ignored`")
+      comment = record.comments.create!(user: author, body: "**@ALEX** @missing @Sam_42 @alex `@ignored`")
 
       expect(comment.mentions).to eq([alex, sam])
 
-      comment.body = "@sam_42"
-      expect(comment.mentions).to eq([sam])
+      comment.update!(body: "@sam_42")
+      expect(comment.reload.mentions).to eq([sam])
 
-      comment.body = nil
+      post_comment(parent: comment)
+      comment.remove!
+      expect(comment.reload).to be_deleted
       expect(comment.mentions).to eq([])
     end
   end

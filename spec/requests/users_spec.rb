@@ -9,6 +9,12 @@ RSpec.describe "Users", type: :request do
   end
 
   describe "GET /users/:id" do
+    it "returns the existing profile 404 for an unknown username" do
+      get user_path("NoSuchUser")
+
+      expect(response).to have_http_status(:not_found)
+    end
+
     context "when the username is me" do
       context "when no user is logged in" do
         it "renders a 404" do

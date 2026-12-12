@@ -4,14 +4,9 @@ require_relative "../../lib/markdown_mentions"
 
 RSpec.describe MarkdownMentions do
   it "recognizes usernames in nested prose and deduplicates case variants in order" do
-    markdown = <<~MARKDOWN
-      Thanks, **@Sam** (@missing).
-      > _@Sam_42_ and ||@spoiler||
+    markdown = File.read(File.expand_path("../support/assets/markdown_mentions.md", __dir__))
 
-      - @_crew and @42 and @sam
-    MARKDOWN
-
-    expect(described_class.usernames(markdown)).to eq(%w[sam missing sam_42 spoiler _crew 42])
+    expect(described_class.usernames(markdown)).to eq(%w[mixed nosuchuser sam_42 spoiler _crew 42 new confirm me])
   end
 
   it "skips code, links, image alt text, URLs, and nonliteral at signs" do
