@@ -1,0 +1,8 @@
+<% content_for :title, "Stakkd - #{@user.username}'s Comments" %>
+<% turbo_exempts_page_from_cache %>
+
+<%= render "users/compact_header", user: @user %>
+
+<%= render layout: "users/profile_content" do %>
+  <h4 class="text-2xl font-bold font-domine mb-4"><%= (current_user == @user) ? "Your" : "#{@user.username}'s" %> comments</h4>
+<% end %>

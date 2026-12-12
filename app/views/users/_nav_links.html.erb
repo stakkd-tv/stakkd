@@ -5,6 +5,6 @@
 <%= link_to "Collection", user_collection_path(user), class: "header-nav-link", data: {active: params[:controller] == "users/collections"} %>
 <%= link_to "Stacks", user_stacks_path(user), class: "header-nav-link", data: {active: params[:controller] == "users/stacks"} %>
 <%= link_to "Ratings", user_ratings_path(user), class: "header-nav-link", data: {active: params[:controller] == "users/ratings"} %>
-<%= link_to "Comments", "", class: "header-nav-link", data: {active: false} %>
+<%= link_to "Comments", user_comments_path(user), class: "header-nav-link", data: {active: params[:controller] == "users/comments"} %>
 <%= link_to "Followers", "", class: "header-nav-link", data: {active: false} %>
 <%= link_to "Following", "", class: "header-nav-link", data: {active: false} %>
