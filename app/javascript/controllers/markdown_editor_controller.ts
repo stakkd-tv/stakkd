@@ -1,7 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
 import EasyMDE from 'easymde'
-import { MARKED_CONFIG } from '../helpers/marked'
-import { sanitize } from '../helpers/sanitize_html'
+import { renderMarkdown } from '../helpers/render_markdown'
 import {
   spoilerToolbarButton,
   trackSpoilerToolbarState
@@ -56,10 +55,7 @@ export default class extends Controller<HTMLTextAreaElement> {
       }),
       spellChecker: false,
       previewClass: 'rendered-markdown',
-      renderingConfig: {
-        sanitizerFunction: sanitize,
-        markedOptions: MARKED_CONFIG
-      }
+      previewRender: (markdown) => renderMarkdown(markdown, true)
     })
 
     const input = this.editor.codemirror.getInputField()

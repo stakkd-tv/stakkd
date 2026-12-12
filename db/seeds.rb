@@ -203,10 +203,10 @@ puts "=== Creating comments ==="
 comments = aang_the_last_airbender.comments
 
 opening = comments.create!(user: crxssed, body: "The opening is my favourite part. I liked how quiet it was before the action started.")
-reply = comments.create!(user: other_user, parent: opening, body: "I felt the opposite at first, but the quieter scenes grew on me. Did you notice how the score drops away?")
-nested_reply = comments.create!(user: crxssed, parent: reply, body: "Yes! **The sound design** made the next scene feel much bigger.")
-deeper_reply = comments.create!(user: other_user, parent: nested_reply, body: "That's a good point. I'll listen out for it on a rewatch.")
-comments.create!(user: crxssed, parent: deeper_reply, body: "Try listening for the wind underneath the score, too.")
+reply = comments.create!(user: other_user, parent: opening, body: "@#{crxssed.username} I felt the opposite at first, but the quieter scenes grew on me. Did you notice how the score drops away?")
+nested_reply = comments.create!(user: crxssed, parent: reply, body: "Yes, @#{other_user.username}! **The sound design** made the next scene feel much bigger.")
+deeper_reply = comments.create!(user: other_user, parent: nested_reply, body: "That's a good point, @#{crxssed.username}. I'll listen out for it on a rewatch.")
+comments.create!(user: crxssed, parent: deeper_reply, body: "@#{other_user.username} Try listening for the wind underneath the score, too.")
 
 posted_at = 1.hour.ago
 edited_comment = comments.create!(user: other_user, body: "I liked the quieter moments.", created_at: posted_at, updated_at: posted_at)
