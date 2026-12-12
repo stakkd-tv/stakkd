@@ -3,12 +3,14 @@ require "rails_helper"
 RSpec.describe "users/comments/index.html.erb", type: :view do
   let(:user) { FactoryBot.create(:user, username: "bob") }
   let(:current_user) { nil }
+  let(:comments) { [] }
 
   before do
     allow(view).to receive(:params).and_return({controller: "users/comments", action: "index"})
     def view.current_user = @current_user
     assign(:current_user, current_user)
     assign(:user, user)
+    assign(:comments, comments)
   end
 
   it "renders the profile owner's heading" do
@@ -26,12 +28,68 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
     end
   end
 
+  it "renders an empty state when there are no comments" do
+    render
+    assert_select "p", text: "No comments yet."
+  end
+
+  it "renders comment Markdown above the record name and context, with a date and edit indicator" do
+    episode = FactoryBot.create(:episode, translated_name: "Forks")
+    timestamp = Time.zone.local(2026, 12, 7, 12)
+    comment = episode.comments.create!(user:, body: "An **edited** comment", created_at: timestamp, updated_at: timestamp + 1.hour)
+    assign(:comments, [comment])
+
+    render
+
+    assert_select "article#comment_#{comment.id}" do
+      assert_select "time[datetime=?]", comment.created_at.iso8601, text: "7 Dec 2026"
+      assert_select "span", text: "· edited"
+      assert_select ".rendered-markdown[data-controller='markdown-renderer'][data-markdown-renderer-markdown-value=?]", comment.body
+      assert_select ".rendered-markdown + div" do
+        assert_select "p", text: "Forks"
+        assert_select "p", text: "#{episode.show.translated_title} · S#{episode.season.number} E#{episode.number}"
+      end
+    end
+  end
+
+  it "renders the existing icon for each record type" do
+    episode = FactoryBot.create(:episode)
+    records = {
+      FactoryBot.create(:movie) => "fa-video",
+      episode.show => "fa-tv",
+      episode.season => "fa-tv",
+      episode => "fa-play",
+      FactoryBot.create(:franchise) => "fa-toolbox",
+      FactoryBot.create(:person) => "fa-person",
+      FactoryBot.create(:company) => "fa-building"
+    }
+    comments = records.keys.map { |record| record.comments.create!(user:, body: "A comment about this record") }
+    assign(:comments, comments)
+
+    render
+
+    comments.each do |comment|
+      assert_select "article#comment_#{comment.id} [aria-hidden='true'] i.fa-solid.#{records.fetch(comment.record)}"
+    end
+  end
+
   context "when viewing your own profile" do
     let(:current_user) { user }
 
     it "renders the personal heading" do
       render
       assert_select "h4", text: "Your comments"
+    end
+
+    it "renders comments without comment actions" do
+      comment = FactoryBot.create(:franchise).comments.create!(user:, body: "My comment")
+      assign(:comments, [comment])
+
+      render
+
+      assert_select "article#comment_#{comment.id}" do
+        assert_select "button, form, turbo-frame", count: 0
+      end
     end
   end
 end

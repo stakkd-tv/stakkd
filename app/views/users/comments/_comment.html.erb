@@ -1,0 +1,24 @@
+<%# locals: (comment:) %>
+<% record_title, record_context = profile_comment_record_label(comment.record) %>
+
+<article id="<%= dom_id(comment) %>" class="min-w-0 flex flex-col gap-3 py-5">
+  <div class="flex flex-wrap gap-x-1 text-xs text-white/75">
+    <%= tag.time comment.created_at.strftime("%-d %b %Y"), datetime: comment.created_at.iso8601 %>
+    <% if comment.edited? %>
+      <span>· edited</span>
+    <% end %>
+  </div>
+
+  <div class="rendered-markdown profile-comment-body min-w-0 rounded-lg bg-background-darker px-4 py-3 wrap-anywhere"
+       data-controller="markdown-renderer" data-markdown-renderer-markdown-value="<%= comment.body %>"></div>
+
+  <div class="flex items-center gap-2.5">
+    <span class="size-8 shrink-0 grid place-items-center rounded-md bg-pop/15 text-sm text-pop" aria-hidden="true">
+      <i class="fa-solid <%= CommentsHelper::PROFILE_RECORD_ICONS.fetch(comment.record_type) %>"></i>
+    </span>
+    <div class="min-w-0 wrap-anywhere">
+      <p class="font-domine text-sm font-semibold"><%= record_title %></p>
+      <p class="text-xs text-white/75"><%= record_context %></p>
+    </div>
+  </div>
+</article>

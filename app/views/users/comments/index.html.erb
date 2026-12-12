@@ -5,4 +5,13 @@
 
 <%= render layout: "users/profile_content" do %>
   <h4 class="text-2xl font-bold font-domine mb-4"><%= (current_user == @user) ? "Your" : "#{@user.username}'s" %> comments</h4>
+  <% if @comments.any? %>
+    <ul role="list" class="divide-y divide-white/15">
+      <% @comments.each do |comment| %>
+        <li><%= render "users/comments/comment", comment: %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No comments yet.</p>
+  <% end %>
 <% end %>

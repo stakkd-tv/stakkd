@@ -244,6 +244,17 @@
     .rendered-markdown {
         background-color: var(--color-background-darker) !important;
 
+        &.profile-comment-body {
+            pre {
+                overflow: visible;
+                white-space: pre-wrap;
+            }
+
+            table {
+                table-layout: fixed;
+            }
+        }
+
         > * {
             margin-bottom: 0.5rem;
         }

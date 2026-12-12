@@ -1,4 +1,27 @@
 module CommentsHelper
+  PROFILE_RECORD_ICONS = {
+    "Movie" => "fa-video",
+    "Show" => "fa-tv",
+    "Season" => "fa-tv",
+    "Episode" => "fa-play",
+    "Franchise" => "fa-toolbox",
+    "Person" => "fa-person",
+    "Company" => "fa-building"
+  }.freeze
+
+  def profile_comment_record_label(record)
+    case record
+    when Episode
+      [record.to_s, "#{record.show} · S#{record.season.number} E#{record.number}"]
+    when Season
+      [record.translated_name, record.show.to_s]
+    when Movie, Show
+      [record.to_s, [record.model_name.human, record.year].compact.join(" · ")]
+    else
+      [record.to_s, record.model_name.human]
+    end
+  end
+
   def new_comment_form(record)
     {
       frame_id: dom_id(record, :comment_composer),
