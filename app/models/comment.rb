@@ -33,6 +33,14 @@ class Comment < ApplicationRecord
 
   def edited? = !deleted? && updated_at > created_at
 
+  def mentions
+    usernames = MarkdownMentions.usernames(body)
+    return [] if usernames.empty?
+
+    users_by_username = User.where("LOWER(username) IN (?)", usernames).index_by { |user| user.username.downcase }
+    usernames.filter_map { |username| users_by_username[username] }
+  end
+
   def remove!(forget_author: false)
     removed = []
     self.class.transaction do

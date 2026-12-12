@@ -10,6 +10,22 @@ RSpec.describe Comment, type: :model do
     record.comments.create!(user: author, parent:, body: "**A comment**")
   end
 
+  describe "#mentions" do
+    it "returns existing users once each in first-mention order and reflects body changes" do
+      sam = FactoryBot.create(:user, username: "Sam_42")
+      alex = FactoryBot.create(:user, username: "alex")
+      comment = described_class.new(body: "**@ALEX** @missing @Sam_42 @alex `@ignored`")
+
+      expect(comment.mentions).to eq([alex, sam])
+
+      comment.body = "@sam_42"
+      expect(comment.mentions).to eq([sam])
+
+      comment.body = nil
+      expect(comment.mentions).to eq([])
+    end
+  end
+
   describe "associations" do
     it { should belong_to(:record).required }
     it { should belong_to(:user).optional }
