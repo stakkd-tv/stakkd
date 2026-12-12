@@ -85,7 +85,7 @@
       </div>
     </div>
 
-    <div class="col-span-3 flex flex-col gap-10">
+    <div class="col-span-3 min-w-0 flex flex-col gap-10">
       <div class="hidden md:block">
         <h3 class="text-4xl font-bold font-domine text-white mt-10 md:mt-4">
           <i class="fa-solid fa-video text-4xl mr-6"></i>
@@ -160,10 +160,7 @@
         <% end %>
       </div>
 
-      <section aria-labelledby="movie-comments-heading" class="min-w-0 border-t border-white/15 pt-4 flex flex-col gap-3">
-        <h4 id="movie-comments-heading" class="text-2xl font-bold font-domine text-white">Comments</h4>
-        <%= render "comments/composer", comment: Comment.new, **new_comment_form(@movie) %>
-      </section>
+      <%= render "comments/discussion", record: @movie, comments: @comments %>
     </div>
   </div>
 </div>

@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "../shared_examples/comments"
 
 RSpec.describe "companies/show", type: :view do
   let(:homepage) { "https://google.com" }
@@ -6,6 +7,7 @@ RSpec.describe "companies/show", type: :view do
 
   before(:each) do
     def view.authenticated? = true
+    def view.current_user = nil
     @company = FactoryBot.create(
       :company,
       name: "test name",
@@ -18,6 +20,7 @@ RSpec.describe "companies/show", type: :view do
       FactoryBot.create(:company_assignment, company: @company, record: FactoryBot.build(:movie, :with_release_date, translated_title: "Berk to Future", overview: "This is a movie", date_for_release: Date.today))
     end
     assign(:company, @company)
+    assign(:comments, @company.discussion_comments)
     assign(:gallery_presenter, gallery_presenter)
     assign(:company_assignments, @company.company_assignments.paginate(page: 1, per_page: 2))
   end
@@ -70,5 +73,9 @@ RSpec.describe "companies/show", type: :view do
       render
       assert_select "i.fa-globe", count: 0
     end
+  end
+
+  it_behaves_like "a record discussion view" do
+    let(:discussed_record) { @company }
   end
 end

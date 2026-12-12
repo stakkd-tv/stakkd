@@ -11,6 +11,7 @@ class EpisodesController < ApplicationController
   before_action :set_episode, except: [:new, :create]
 
   def show
+    @comments = @episode.discussion_comments
     @cast_members = CastMembers::Episode.new(@episode).cast_members
     @pagination = Pagination::Episodes.new(@episode, @season, @show)
     @watch_status = @episode.status_for(current_user)

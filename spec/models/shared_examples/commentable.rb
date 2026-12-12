@@ -6,6 +6,21 @@ RSpec.shared_examples_for "a commentable model" do |factory|
     it { should have_many(:comments).inverse_of(:record) }
   end
 
+  describe "#discussion_comments" do
+    it "returns the first page of top-level comments newest first" do
+      author = FactoryBot.create(:user)
+      first = discussed_record.comments.create!(user: author, body: "First")
+      last = discussed_record.comments.create!(user: author, body: "Last")
+      discussed_record.comments.create!(user: author, parent: last, body: "Reply")
+
+      comments = discussed_record.discussion_comments
+
+      expect(comments.to_a).to eq([last, first])
+      expect(comments.current_page).to eq(1)
+      expect(comments.per_page).to eq(20)
+    end
+  end
+
   describe "before_destroy :remove_discussion" do
     it "permanently removes the discussion, including replies and deleted placeholders" do
       author = FactoryBot.create(:user)

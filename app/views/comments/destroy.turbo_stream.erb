@@ -1,0 +1,12 @@
+<% if comment %>
+  <%= turbo_stream.replace dom_id(comment, :content), partial: "comments/content", locals: {comment:} %>
+  <%= turbo_stream.update dom_id(comment, :edit), "" %>
+  <%= turbo_stream.update dom_id(comment, :reply), "" %>
+<% end %>
+<% removed.each do |entry| %>
+  <%= turbo_stream.remove dom_id(entry) %>
+<% end %>
+<% if parent && !parent.has_replies? %>
+  <%= turbo_stream.replace dom_id(parent, :load_replies), partial: "comments/load_replies", locals: {parent:} %>
+  <%= turbo_stream.remove dom_id(parent, :load_more_replies) %>
+<% end %>

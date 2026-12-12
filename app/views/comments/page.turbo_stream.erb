@@ -1,3 +1,8 @@
+<% if local_assigns[:parent] && comments.any? %>
+  <% posted_selectors = comments.map { |comment| "#posted_#{list_id} > ##{dom_id(comment)}" } %>
+  <%= turbo_stream.remove_all posted_selectors.join(", ") %>
+<% end %>
+
 <%= turbo_stream.append list_id do %>
   <%= render partial: "comments/comment", collection: comments %>
 <% end %>

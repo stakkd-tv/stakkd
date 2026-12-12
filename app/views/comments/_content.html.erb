@@ -1,0 +1,32 @@
+<%# locals: (comment:) %>
+<div id="<%= dom_id(comment, :content) %>" class="min-w-0 flex flex-col gap-3">
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/75">
+    <%= image_tag(comment.user&.avatar || "user.png", alt: "", loading: "lazy",
+          class: "comment-avatar size-6 shrink-0 rounded-full bg-pop/20 object-cover") %>
+    <% if comment.user %>
+      <%= link_to comment.user.username, user_path(comment.user), class: "text-sm font-bold text-white hover:underline", data: {turbo_frame: "_top"} %>
+    <% else %>
+      <span>deleted user</span>
+    <% end %>
+    <%= tag.time "#{time_ago_in_words(comment.created_at)} ago", datetime: comment.created_at.iso8601 %>
+    <% if comment.edited? %>
+      <span>· edited</span>
+    <% end %>
+  </div>
+  <% if comment.parent %>
+    <p class="text-xs text-white/75">Replied to <%= comment.parent.user&.username || "deleted user" %></p>
+  <% end %>
+  <%= render "comments/body", comment: %>
+  <% if current_user&.active? && !comment.deleted? %>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      <%= link_to "Reply", reply_comment_path(comment), class: "btn", data: {turbo_frame: dom_id(comment, :reply)} %>
+      <% if comment.user_id == current_user.id %>
+        <%= link_to "Edit", edit_comment_path(comment), class: "btn", data: {turbo_frame: dom_id(comment, :edit)} %>
+        <%= tag.button "Delete", type: :button, class: "btn cursor-pointer",
+              data: {controller: "deletion-button", action: "deletion-button#open",
+                     deletion_button_delete_record_url_value: comment_path(comment),
+                     deletion_button_turbo_stream_value: true} %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

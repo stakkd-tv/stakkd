@@ -1,0 +1,8 @@
+<%# locals: (comments:, list_id:, load_more_id:, next_path:, posted_reply: nil) %>
+<%= render "comments/page", comments:, list_id:, load_more_id:, next_path: %>
+<%# Keep newly posted replies after the older pages that still need to be loaded. %>
+<div id="posted_<%= list_id %>">
+  <% if posted_reply && comments.none? { |reply| reply.id == posted_reply.id } %>
+    <%= render "comments/comment", comment: posted_reply %>
+  <% end %>
+</div>

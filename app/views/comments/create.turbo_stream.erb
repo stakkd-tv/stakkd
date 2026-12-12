@@ -1,0 +1,15 @@
+<% if parent %>
+  <% list_id = dom_id(parent, :replies) %>
+  <% load_more_id = dom_id(parent, :load_more_replies) %>
+  <% branch_id = dom_id(parent, :reply_branch) %>
+  <%= turbo_stream.append_all "##{branch_id}:not(:has(> ##{load_more_id})) > ##{list_id}", partial: "comments/comment", locals: {comment:} %>
+  <%= turbo_stream.append_all "##{branch_id}:has(> ##{load_more_id}) > #posted_#{list_id}", partial: "comments/comment", locals: {comment:} %>
+  <%= turbo_stream.replace dom_id(parent, :load_replies) do %>
+    <%= render "comments/reply_list", comments: first_replies, list_id:, load_more_id:, posted_reply: comment,
+          next_path: (replies_comment_path(parent, page: first_replies.next_page) if first_replies.next_page) %>
+  <% end %>
+  <%= turbo_stream.update dom_id(parent, :reply), "" %>
+<% else %>
+  <%= turbo_stream.prepend dom_id(record, :comments), partial: "comments/comment", locals: {comment:} %>
+  <%= turbo_stream.replace form.fetch(:frame_id), partial: "comments/composer", locals: form.merge(comment: Comment.new) %>
+<% end %>

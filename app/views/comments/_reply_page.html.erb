@@ -1,0 +1,4 @@
+<%# locals: (parent:, comments:, list_id:, load_more_id:, next_path:) %>
+<%= turbo_frame_tag dom_id(parent, :reply_branch), class: "comment-reply-branch block" do %>
+  <%= render "comments/reply_list", comments:, list_id:, load_more_id:, next_path: %>
+<% end %>

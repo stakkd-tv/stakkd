@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "../shared_examples/comments"
 require_relative "../shared_examples/collection_actions"
 require_relative "../shared_examples/rating_controls"
 
@@ -32,6 +33,7 @@ RSpec.describe "franchises/show", type: :view do
     FactoryBot.create(:franchise_item, franchise: @franchise, record: @show_no_air_date)
     gallery_presenter = Galleries::Presenter.new(@franchise)
     assign(:franchise, @franchise)
+    assign(:comments, @franchise.discussion_comments)
     assign(:gallery_presenter, gallery_presenter)
     assign(:watch_statuses, {@movie => :completed, @show => :none, @show_no_air_date => :partial})
     assign(:watchlisted_items, [])
@@ -129,5 +131,9 @@ RSpec.describe "franchises/show", type: :view do
 
   it_behaves_like "an image rating button" do
     let(:rating_record) { @movie }
+  end
+
+  it_behaves_like "a record discussion view" do
+    let(:discussed_record) { @franchise }
   end
 end

@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/comments"
 require_relative "shared_examples/catalog_changes"
 require_relative "shared_examples/rating_summary"
 require_relative "shared_examples/actions/history"
@@ -72,6 +73,10 @@ RSpec.describe "Movies", type: :request do
       movie = FactoryBot.create(:movie)
       get movie_url(movie)
       expect(response).to be_successful
+    end
+
+    it_behaves_like "a record discussion request", :movie do
+      let(:discussion_path) { movie_path(discussed_record) }
     end
   end
 

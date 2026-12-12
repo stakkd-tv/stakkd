@@ -3,6 +3,7 @@ ApplicationRecord.transaction do
   CollectionFormat.destroy_all
 
   # Bulk deletes bypass the catalogue and account lifecycle callbacks.
+  Comment.delete_all
   Popularity.where(item_type: %w[Movie Person]).delete_all
   Popularity.request_recalculation_for_contributions(PopularityContribution.all)
   Person.delete_all
@@ -67,7 +68,7 @@ biography = <<~HEREDOC
   ||Spoilers work too!|| <- Hover over this!
 HEREDOC
 crxssed = User.create(username: "crxssed", email_address: "test@example.com", password: "123456", biography:, confirmed_at: Time.current, profile_picture: Rack::Test::UploadedFile.new(File.join(Rails.root, "spec", "support", "assets", "300x450.png")))
-User.create(username: "other_user", email_address: "test2@example.com", password: "123456", confirmed_at: Time.current)
+other_user = User.create(username: "other_user", email_address: "test2@example.com", password: "123456", confirmed_at: Time.current)
 User.create(username: "unconfirmed_user", email_address: "test3@example.com", password: "123456")
 User.create(username: "banned_user", email_address: "test4@example.com", password: "123456").ban!(reason: "Spam")
 User.create(username: "private_user", email_address: "test5@example.com", password: "123456", private: true)
@@ -197,3 +198,31 @@ Manage::Collection.new(crxssed).add!(aang_the_last_airbender, formats: ["Blu-ray
 
 puts "=== Creating ratings ==="
 Manage::Ratings.new(crxssed).set!(aang_the_last_airbender.reload, score: 10)
+
+puts "=== Creating comments ==="
+comments = aang_the_last_airbender.comments
+
+opening = comments.create!(user: crxssed, body: "The opening is my favourite part. I liked how quiet it was before the action started.")
+reply = comments.create!(user: other_user, parent: opening, body: "I felt the opposite at first, but the quieter scenes grew on me. Did you notice how the score drops away?")
+nested_reply = comments.create!(user: crxssed, parent: reply, body: "Yes! **The sound design** made the next scene feel much bigger.")
+deeper_reply = comments.create!(user: other_user, parent: nested_reply, body: "That's a good point. I'll listen out for it on a rewatch.")
+comments.create!(user: crxssed, parent: deeper_reply, body: "Try listening for the wind underneath the score, too.")
+
+posted_at = 1.hour.ago
+edited_comment = comments.create!(user: other_user, body: "I liked the quieter moments.", created_at: posted_at, updated_at: posted_at)
+edited_comment.update!(body: "I liked the quieter moments. On a second watch, ||Aang's choice in the final scene|| made the opening land differently for me.")
+
+deleted_comment = comments.create!(user: crxssed, body: "I mixed up two scenes here.")
+comments.create!(user: other_user, parent: deleted_comment, body: "Thanks for clearing that up. I had them in the wrong order too.")
+deleted_comment.remove!
+
+former_user = User.create!(username: "former_viewer", email_address: "former-viewer@example.com", password: "123456", confirmed_at: Time.current)
+former_comment = comments.create!(user: former_user, body: "Has anyone found the soundtrack?")
+comments.create!(user: crxssed, parent: former_comment, body: "I haven't found it yet, but I'd like to listen to the closing track again.")
+former_user.destroy!
+
+long_thread = comments.create!(user: crxssed, body: "A rewatch thread with 25 numbered replies. Load more replies to pick up at reply 21.")
+25.times do |index|
+  author = index.even? ? other_user : crxssed
+  comments.create!(user: author, parent: long_thread, body: "Rewatch note #{index + 1} of 25.")
+end

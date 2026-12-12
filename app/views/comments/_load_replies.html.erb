@@ -1,0 +1,7 @@
+<%# locals: (parent:) %>
+<div id="<%= dom_id(parent, :load_replies) %>">
+  <% if parent.has_replies? %>
+    <%= link_to "Load replies", replies_comment_path(parent),
+          class: "inline-block mt-1 py-1 text-xs text-white/75 underline underline-offset-4 hover:text-white focus-visible:text-white" %>
+  <% end %>
+</div>

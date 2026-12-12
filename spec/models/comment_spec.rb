@@ -103,6 +103,47 @@ RSpec.describe Comment, type: :model do
     end
   end
 
+  describe ".top_level" do
+    it "excludes replies and sorts newest first, breaking timestamp ties by ID" do
+      first = post_comment
+      tied = post_comment
+      older = post_comment
+      post_comment(parent: tied)
+      tied.update_column(:created_at, first.created_at)
+      older.update_column(:created_at, first.created_at - 1.day)
+
+      expect(record.comments.top_level.to_a).to eq([tied, first, older])
+    end
+  end
+
+  describe ".with_thread_context" do
+    it "preloads authors, avatar attachments, and parent authors for rendering" do
+      author.profile_picture.attach(Rack::Test::UploadedFile.new("spec/support/assets/400x400.png", "image/png"))
+      root = post_comment
+      reply = post_comment(parent: root)
+      loaded_reply = described_class.with_thread_context.find(reply.id)
+
+      expect(loaded_reply.association(:user)).to be_loaded
+      expect(loaded_reply.user.association(:profile_picture_attachment)).to be_loaded
+      expect(loaded_reply.user.profile_picture.attachment.association(:blob)).to be_loaded
+      expect(loaded_reply.association(:parent)).to be_loaded
+      expect(loaded_reply.parent.association(:user)).to be_loaded
+      expect(loaded_reply.parent.user).to eq(author)
+    end
+  end
+
+  describe "#has_replies?" do
+    it "detects direct replies from the thread query without loading the reply collection" do
+      root = post_comment
+      reply = post_comment(parent: root)
+      comments = described_class.with_thread_context.where(id: [root.id, reply.id]).index_by(&:id)
+
+      expect(comments.fetch(root.id)).to have_replies
+      expect(comments.fetch(reply.id)).not_to have_replies
+      expect(comments.fetch(root.id).association(:replies)).not_to be_loaded
+    end
+  end
+
   describe "#deleted?" do
     it "returns false for a live comment" do
       expect(post_comment).not_to be_deleted
@@ -149,10 +190,22 @@ RSpec.describe Comment, type: :model do
       root = post_comment
       reply = post_comment(parent: root)
 
-      root.remove!
+      expect(root.remove!).to eq([])
 
       expect(root.reload).to have_attributes(body: nil, deleted?: true, user_id: author.id)
       expect(reply.reload.parent_id).to eq(root.id)
+    end
+
+    it "clears the author of an existing placeholder while preserving its deletion timestamp" do
+      root = post_comment
+      post_comment(parent: root)
+      root.remove!
+      deleted_at = root.reload.deleted_at
+
+      travel 1.minute do
+        expect(root.remove!(forget_author: true)).to eq([])
+        expect(root.reload).to have_attributes(body: nil, user_id: nil, deleted_at:)
+      end
     end
 
     it "prunes empty deleted ancestors while preserving branches with replies" do
@@ -163,11 +216,11 @@ RSpec.describe Comment, type: :model do
       root.remove!
       middle.remove!
 
-      leaf.remove!
+      expect(leaf.remove!).to eq([leaf, middle])
 
       expect(record.comments.reload).to contain_exactly(root, sibling)
 
-      sibling.remove!
+      expect(sibling.remove!).to eq([sibling, root])
       expect(record.comments.reload).to be_empty
     end
 
@@ -175,19 +228,19 @@ RSpec.describe Comment, type: :model do
       root = post_comment
       reply = post_comment(parent: root)
 
-      reply.remove!
+      expect(reply.remove!).to eq([reply])
 
       expect(record.comments.reload).to contain_exactly(root)
     end
 
     it "can be retried after the comment or its record is gone" do
       comment = post_comment
-      comment.remove!
+      expect(comment.remove!).to eq([comment])
 
-      expect { comment.remove! }.not_to raise_error
+      expect(comment.remove!).to eq([])
       record.destroy!
 
-      expect { comment.remove! }.not_to raise_error
+      expect(comment.remove!).to eq([])
     end
   end
 end

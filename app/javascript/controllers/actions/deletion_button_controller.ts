@@ -1,3 +1,5 @@
+/// <reference path="../../types/turbo-rails.d.ts" />
+
 import { Controller } from '@hotwired/stimulus'
 import { Turbo } from '@hotwired/turbo-rails'
 
@@ -7,13 +9,15 @@ export default class extends Controller {
     deleteRecordUrl: String,
     cardElementSelector: String,
     confirmation: String,
-    refreshFrame: String
+    refreshFrame: String,
+    turboStream: Boolean
   }
 
   declare deleteRecordUrlValue: string
   declare cardElementSelectorValue: string
 
   declare confirmationValue: string
+  declare turboStreamValue: boolean
   declare refreshFrameValue: string
   declare hasRefreshFrameValue: boolean
   declare hasCardElementSelectorValue: boolean
@@ -34,7 +38,8 @@ export default class extends Controller {
         detail: {
           button: this.element,
           deleteRecordUrl: this.deleteRecordUrlValue,
-          confirmation: this.confirmationValue
+          confirmation: this.confirmationValue,
+          turboStream: this.turboStreamValue
         }
       })
     }

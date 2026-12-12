@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "../shared_examples/comments"
 require_relative "../shared_examples/rating_summary"
 require_relative "../shared_examples/collection_actions"
 require_relative "../shared_examples/rating_controls"
@@ -56,6 +57,7 @@ RSpec.describe "seasons/show", type: :view do
     community_scores.each { |score| FactoryBot.create(:rating, item: season, score:) }
     @season = Season.with_rating_summary.includes(:show, :ordered_episodes).find(season.id)
     assign(:season, @season)
+    assign(:comments, @season.discussion_comments)
     assign(:rating_chart, RatingChartPresenter.new(@season))
     assign(:episodes, @season.ordered_episodes.paginate(page: 1, per_page: SeasonsController::EPISODES_PER_PAGE))
     assign(:gallery_presenter, gallery_presenter)
@@ -398,4 +400,8 @@ RSpec.describe "seasons/show", type: :view do
   end
 
   it_behaves_like "a media page rating summary", 2
+
+  it_behaves_like "a record discussion view" do
+    let(:discussed_record) { @season }
+  end
 end

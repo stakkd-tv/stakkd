@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "../shared_examples/comments"
 require_relative "../shared_examples/rating_summary"
 require_relative "../shared_examples/collection_actions"
 require_relative "../shared_examples/rating_controls"
@@ -59,6 +60,7 @@ RSpec.describe "movies/show", type: :view do
     community_scores.each { |score| FactoryBot.create(:rating, item: movie, score:) }
     @movie = Movie.with_rating_summary.includes(:country, :genres, :taglines, :keywords, :companies, :franchise).find(movie.id)
     assign(:movie, @movie)
+    assign(:comments, @movie.discussion_comments)
     assign(:alternative_names, alternative_names)
     assign(:gallery_presenter, gallery_presenter)
     assign(:release_dates_for_country, [release1])
@@ -377,29 +379,6 @@ RSpec.describe "movies/show", type: :view do
     end
   end
 
-  describe "comments" do
-    it "shows the sign-in prompt within the movie's comments section for guests" do
-      render
-
-      assert_select "section[aria-labelledby='movie-comments-heading']" do
-        assert_select "h4#movie-comments-heading", text: "Comments"
-        assert_select "turbo-frame[id=?] a[href=?]", "comment_composer_movie_#{@movie.id}", new_session_path, text: "Log in"
-        assert_select "textarea", count: 0
-      end
-    end
-
-    it "renders the compact composer for the current movie for active users" do
-      allow(view).to receive(:authenticated?).and_return(true)
-      allow(view).to receive(:current_user).and_return(FactoryBot.build_stubbed(:user, :confirmed))
-      render
-
-      assert_select "section[aria-labelledby='movie-comments-heading'] turbo-frame[id=?]", "comment_composer_movie_#{@movie.id}" do
-        assert_select "textarea[data-markdown-editor-compact-value='true']"
-        assert_select "input[name='comment[record_id]'][value=?]", @movie.id.to_s
-      end
-    end
-  end
-
   it_behaves_like "collection action buttons" do
     let(:collection_record) { @movie }
   end
@@ -409,4 +388,8 @@ RSpec.describe "movies/show", type: :view do
   end
 
   it_behaves_like "a media page rating summary", 2
+
+  it_behaves_like "a record discussion view" do
+    let(:discussed_record) { @movie }
+  end
 end

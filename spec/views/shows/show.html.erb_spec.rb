@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "../shared_examples/comments"
 require_relative "../shared_examples/rating_summary"
 require_relative "../shared_examples/collection_actions"
 require_relative "../shared_examples/rating_controls"
@@ -50,6 +51,7 @@ RSpec.describe "shows/show", type: :view do
     community_scores.each { |score| FactoryBot.create(:rating, item: show, score:) }
     @show = Show.with_rating_summary.includes(:genres, :taglines, :keywords, :companies, :franchise, :ordered_seasons, :seasons_without_specials).find(show.id)
     assign(:show, @show)
+    assign(:comments, @show.discussion_comments)
     assign(:rating_chart, RatingChartPresenter.new(@show))
     assign(:alternative_names, alternative_names)
     assign(:gallery_presenter, gallery_presenter)
@@ -452,4 +454,8 @@ RSpec.describe "shows/show", type: :view do
   end
 
   it_behaves_like "a media page rating summary", 2
+
+  it_behaves_like "a record discussion view" do
+    let(:discussed_record) { @show }
+  end
 end

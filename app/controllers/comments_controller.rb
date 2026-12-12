@@ -1,11 +1,9 @@
 class CommentsController < ApplicationController
-  PAGE_SIZE = 20
-
   before_action :require_active_user, only: [:new_reply, :create, :edit, :update, :destroy]
 
   def index
     record = find_record(params)
-    comments = record.comments.where(parent_id: nil).order(created_at: :desc, id: :desc)
+    comments = record.comments.top_level
     render_page(comments, helpers.dom_id(record, :comments)) do |page|
       comments_path(record_type: record.class.polymorphic_name, record_id: record.id, page:)
     end
@@ -13,7 +11,7 @@ class CommentsController < ApplicationController
 
   def replies
     parent = Comment.find(params.expect(:id))
-    render_page(parent.replies.order(:created_at, :id), helpers.dom_id(parent, :replies)) do |page|
+    render_page(replies_for(parent), helpers.dom_id(parent, :replies), parent:) do |page|
       replies_comment_path(parent, page:)
     end
   end
@@ -36,7 +34,13 @@ class CommentsController < ApplicationController
     comment = record.comments.build(parent:, user: current_user, body: attributes[:body])
 
     if comment.save
-      render_composer(Comment.new, form)
+      respond_to do |format|
+        format.html { render_composer(Comment.new, form) }
+        format.turbo_stream do
+          first_replies = replies_for(parent).with_thread_context.paginate(page: 1, per_page: Comment::PER_PAGE) if parent
+          render :create, locals: {comment: Comment.with_thread_context.find(comment.id), record:, parent:, form:, first_replies:}
+        end
+      end
     else
       render_composer(comment, form, status: :unprocessable_content)
     end
@@ -53,7 +57,10 @@ class CommentsController < ApplicationController
       comment = owned_comments.lock.find(params.expect(:id))
       form = helpers.edit_comment_form(comment)
       if comment.update(params.expect(comment: [:body]))
-        render_saved_comment(comment, form)
+        respond_to do |format|
+          format.html { render_saved_comment(comment, form) }
+          format.turbo_stream { render :update, locals: {comment: Comment.with_thread_context.find(comment.id)} }
+        end
       else
         render_composer(comment, form, status: :unprocessable_content)
       end
@@ -61,8 +68,16 @@ class CommentsController < ApplicationController
   end
 
   def destroy
-    owned_comments.find(params.expect(:id)).remove!
-    head :no_content
+    comment = owned_comments.find(params.expect(:id))
+    removed = comment.remove!
+    respond_to do |format|
+      format.html { head :no_content }
+      format.turbo_stream do
+        remaining = Comment.with_thread_context.find_by(id: comment.id) if removed.empty?
+        parent = Comment.with_thread_context.find_by(id: removed.last.parent_id) if removed.last&.parent_id
+        render :destroy, locals: {comment: remaining, removed:, parent:}
+      end
+    end
   end
 
   private
@@ -89,8 +104,10 @@ class CommentsController < ApplicationController
     type.constantize.find(id)
   end
 
-  def render_page(scope, list_id)
-    comments = scope.paginate(page: params[:page], per_page: PAGE_SIZE)
+  def replies_for(parent) = parent.replies.order(:created_at, :id)
+
+  def render_page(scope, list_id, parent: nil)
+    comments = scope.with_thread_context.paginate(page: params[:page], per_page: Comment::PER_PAGE)
     next_page = comments.next_page
     locals = {
       comments:,
@@ -100,8 +117,14 @@ class CommentsController < ApplicationController
     }
 
     respond_to do |format|
-      format.html { render partial: "comments/page", locals: }
-      format.turbo_stream { render :page, locals: }
+      format.html do
+        if parent
+          render partial: "comments/reply_page", locals: locals.merge(parent:)
+        else
+          render partial: "comments/page", locals:
+        end
+      end
+      format.turbo_stream { render :page, locals: locals.merge(parent:) }
     end
   rescue WillPaginate::InvalidPage
     head :bad_request

@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "../shared_examples/comments"
 require_relative "../shared_examples/rating_summary"
 require_relative "../shared_examples/collection_actions"
 require_relative "../shared_examples/rating_controls"
@@ -40,6 +41,8 @@ RSpec.describe "episodes/show", type: :view do
     @episode = Episode.with_rating_summary.includes(:season, :show).find(episode.id)
     assign(:show, @show)
     assign(:season, @season)
+    assign(:episode, @episode)
+    assign(:comments, @episode.discussion_comments)
     assign(:gallery_presenter, gallery_presenter)
     assign(:cast_members, CastMembers::Episode.new(@episode).cast_members)
     assign(:pagination, Pagination::Episodes.new(@episode, @season, @show))
@@ -315,4 +318,8 @@ RSpec.describe "episodes/show", type: :view do
   end
 
   it_behaves_like "a media page rating summary", 1
+
+  it_behaves_like "a record discussion view" do
+    let(:discussed_record) { @episode }
+  end
 end

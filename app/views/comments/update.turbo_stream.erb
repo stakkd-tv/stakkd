@@ -1,0 +1,2 @@
+<%= turbo_stream.replace dom_id(comment, :content), partial: "comments/content", locals: {comment:} %>
+<%= turbo_stream.update dom_id(comment, :edit), "" %>
