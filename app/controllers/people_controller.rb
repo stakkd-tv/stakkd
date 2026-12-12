@@ -11,6 +11,7 @@ class PeopleController < ApplicationController
   end
 
   def show
+    @comments = @person.discussion_comments
     @gallery_presenter = Galleries::Presenter.new(@person)
     credits = Credits.new(@person)
     @possible_tabs = credits.credit_types

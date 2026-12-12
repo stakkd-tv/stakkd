@@ -22,6 +22,7 @@ class ShowsController < ApplicationController
   end
 
   def show
+    @comments = @show.discussion_comments
     @rating_chart = RatingChartPresenter.new(@show)
     @alternative_names = @show.alternative_names.includes(:country).group_by(&:country)
     @gallery_presenter = Galleries::Presenter.new(@show)

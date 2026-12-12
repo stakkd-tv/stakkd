@@ -1,6 +1,7 @@
 class Comment < ApplicationRecord
   RECORD_TYPES = %w[Movie Show Season Episode Franchise Person Company].freeze
   MAX_BODY_LENGTH = 10_000
+  PER_PAGE = 20
 
   # Associations
   belongs_to :record, polymorphic: true
@@ -20,11 +21,20 @@ class Comment < ApplicationRecord
 
   attr_readonly :record_type, :record_id, :parent_id, :user_id, :deleted_at
 
+  scope :top_level, -> { where(parent_id: nil).order(created_at: :desc, id: :desc) }
+  scope :with_thread_context, -> {
+    includes(user: {profile_picture_attachment: :blob}, parent: :user).select("comments.*",
+      "EXISTS (SELECT 1 FROM comments replies WHERE replies.parent_id = comments.id) AS has_replies")
+  }
+
+  def has_replies? = self[:has_replies]
+
   def deleted? = deleted_at.present?
 
   def edited? = !deleted? && updated_at > created_at
 
   def remove!(forget_author: false)
+    removed = []
     self.class.transaction do
       # All changes to the thread structure take the same catalogue record lock.
       next unless lock_discussion
@@ -37,10 +47,11 @@ class Comment < ApplicationRecord
         attributes[:user_id] = nil if forget_author
         self.class.where(id:).update_all(attributes)
       else
-        comment.destroy!
-        prune_deleted_ancestors(comment.parent_id)
+        removed << comment.destroy!
+        prune_deleted_ancestors(comment.parent_id, removed)
       end
     end
+    removed
   end
 
   private
@@ -70,13 +81,13 @@ class Comment < ApplicationRecord
     end
   end
 
-  def prune_deleted_ancestors(ancestor_id)
+  def prune_deleted_ancestors(ancestor_id, removed)
     while ancestor_id
       ancestor = self.class.find_by(id: ancestor_id)
       break unless ancestor&.deleted? && !ancestor.replies.exists?
 
       ancestor_id = ancestor.parent_id
-      ancestor.destroy!
+      removed << ancestor.destroy!
     end
   end
 end

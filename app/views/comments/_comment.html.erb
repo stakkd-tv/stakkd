@@ -1,4 +1,9 @@
 <%# locals: (comment:) %>
-<article id="<%= dom_id(comment) %>" class="min-w-0 border-b border-white/15 py-3">
-  <%= render "comments/body", comment: %>
+<article id="<%= dom_id(comment) %>" class="discussion-comment min-w-0 py-4">
+  <%= render "comments/content", comment: %>
+  <%= turbo_frame_tag dom_id(comment, :edit), class: "block empty:hidden mt-2" %>
+  <%= turbo_frame_tag dom_id(comment, :reply), class: "block empty:hidden mt-2" %>
+  <%= turbo_frame_tag dom_id(comment, :reply_branch), class: "comment-reply-branch block" do %>
+    <%= render "comments/load_replies", parent: comment %>
+  <% end %>
 </article>

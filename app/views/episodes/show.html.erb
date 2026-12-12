@@ -72,7 +72,9 @@
           load_more_top_stacks_path: load_more_top_stacks_show_season_episode_path(@episode, season_id: @season, show_id: @show, page: @stacks_next_page) %>
   </div>
 
-  <div class="mt-6">
+  <div class="mt-6 mb-8">
     <%= render "shared/paginated_items", presenter: @pagination %>
   </div>
+
+  <%= render "comments/discussion", record: @episode, comments: @comments %>
 </div>

@@ -90,8 +90,9 @@ RSpec.describe "Comments", type: :request do
       get comments_path, params: record_params
 
       assert_select "article#comment_#{live_comment.id}" do
-        assert_select ".rendered-markdown[data-controller='markdown-renderer'][data-markdown-renderer-markdown-value=?]", source
-        assert_select "img", count: 0
+        assert_select ".rendered-markdown[data-controller='markdown-renderer'][data-markdown-renderer-markdown-value=?]", source do
+          assert_select "img", count: 0
+        end
       end
       assert_select "article#comment_#{deleted_comment.id}" do
         assert_select "p", text: "Comment deleted"
@@ -170,6 +171,47 @@ RSpec.describe "Comments", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(rendered_comment_ids).to eq([nested.id])
+    end
+
+    it "shows deleted attribution and only offers actions the active viewer can use" do
+      former_author = FactoryBot.create(:user, :confirmed)
+      root = post_comment(user: former_author)
+      own_reply = post_comment(parent: root)
+      other_reply = post_comment(parent: root, user: other_user)
+      removed_reply = post_comment(parent: root)
+      post_comment(parent: removed_reply, user: other_user)
+      removed_reply.remove!
+      former_author.destroy!
+      sign_in(author)
+
+      get comments_path, params: record_params
+
+      assert_select "article#comment_#{root.id}" do
+        assert_select "span", text: "deleted user"
+        assert_select "img.comment-avatar[src*='user']"
+      end
+
+      get replies_comment_path(root)
+
+      assert_select "article#comment_#{own_reply.id}" do
+        assert_select "p", text: "Replied to deleted user"
+        assert_select "a", text: "Reply"
+        assert_select "a", text: "Edit"
+        assert_select "button", text: "Delete"
+        assert_select "a", text: "Load replies", count: 0
+      end
+      assert_select "article#comment_#{other_reply.id}" do
+        assert_select "a", text: "Reply"
+        assert_select "a", text: "Edit", count: 0
+        assert_select "button", text: "Delete", count: 0
+      end
+      assert_select "article#comment_#{removed_reply.id}" do
+        assert_select "p", text: "Comment deleted"
+        assert_select "a", text: "Load replies"
+        assert_select "a", text: "Reply", count: 0
+        assert_select "a", text: "Edit", count: 0
+        assert_select "button", text: "Delete", count: 0
+      end
     end
 
     it "paginates a nested reply branch independently of its sibling" do
@@ -334,12 +376,11 @@ RSpec.describe "Comments", type: :request do
         root = post_comment
         post comments_path(id: root.id), params: {comment: record_params.merge(body:, user_id: other_user.id)}, headers: frame_headers(composer_id)
 
-        expect(response).to have_http_status(:ok)
-        assert_select "turbo-frame[id=?]", composer_id do
-          assert_select "textarea", text: ""
-          assert_select "[role=alert]", count: 0
-        end
+        expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
         comment = Comment.find_by!(body:)
+        assert_select "turbo-stream[action=prepend][target=?] article#comment_#{comment.id}", "comments_franchise_#{record.id}"
+        assert_select "turbo-stream[action=replace][target=?] textarea", composer_id, text: ""
+
         expect(comment).to have_attributes(record_id: record.id, user_id: author.id, body:, parent_id: nil)
       end
 
@@ -371,16 +412,30 @@ RSpec.describe "Comments", type: :request do
         child = post_comment(parent:, user: other_user)
         post replies_comment_path(child), params: {
           comment: {body:, parent_id: parent.id, record_type: "Movie", record_id: record.id + 1}
-        }
+        }, headers: frame_headers("reply_comment_#{child.id}")
 
-        expect(response).to have_http_status(:ok)
-        assert_select "turbo-frame[id=?]", "reply_comment_#{child.id}" do
-          assert_select "textarea", text: ""
-          assert_select "[role=alert]", count: 0
-        end
-        expect(Comment.find_by!(body:)).to have_attributes(
+        expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
+        reply = Comment.find_by!(body:)
+        assert_select "turbo-stream[action=append] article#comment_#{reply.id}"
+        assert_select "turbo-stream[action=update][target=?]", "reply_comment_#{child.id}"
+        assert_select "turbo-stream[action=replace][target=?] turbo-frame[id=?] article#comment_#{reply.id}",
+          "load_replies_comment_#{child.id}", "replies_comment_#{child.id}"
+        expect(reply).to have_attributes(
           parent_id: child.id, record_id: record.id, record_type: "Franchise", user_id: author.id
         )
+      end
+
+      it "displays the body and parent validation errors once each" do
+        post_comment(parent:)
+        parent.remove!
+
+        post replies_comment_path(parent), params: {comment: {body: " "}}, headers: frame_headers("reply_comment_#{parent.id}")
+
+        expect(response).to have_http_status(:unprocessable_content)
+        assert_select "textarea[aria-invalid='true'][aria-describedby=?]", "reply_comment_#{parent.id}_errors"
+        assert_select "small", text: "Body can't be blank", count: 1
+        assert_select "[role=alert] li", text: "Parent has been deleted", count: 1
+        assert_select "[role=alert] li", count: 1
       end
 
       it "rejects a direct reply to a deleted placeholder" do
@@ -408,12 +463,13 @@ RSpec.describe "Comments", type: :request do
       comment.remove!
       sign_in(author)
 
-      patch comment_path(reply), params: {comment: {body:, parent_id: nil, user_id: other_user.id, record_id: 0}}
+      frame_id = "edit_comment_#{reply.id}"
+      patch comment_path(reply), params: {comment: {body:, parent_id: nil, user_id: other_user.id, record_id: 0}},
+        headers: frame_headers(frame_id)
 
-      expect(response).to have_http_status(:ok)
-      assert_select "turbo-frame[id=?]", "edit_comment_#{reply.id}" do
-        assert_select "[data-markdown-renderer-markdown-value=?]", body
-      end
+      expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
+      assert_select "turbo-stream[action=replace][target=?] [data-markdown-renderer-markdown-value=?]", "content_comment_#{reply.id}", body
+      assert_select "turbo-stream[action=update][target=?]", frame_id
       expect(reply.reload).to have_attributes(body:, parent_id: comment.id, user_id: author.id, record_id: record.id)
     end
 
@@ -463,6 +519,41 @@ RSpec.describe "Comments", type: :request do
       expect(response).to have_http_status(:no_content)
       expect(comment.reload).to have_attributes(body: nil, deleted?: true)
       expect(reply.reload.parent_id).to eq(comment.id)
+    end
+
+    it "updates only the comment content when leaving a placeholder" do
+      post_comment(parent: comment, user: other_user)
+      sign_in(author)
+
+      delete comment_path(comment), headers: frame_headers("content_comment_#{comment.id}")
+
+      expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
+      assert_select "turbo-stream[action=replace][target=?] p", "content_comment_#{comment.id}", text: "Comment deleted"
+      assert_select "turbo-stream[target=?]", "reply_branch_comment_#{comment.id}", count: 0
+    end
+
+    it "removes a deleted leaf and its pruned placeholder ancestors" do
+      root = post_comment
+      leaf = post_comment(parent: root)
+      root.remove!
+      sign_in(author)
+
+      delete comment_path(leaf), headers: frame_headers("content_comment_#{leaf.id}")
+
+      assert_select "turbo-stream[action=remove][target=?]", "comment_#{leaf.id}"
+      assert_select "turbo-stream[action=remove][target=?]", "comment_#{root.id}"
+    end
+
+    it "clears reply loading controls when the last reply to a live parent is removed" do
+      leaf = post_comment(parent: comment)
+      sign_in(author)
+
+      delete comment_path(leaf), headers: frame_headers("content_comment_#{leaf.id}")
+
+      assert_select "turbo-stream[action=replace][target=?]", "load_replies_comment_#{comment.id}" do
+        assert_select "a", count: 0
+      end
+      assert_select "turbo-stream[action=remove][target=?]", "load_more_replies_comment_#{comment.id}"
     end
 
     it "returns not found for another author's comment" do

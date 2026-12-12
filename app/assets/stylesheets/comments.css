@@ -1,0 +1,27 @@
+.discussion-comment + .discussion-comment {
+    border-block-start: 1px solid rgb(255 255 255 / 15%);
+}
+
+.comment-reply-branch {
+    --reply-indent: 0.75rem;
+}
+
+.comment-reply-branch:has(> turbo-frame > article) {
+    border-inline-start: var(--reply-rail, 2px) solid
+        color-mix(in srgb, var(--color-pop) 35%, transparent);
+    margin-block-start: 0.5rem;
+    padding-inline-start: var(--reply-indent);
+}
+
+.comment-reply-branch
+    .comment-reply-branch
+    .comment-reply-branch
+    .comment-reply-branch {
+    --reply-indent: 0px;
+    --reply-rail: 0px;
+}
+
+.rendered-markdown.comment-body {
+    max-width: 100%;
+    overflow-x: auto;
+}

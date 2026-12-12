@@ -1,3 +1,6 @@
+/// <reference path="../../types/turbo-rails.d.ts" />
+
+import { Turbo } from '@hotwired/turbo-rails'
 import { csrfToken } from '../../helpers/csrfToken'
 import DialogController from '../dialog_controller'
 
@@ -9,6 +12,7 @@ export default class extends DialogController {
 
   // URL values
   declare deleteRecordUrl: string
+  private turboStream = false
 
   connect() {
     super.connect()
@@ -20,14 +24,17 @@ export default class extends DialogController {
     button: HTMLButtonElement
     deleteRecordUrl: string
     confirmation?: string
+    turboStream?: boolean
   }): void {
     this.deleteRecordUrl = detail.deleteRecordUrl
+    this.turboStream = detail.turboStream ?? false
     this.confirmationTarget.textContent =
       detail.confirmation || 'This action cannot be undone.'
   }
 
   resetVariables() {
     this.deleteRecordUrl = ''
+    this.turboStream = false
   }
 
   async submit() {
@@ -44,6 +51,14 @@ export default class extends DialogController {
       return
     }
 
+    if (
+      response.headers
+        .get('Content-Type')
+        ?.startsWith('text/vnd.turbo-stream.html')
+    ) {
+      Turbo.renderStreamMessage(await response.text())
+    }
+
     this._broadcastUpdates()
 
     this.close()
@@ -58,7 +73,9 @@ export default class extends DialogController {
       method,
       body,
       headers: {
-        Accept: 'application/json',
+        Accept: this.turboStream
+          ? 'text/vnd.turbo-stream.html'
+          : 'application/json',
         'X-CSRF-Token': csrfToken()
       }
     })

@@ -13,6 +13,7 @@ class CompaniesController < ApplicationController
   end
 
   def show
+    @comments = @company.discussion_comments
     @gallery_presenter = Galleries::Presenter.new(@company)
     @company_assignments = @company.company_assignments.includes(:record).paginate(page: params[:page], per_page: COMPANY_ASSIGNMENTS_PER_PAGE)
   end

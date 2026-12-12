@@ -89,6 +89,8 @@
       <%= render "shared/galleries", presenter: @gallery_presenter %>
 
       <%= render "shared/paginated_items", presenter: @pagination %>
+
+      <%= render "comments/discussion", record: @season, comments: @comments %>
     </div>
   </div>
 </div>

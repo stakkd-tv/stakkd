@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/comments"
 require_relative "shared_examples/catalog_changes"
 require_relative "shared_examples/rating_summary"
 require_relative "shared_examples/actions/history"
@@ -47,6 +48,10 @@ RSpec.describe "/shows", type: :request do
       show = FactoryBot.create(:show)
       get show_url(show)
       expect(response).to be_successful
+    end
+
+    it_behaves_like "a record discussion request", :show do
+      let(:discussion_path) { show_path(discussed_record) }
     end
   end
 

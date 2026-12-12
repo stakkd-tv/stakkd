@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/comments"
 require_relative "shared_examples/catalog_changes"
 require_relative "shared_examples/rating_summary"
 require_relative "shared_examples/actions/history"
@@ -109,6 +110,10 @@ RSpec.describe "/shows/:show_id/seasons", type: :request do
         get show_season_url(1, show_id: show)
         expect(response).to be_not_found
       end
+    end
+
+    it_behaves_like "a record discussion request", :season do
+      let(:discussion_path) { show_season_path(discussed_record.show, discussed_record) }
     end
   end
 

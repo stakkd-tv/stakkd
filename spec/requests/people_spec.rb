@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/comments"
 require_relative "shared_examples/catalog_changes"
 
 RSpec.describe "People", type: :request do
@@ -74,6 +75,10 @@ RSpec.describe "People", type: :request do
         assert_select "p.font-domine", text: "TBA"
         assert_select "p.font-domine", text: "2002", count: 0
       end
+    end
+
+    it_behaves_like "a record discussion request", :person do
+      let(:discussion_path) { person_path(discussed_record) }
     end
   end
 

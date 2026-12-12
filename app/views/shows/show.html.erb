@@ -153,6 +153,8 @@
           <small class="rounded-lg bg-pop/50 px-3 py-1 text-sm border border-pop"><%= keyword %></small>
         <% end %>
       </div>
+
+      <%= render "comments/discussion", record: @show, comments: @comments %>
     </div>
   </div>
 </div>

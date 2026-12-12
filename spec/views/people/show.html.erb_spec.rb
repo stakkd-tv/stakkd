@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "../shared_examples/comments"
 
 RSpec.describe "people/show", type: :view do
   let(:alias) { "Elias" }
@@ -12,6 +13,7 @@ RSpec.describe "people/show", type: :view do
 
   before(:each) do
     def view.authenticated? = true
+    def view.current_user = nil
     @person = FactoryBot.create(
       :person,
       alias:,
@@ -33,6 +35,7 @@ RSpec.describe "people/show", type: :view do
       {year: 2026, credits: {show => {"Charles" => 16}}}
     ]
     assign(:person, @person)
+    assign(:comments, @person.discussion_comments)
     assign(:possible_tabs, possible_tabs)
     assign(:credit_type, possible_tabs.first)
     assign(:credits, credits)
@@ -195,5 +198,9 @@ RSpec.describe "people/show", type: :view do
       render
       assert_select "a.link-imdb", count: 0
     end
+  end
+
+  it_behaves_like "a record discussion view" do
+    let(:discussed_record) { @person }
   end
 end

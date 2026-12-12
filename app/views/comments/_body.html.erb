@@ -1,6 +1,6 @@
 <%# locals: (comment:) %>
 <% if comment.deleted? %>
-  <p class="text-sm italic text-white/75">Comment deleted</p>
+  <p class="rounded-lg bg-background-darker px-4 py-3 text-base italic text-white/75">Comment deleted</p>
 <% else %>
-  <div class="rendered-markdown wrap-anywhere" data-controller="markdown-renderer" data-markdown-renderer-markdown-value="<%= comment.body %>"></div>
+  <div class="rendered-markdown comment-body rounded-lg bg-background-darker px-4 py-3 text-base wrap-anywhere" data-controller="markdown-renderer" data-markdown-renderer-markdown-value="<%= comment.body %>"></div>
 <% end %>

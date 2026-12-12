@@ -11,6 +11,7 @@ class FranchisesController < ApplicationController
   end
 
   def show
+    @comments = @franchise.discussion_comments
     @gallery_presenter = Galleries::Presenter.new(@franchise)
     items = @franchise.franchise_items.map(&:record)
     @watch_statuses = Manage::History.new(current_user).statuses_for(items)

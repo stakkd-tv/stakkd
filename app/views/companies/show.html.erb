@@ -21,7 +21,7 @@
         <%= render "shared/change_history_link", record: @company %>
       </div>
     </div>
-    <div class="col-span-3 flex flex-col gap-10">
+    <div class="col-span-3 min-w-0 flex flex-col gap-10">
       <h3 class="hidden md:block text-4xl font-bold font-domine text-white mt-10 md:mt-4">
         <i class="fa-solid fa-building text-4xl mr-6"></i>
         <%= @company.name %>
@@ -49,6 +49,8 @@
       <% end %>
 
       <%= render "shared/galleries", presenter: @gallery_presenter %>
+
+      <%= render "comments/discussion", record: @company, comments: @comments %>
     </div>
   </div>
 </div>

@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/comments"
 require_relative "shared_examples/catalog_changes"
 
 RSpec.describe "Franchises", type: :request do
@@ -30,6 +31,10 @@ RSpec.describe "Franchises", type: :request do
       franchise = FactoryBot.create(:franchise)
       get franchise_path(franchise)
       expect(response).to be_successful
+    end
+
+    it_behaves_like "a record discussion request", :franchise do
+      let(:discussion_path) { franchise_path(discussed_record) }
     end
   end
 
