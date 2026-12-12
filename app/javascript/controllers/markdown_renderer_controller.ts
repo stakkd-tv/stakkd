@@ -1,7 +1,13 @@
 import { Controller } from '@hotwired/stimulus'
-import { marked } from 'marked'
+import { Marked } from 'marked'
 import { MARKED_CONFIG } from '../helpers/marked'
 import { sanitize } from '../helpers/sanitize_html'
+
+const markdownParser = new Marked({
+  ...MARKED_CONFIG,
+  gfm: true,
+  breaks: false
+})
 
 // Connects to data-controller="markdown-renderer"
 export default class extends Controller {
@@ -10,11 +16,7 @@ export default class extends Controller {
   declare markdownValue: string
 
   connect() {
-    marked.use(MARKED_CONFIG)
-    const html = marked.parse(this.markdownValue, {
-      gfm: true,
-      breaks: false
-    }) as string
+    const html = markdownParser.parse(this.markdownValue, { async: false })
     this.element.innerHTML = sanitize(html)
   }
 }
