@@ -2,6 +2,8 @@ module Authentication
   extend ActiveSupport::Concern
 
   included do
+    before_action :sign_out_banned_user
+
     helper_method :authenticated?
     helper_method :current_user
   end
@@ -13,6 +15,14 @@ module Authentication
   end
 
   def current_user = resume_session && Current.user
+
+  def sign_out_banned_user
+    user = current_user
+    return unless user&.banned?
+
+    terminate_session
+    redirect_to new_session_path, status: :see_other, alert: "Your account has been banned. Reason: #{user.ban_reason}"
+  end
 
   def require_authentication
     resume_session || request_authentication
@@ -44,6 +54,7 @@ module Authentication
 
   def terminate_session
     Current.session.destroy
+    Current.session = nil
     cookies.delete(:session_id)
   end
 end

@@ -3,6 +3,8 @@ class SessionsController < ApplicationController
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_url, alert: "Try again later." }
 
   def new
+    # A Turbo frame follows the redirect before reloading the full sign-in page.
+    flash.keep(:alert) if turbo_frame_request?
   end
 
   def create

@@ -70,6 +70,41 @@ RSpec.describe "Session", type: :request do
     end
   end
 
+  context "when a signed-in user is banned" do
+    before do
+      user = FactoryBot.create(:user, :confirmed, password: "123456")
+      post session_path, params: {email_address: user.email_address, password: "123456"}
+      @session = user.sessions.sole
+      user.ban!(reason: "Spam")
+    end
+
+    it "ends the session on the next public page request and shows the ban reason" do
+      get root_path
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(new_session_path)
+      expect(Session.exists?(@session.id)).to be(false)
+      expect(cookies[:session_id]).to be_blank
+
+      follow_redirect!
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Your account has been banned. Reason: Spam")
+    end
+
+    it "preserves the ban alert when a Turbo frame redirect reloads the sign-in page" do
+      headers = {"Turbo-Frame" => "results", "Accept" => "text/vnd.turbo-stream.html, text/html"}
+      delete session_path, headers: headers
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(new_session_path)
+
+      follow_redirect!(headers: headers)
+      expect(response.body).to include('<meta name="turbo-visit-control" content="reload">')
+
+      get new_session_path
+      expect(response.body).to include("Your account has been banned. Reason: Spam")
+    end
+  end
+
   describe "DELETE /session" do
     context "when user is logged in" do
       before do
