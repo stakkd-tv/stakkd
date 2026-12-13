@@ -1,10 +1,25 @@
-<div class="flex items-center gap-1 border-t border-white/10 p-1.5" role="group" aria-label="Image actions (coming soon)">
-  <% {like: "thumbs-up", dislike: "thumbs-down", report: "flag"}.each do |action, icon| %>
-    <button type="button" disabled title="<%= action.capitalize %> — coming soon" aria-label="<%= action.capitalize %> — coming soon" class="<%= "ml-auto" if action == :report %> flex min-h-11 min-w-8 cursor-default items-center justify-center gap-1.5 rounded p-1.5 text-xs text-white/40">
-      <i class="fa-regular fa-<%= icon %>" aria-hidden="true"></i>
-      <% unless action == :report %>
-        <span class="hidden @min-[180px]:inline"><%= action.capitalize %></span>
-      <% end %>
+<%# locals: (attachment:, summary:, can_vote:) %>
+<div class="flex items-center gap-1 border-t border-white/10 p-1.5" role="group" aria-label="Image actions">
+  <% { "like" => "thumbs-up", "dislike" => "thumbs-down" }.each do |kind, icon| %>
+    <% count_id = dom_id(attachment, "#{kind}_count") %>
+    <button type="button" aria-label="<%= kind.capitalize %>" aria-describedby="<%= count_id %>"
+            aria-pressed="<%= summary.fetch(:selection) == kind %>" <%= "disabled" unless can_vote %>
+            data-image-vote="<%= kind %>" data-image-vote-url="<%= reaction_path(target_type: "images", target_id: attachment.id) %>"
+            data-action="image-gallery#vote"
+            class="group/image-vote flex min-h-11 min-w-8 flex-1 items-center justify-center gap-1.5 rounded p-1.5 text-xs text-white/75 enabled:cursor-pointer enabled:hover:bg-background-darker disabled:cursor-default aria-pressed:bg-background-darker motion-safe:transition-[background-color]">
+      <span class="group-aria-pressed/image-vote:hidden" aria-hidden="true">
+        <i class="fa-regular fa-<%= icon %>"></i>
+      </span>
+      <span class="hidden group-aria-pressed/image-vote:inline" aria-hidden="true">
+        <i class="fa-solid fa-<%= icon %>"></i>
+      </span>
+      <span class="hidden @min-[180px]:inline"><%= kind.capitalize %></span>
+      <span id="<%= count_id %>" class="tabular-nums" data-image-vote-count><%= summary.fetch(:counts).fetch(kind, 0) %></span>
     </button>
   <% end %>
+  <button type="button" disabled title="Report — coming soon" aria-label="Report — coming soon"
+          class="ml-auto flex min-h-11 min-w-8 cursor-default items-center justify-center rounded p-1.5 text-xs text-white/40">
+    <i class="fa-regular fa-flag" aria-hidden="true"></i>
+  </button>
 </div>
+<p class="px-3 pb-2 text-xs text-pop empty:hidden" role="status" data-image-vote-status></p>

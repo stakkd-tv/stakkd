@@ -4,24 +4,15 @@ class GalleriesController < ApplicationController
 
   before_action :require_gallery
 
-  def posters
-    @posters = @relatable.posters
+  def images
+    @gallery = @relatable.image_gallery(action_name.to_sym, viewer: current_user)
   end
-
-  def backgrounds
-    @backgrounds = @relatable.backgrounds
-  end
-
-  def logos
-    @logos = @relatable.logos
-  end
+  alias_method :posters, :images
+  alias_method :backgrounds, :images
+  alias_method :logos, :images
 
   def videos
     @videos = @relatable.videos
-  end
-
-  def images
-    @images = @relatable.images
   end
 
   private

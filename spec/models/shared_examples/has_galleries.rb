@@ -9,6 +9,22 @@ shared_examples "a model with galleries" do |factory, galleries|
   end
 
   (galleries - [:videos]).each do |gallery|
+    describe "#image_gallery for #{gallery}" do
+      it "loads the requested field with its viewer's votes" do
+        object = FactoryBot.create(factory)
+        object.public_send(gallery).attach(Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png"))
+        attachment = object.public_send(gallery).attachments.sole
+        viewer = FactoryBot.create(:user)
+        attachment.reactions.create!(user: viewer, kind: :like)
+
+        images = object.image_gallery(gallery, viewer:)
+
+        expect(images.field).to eq(gallery)
+        expect(images.ranked).to eq([attachment])
+        expect(images.summaries).to eq(attachment => {counts: {"like" => 1}, selection: "like"})
+      end
+    end
+
     describe "##{gallery.to_s.singularize}" do
       context "when there are no #{gallery}" do
         context "when use_fallback is true" do
@@ -27,24 +43,33 @@ shared_examples "a model with galleries" do |factory, galleries|
       end
 
       context "when there are #{gallery}" do
-        context "when a variant is not specified" do
-          it "returns an image" do
-            object = FactoryBot.create(
-              factory,
-              gallery => [Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png")]
-            )
-            expect(object.send(gallery.to_s.singularize)).to be_a(ActiveStorage::Attachment)
-          end
+        let(:object) do
+          FactoryBot.create(factory, gallery => [
+            Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png"),
+            Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png")
+          ])
+        end
+        let(:first) { object.public_send(gallery).attachments.order(:id).first }
+        let(:winner) { object.public_send(gallery).attachments.order(:id).last }
+
+        it "keeps the first attachment when no images have votes" do
+          expect(object.public_send(gallery.to_s.singularize)).to eq(first)
         end
 
-        context "when a variant is specified" do
-          it "returns the variant" do
-            HasGalleries::VARIANTS.each do |variant, _|
-              object = FactoryBot.create(
-                factory,
-                gallery => [Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png")]
-              )
-              expect(object.send(gallery.to_s.singularize, variant:)).to be_a(ActiveStorage::VariantWithRecord)
+        context "when a later image ranks first" do
+          before { winner.reactions.create!(user: FactoryBot.create(:user), kind: :like) }
+
+          it "returns the highest-ranked attachment" do
+            expect(object.public_send(gallery.to_s.singularize)).to eq(winner)
+          end
+
+          HasGalleries::VARIANTS.each_key do |variant|
+            it "returns the #{variant} variant of the highest-ranked attachment" do
+              result = object.public_send(gallery.to_s.singularize, variant:)
+
+              expect(result).to be_a(ActiveStorage::VariantWithRecord)
+              expect(result.blob).to eq(winner.blob)
+              expect(result.variation.digest).to eq(winner.variant(variant).variation.digest)
             end
           end
         end

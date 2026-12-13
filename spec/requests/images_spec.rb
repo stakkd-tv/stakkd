@@ -136,6 +136,8 @@ RSpec.describe "Images", type: :request do
     end
 
     context "when the upload succeeds" do
+      let(:user) { FactoryBot.create(:user, :confirmed) }
+
       it "renders json with the image url" do
         perform
         expect(response.status).to eq 200
@@ -155,7 +157,10 @@ RSpec.describe "Images", type: :request do
         expect(record.images.first.blob.uploaded_by).to eq user
         card = Nokogiri::HTML.fragment(response.parsed_body.fetch("html"))
         expect(card.at_css("a[href='#{user_path(user)}']").text).to eq user.username
-        expect(card.css("button[disabled]").count).to eq 3
+        expect(card.css("button[aria-label='Report — coming soon'][disabled]").count).to eq 1
+        expect(card.css("[data-image-vote-count]").map(&:text)).to eq(["0", "0"])
+        attachment_id = record.images.first.id.to_s
+        expect(card.at_css("article")["data-image-attachment-id"]).to eq(attachment_id)
         expect(card.at_css("time")["datetime"]).to eq record.images.first.blob.created_at.iso8601
       end
     end

@@ -3,13 +3,5 @@
 <%= render "#{relatable_model_plural}/header", @relatable.related_records %>
 
 <div class="max-w-7xl mx-auto my-8 px-6">
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-    <% @posters.each do |poster| %>
-      <div class="w-full aspect-2/3 border border-pop rounded-lg overflow-hidden relative">
-        <%= link_to poster.url, target: "_blank", rel: "noopener noreferrer" do %>
-          <%= image_tag poster.variant(:medium), class: "w-full" %>
-        <% end %>
-      </div>
-    <% end %>
-  </div>
+  <%= render "shared/image_gallery", gallery: @gallery %>
 </div>

@@ -49,6 +49,19 @@ module Galleries
         ])
       end
 
+      it "uses the ranked order for the preview and the record's main image" do
+        movie = FactoryBot.create(:movie, posters: [
+          Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png"),
+          Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png")
+        ])
+        first, winner = movie.posters.attachments.to_a
+        winner.reactions.create!(user: FactoryBot.create(:user), kind: :like)
+
+        posters = Presenter.new(movie).tabs.find { |tab| tab[:name] == "Posters" }
+        expect(posters[:images].map(&:blob)).to eq([winner.blob, first.blob])
+        expect(movie.poster).to eq(winner)
+      end
+
       context "when the record is not a top level record e.g. a season" do
         it "correctly sets the view more path to include parent records" do
           season = FactoryBot.create(

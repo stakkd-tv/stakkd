@@ -1,0 +1,69 @@
+require "rails_helper"
+
+RSpec.describe "Gallery image voting", type: :system, js: true do
+  let(:user) { FactoryBot.create(:user, :confirmed) }
+  let(:person) { FactoryBot.create(:person) }
+
+  def attach_image(filename)
+    File.open(Rails.root.join("spec/support/assets/300x450.png")) do |file|
+      person.images.attach(io: file, filename:, content_type: "image/png")
+    end
+    person.images.attachments.last
+  end
+
+  def card_selector(image)
+    "article[data-image-attachment-id='#{image.id}']"
+  end
+
+  it "keeps cards in place while voting and applies the new rank on reload" do
+    first = attach_image("first.png")
+    second = attach_image("second.png")
+    sign_in(user)
+    visit images_person_galleries_path(person)
+
+    expect(page).to have_css("#{card_selector(first)}:first-child")
+    within(card_selector(second)) do
+      find("button[aria-label=Like]").click
+      expect(page).to have_css("button[data-image-vote=like][aria-pressed=true]", text: "1")
+    end
+    expect(page).to have_css("#{card_selector(first)}:first-child")
+    expect(person.reload.image).to eq(second)
+
+    refresh
+    expect(page).to have_css("#{card_selector(second)}:first-child")
+
+    within(card_selector(second)) do
+      find("button[aria-label=Dislike]").click
+      expect(page).to have_css("button[data-image-vote=dislike][aria-pressed=true]", text: "1")
+      expect(page).to have_css("button[data-image-vote=like][aria-pressed=false]", text: "0")
+    end
+    expect(page).to have_css("#{card_selector(second)}:first-child")
+
+    within(card_selector(second)) do
+      find("button[aria-label=Dislike]").click
+      expect(page).to have_css("button[data-image-vote=dislike][aria-pressed=false]", text: "0")
+    end
+    expect(page).to have_css("#{card_selector(second)}:first-child")
+    expect(person.reload.image).to eq(first)
+  end
+
+  it "appends an upload without moving the existing cards and ranks it on the next load" do
+    disliked = attach_image("disliked.png")
+    disliked.reactions.create!(user: FactoryBot.create(:user), kind: :dislike)
+    sign_in(user)
+    visit images_person_path(person)
+
+    attach_file "images_upload_input", Rails.root.join("spec/support/assets/300x450.png")
+
+    expect(page).to have_text("300x450.png uploaded")
+    expect(page).to have_css("[data-uploads-target=images] > article:last-child img[src*='300x450.png']")
+    expect(page).to have_css("#{card_selector(disliked)}:first-child")
+    within("[data-uploads-target=images] > article:last-child") do
+      find("button[aria-label=Like]").click
+      expect(page).to have_css("button[data-image-vote=like][aria-pressed=true]", text: "1")
+    end
+
+    visit images_person_galleries_path(person)
+    expect(page).to have_css("[data-controller=image-gallery] > article:first-child button[data-image-vote=like][aria-pressed=true]", text: "1")
+  end
+end

@@ -1,0 +1,19 @@
+<%# locals: (gallery:, editor: false) %>
+<% images = gallery.cards %>
+<% can_vote = current_user&.active? %>
+<% grid = if editor
+  image_upload_layout(gallery.field)[:grid]
+elsif gallery.field.in?(%i[posters images])
+  "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+else
+  "grid-cols-2 md:grid-cols-3"
+end %>
+
+<div class="grid <%= grid %> items-start gap-4 <%= "px-3 sm:px-6 mb-6" if editor %>"
+     data-controller="image-gallery"
+     <% if editor %>data-uploads-target="images"<% end %>>
+  <% images.each do |attachment| %>
+    <%= render "shared/image_card", attachment:, field: gallery.field,
+          summary: gallery.summaries.fetch(attachment), can_vote: %>
+  <% end %>
+</div>

@@ -28,8 +28,6 @@
       </div>
     </form>
 
-    <div class="grid <%= layout[:grid] %> items-start gap-4 px-3 sm:px-6 mb-6" data-uploads-target="images">
-      <%= render partial: "shared/image_card", collection: object.public_send(field).includes(blob: {uploaded_by: {profile_picture_attachment: :blob}}).map(&:blob), as: :image, locals: {field:} %>
-    </div>
+    <%= render "shared/image_gallery", gallery: object.image_gallery(field, viewer: current_user), editor: true %>
   </div>
 </div>

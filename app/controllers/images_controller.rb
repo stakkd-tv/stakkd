@@ -24,10 +24,12 @@ class ImagesController < ApplicationController
       render json: {message: upload.errors.full_messages.join(", ")}, status: 422
       return
     end
-    render json: {
-      image: upload.url,
-      html: render_to_string(partial: "shared/image_card", formats: [:html], locals: {image: upload.blob, field: type})
-    }
+    attachment = @record.public_send(type).attachments.find_by!(blob_id: upload.blob.id)
+    summary = Manage::Reactions.new(current_user).summaries_for([attachment]).fetch(attachment)
+    html = render_to_string(partial: "shared/image_card", formats: [:html], locals: {
+      attachment:, field: type, summary:, can_vote: current_user.active?
+    })
+    render json: {image: upload.url, html:}
   end
 
   private

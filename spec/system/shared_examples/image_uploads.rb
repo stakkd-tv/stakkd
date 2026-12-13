@@ -20,7 +20,8 @@ RSpec.shared_examples "image uploads" do |type, *fields|
         expect(page).to have_css("img[src*='#{filename}']")
         expect(page).to have_css("img[src*='uploader-avatar.png']")
         expect(page).to have_link(user.username, href: user_path(user))
-        expect(page).to have_css("button[disabled]", count: 3)
+        expect(page).to have_css("button[data-image-vote]:enabled", count: 2)
+        expect(page).to have_css("button[aria-label='Report — coming soon'][disabled]")
       end
       expect(record.public_send(field).first.blob.uploaded_by).to eq user
 
@@ -30,7 +31,8 @@ RSpec.shared_examples "image uploads" do |type, *fields|
         expect(page).to have_css("article", count: 1)
         expect(page).to have_css("img[src*='#{filename}']")
         expect(page).to have_css("img[src*='uploader-avatar.png']")
-        expect(page).to have_css("button[disabled]", count: 3)
+        expect(page).to have_css("button[data-image-vote]:enabled", count: 2)
+        expect(page).to have_css("button[aria-label='Report — coming soon'][disabled]")
         click_link user.username
       end
 

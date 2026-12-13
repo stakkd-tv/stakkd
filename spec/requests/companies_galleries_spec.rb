@@ -1,12 +1,10 @@
 require "rails_helper"
+require_relative "shared_examples/image_galleries"
 
 RSpec.describe "Company Galleries", type: :request do
   describe "GET /companies/:id/galleries/logos" do
-    it "returns http success and renders the logos" do
-      company = FactoryBot.create(:company, logos: [Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png")])
-      get logos_company_galleries_path(company)
-      expect(response).to have_http_status(:success)
-      assert_select "img[src*='300x450.png']"
+    it_behaves_like "a ranked image gallery", :company, :logos do
+      let(:gallery_path) { logos_company_galleries_path(record) }
     end
   end
 end

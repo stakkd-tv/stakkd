@@ -19,6 +19,10 @@ module HasGalleries
     class_attribute :available_galleries, default: []
   end
 
+  def image_gallery(field, viewer: nil)
+    Galleries::Images.new(self, field, viewer:)
+  end
+
   class_methods do
     def has_galleries(*galleries)
       raise ArgumentError, "Gallery can only be one of: #{GALLERY_FALLBACKS.keys.join(", ")}" unless galleries.all? { valid_gallery?(it) }
@@ -43,11 +47,9 @@ module HasGalleries
 
         define_method(gallery.to_s.singularize) do |variant: nil, use_fallback: true|
           fallback = use_fallback ? GALLERY_FALLBACKS[gallery] : nil
-          if variant
-            send(gallery).first&.variant(variant) || fallback
-          else
-            send(gallery).first || fallback
-          end
+          image = image_gallery(gallery).ranked.first
+          image = image.variant(variant) if image && variant
+          image || fallback
         end
       end
     end

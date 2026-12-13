@@ -26,6 +26,7 @@ import FaqDisclosureController from './faq_disclosure_controller'
 import FlashItemController from './flash_item_controller'
 import HeaderNavController from './header_nav_controller'
 import HistoryControlsController from './history_controls_controller'
+import ImageGalleryController from './image_gallery_controller'
 import JumpToController from './jump_to_controller'
 import LivesearchController from './livesearch_controller'
 import MarkdownEditorController from './markdown_editor_controller'
@@ -63,6 +64,7 @@ application.register('details-auto-open', DetailsAutoOpenController)
 application.register('faq-disclosure', FaqDisclosureController)
 application.register('flash-item', FlashItemController)
 application.register('history-controls', HistoryControlsController)
+application.register('image-gallery', ImageGalleryController)
 application.register('jump-to', JumpToController)
 application.register('livesearch', LivesearchController)
 application.register('markdown-editor', MarkdownEditorController)
