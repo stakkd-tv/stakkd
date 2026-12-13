@@ -75,8 +75,11 @@
       </div>
     </div>
     <div class="group min-w-20 w-20 flex items-center justify-center relative" data-nav-target="user">
-      <div class="w-9 h-9 md:w-3/5 md:h-3/5 aspect-square overflow-hidden rounded-full">
-        <%= image_tag current_user.avatar, class: "w-full h-full object-cover object-center", data: {settings_target: "profilePictureImage"} %>
+      <div class="relative w-9 h-9 md:w-3/5 md:h-3/5 aspect-square">
+        <%= image_tag current_user.avatar, class: "w-full h-full rounded-full object-cover object-center", data: {settings_target: "profilePictureImage"} %>
+        <% if unread_notifications? %>
+          <span data-notifications-unread class="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-pop border-2 border-background" role="img" aria-label="Unread notifications"></span>
+        <% end %>
       </div>
       <div class="hover-nav-dropdown">
         <div class="btn">
@@ -104,6 +107,15 @@
           <% end %>
         </div>
         <hr class="border-pop my-2">
+        <div class="btn">
+          <%= link_to notifications_path, data: {turbo_prefetch: false}, class: "link-flex p-4" do %>
+            <i class="fa-solid fa-bell text-xl w-3/20" aria-hidden="true"></i>
+            <p>Notifications</p>
+            <% if unread_notifications? %>
+              <span data-notifications-unread class="size-2 rounded-full bg-pop" role="img" aria-label="Unread notifications"></span>
+            <% end %>
+          <% end %>
+        </div>
         <div class="btn">
           <%= link_to user_settings_path, class: "link-flex p-4" do %>
             <i class="fa-solid fa-gear text-xl w-3/20"></i>
@@ -207,6 +219,13 @@
       <% end %>
     </details>
     <hr class="border-pop my-2">
+    <%= link_to notifications_path, data: {turbo_prefetch: false}, class: "link-flex rounded-lg border border-pop p-2 hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
+      <i class="fa-solid fa-bell w-2/20" aria-hidden="true"></i>
+      Notifications
+      <% if unread_notifications? %>
+        <span data-notifications-unread class="size-2 rounded-full bg-pop" role="img" aria-label="Unread notifications"></span>
+      <% end %>
+    <% end %>
     <%= link_to user_settings_path, class: "link-flex rounded-lg border border-pop p-2 hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
       <i class="fa-solid fa-gear w-2/20"></i>
       Settings

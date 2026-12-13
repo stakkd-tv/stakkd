@@ -48,6 +48,7 @@ Rails.application.routes.draw do
   end
   get "settings", to: "users#settings", as: :user_settings
   resources :confirmation_tokens, only: [:new, :create], path: "confirmations"
+  resources :notifications, only: :index
 
   resources :official_stacks, only: [:show], path: "stacks/official"
 

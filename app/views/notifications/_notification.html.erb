@@ -1,0 +1,30 @@
+<% unread = notification.read_at.nil? %>
+<% record = notification_discussion(notification, @discussion_comments) %>
+<li id="<%= dom_id(notification) %>"
+    class="grid grid-cols-[2.25rem_minmax(0,1fr)] sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-x-3 bg-background border-b border-white/10 px-3 py-3 sm:px-4 data-unread:border-l-2 data-unread:border-l-pop data-unread:bg-pop/8"
+    <% if unread %>data-unread<% end %>>
+  <% if (actor = notification.actor) %>
+    <%= link_to user_path(actor), class: "block size-9 rounded-full", aria: {label: "View #{actor.username}'s profile"} do %>
+      <%= image_tag actor.avatar, alt: "", class: "size-9 rounded-full object-cover" %>
+    <% end %>
+  <% else %>
+    <span class="flex size-9 items-center justify-center rounded-full bg-pop/15 text-pop" aria-hidden="true">
+      <i class="fa-solid fa-user"></i>
+    </span>
+  <% end %>
+  <div class="min-w-0 wrap-break-word">
+    <p><strong><%= notification.actor&.username || "Someone" %></strong> <%= NotificationsHelper::ACTIONS.fetch(notification.kind) %></p>
+    <% if record %>
+      <%= link_to polymorphic_record_path(record, nil, anchor: "comments"), class: "link-flex w-fit gap-2 text-xs text-white/70 mt-1 hover:text-pop" do %>
+        <i class="fa-solid fa-<%= NotificationsHelper::ICONS.fetch(notification.kind) %> text-pop" aria-hidden="true"></i>
+        <%= profile_comment_record_label(record).join(" · ") %>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="col-span-1 col-start-2 row-start-2 flex items-center gap-2 text-xs text-white/70 sm:col-start-3 sm:row-start-1">
+    <% if unread %>
+      <span class="size-2 shrink-0 rounded-full bg-pop" role="img" aria-label="Unread notification"></span>
+    <% end %>
+    <%= time_tag notification.created_at, "#{time_ago_in_words(notification.created_at)} ago" %>
+  </div>
+</li>
