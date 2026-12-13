@@ -38,6 +38,39 @@ RSpec.describe Notifications do
   end
 
   describe ".notify_mentions" do
+    it "waits for the surrounding transaction to commit before recording the notification" do
+      comment = record.comments.create!(user: actor, body: "@#{recipient.username}")
+
+      expect do
+        Comment.transaction do
+          expect { described_class.notify_mentions(comment) }.not_to change(Notification, :count)
+        end
+      end.to change(Notification, :count).by(1)
+    end
+
+    it "does not record a notification when the surrounding transaction rolls back" do
+      comment = record.comments.create!(user: actor, body: "@#{recipient.username}")
+
+      expect do
+        Comment.transaction do
+          described_class.notify_mentions(comment)
+          raise ActiveRecord::Rollback
+        end
+      end.not_to change(NotificationEvent, :count)
+      expect(recipient.notifications).to be_empty
+    end
+
+    it "skips a recipient deleted before the deferred notification is recorded" do
+      comment = record.comments.create!(user: actor, body: "@#{recipient.username}")
+
+      expect do
+        Comment.transaction do
+          described_class.notify_mentions(comment)
+          recipient.destroy!
+        end
+      end.not_to change(NotificationEvent, :count)
+    end
+
     it "notifies only newly mentioned accounts and resolves case variants once" do
       previous = FactoryBot.create(:user)
       comment = record.comments.create!(

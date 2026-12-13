@@ -18,5 +18,7 @@ class Notification < ApplicationRecord
     return unless User.exists?(id: recipient_id, email_notifications: true)
 
     NotificationsMailer.activity(self).deliver_later
+  rescue SolidQueue::Job::EnqueueError => error
+    Rails.error.report(error, handled: true, context: {notification_id: id})
   end
 end

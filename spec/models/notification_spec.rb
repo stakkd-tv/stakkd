@@ -43,6 +43,16 @@ RSpec.describe Notification, type: :model do
       end.not_to have_enqueued_job(MailDeliveryJob)
       expect(recipient.notifications.reload).to be_empty
     end
+
+    it "keeps the notification and reports a Solid Queue enqueue failure" do
+      error = SolidQueue::Job::EnqueueError.new("queue unavailable")
+      allow(MailDeliveryJob.queue_adapter).to receive(:enqueue).with(instance_of(MailDeliveryJob)).and_raise(error)
+      expect(Rails.error).to receive(:report).with(error, handled: true, context: {notification_id: kind_of(Integer)})
+
+      notification = described_class.create!(attributes)
+
+      expect(recipient.notifications.sole).to eq(notification)
+    end
   end
 
   describe "source deletion" do
