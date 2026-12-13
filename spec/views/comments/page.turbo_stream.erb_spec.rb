@@ -26,6 +26,29 @@ RSpec.describe "comments/page.turbo_stream.erb", type: :view do
     assert_select "turbo-stream", count: 2
   end
 
+  shared_examples "read-only reaction counts" do
+    it "shows counts for the appended comment without a reaction trigger or picker" do
+      comment.reactions.create!(user: author, kind: :like)
+
+      render_page
+
+      assert_select "turbo-stream[action=append][target=?] article#comment_#{comment.id}", list_id do
+        assert_select ".comment-reaction-count[data-reaction-kind=like] [data-reaction-count]", text: "1"
+        assert_select ".comment-reaction-trigger, .comment-reaction-picker", count: 0
+      end
+    end
+  end
+
+  context "when signed out" do
+    it_behaves_like "read-only reaction counts"
+  end
+
+  context "when signed in with an unconfirmed account" do
+    before { allow(view).to receive(:current_user).and_return(author) }
+
+    it_behaves_like "read-only reaction counts"
+  end
+
   context "when loading replies" do
     let(:parent) { comment }
 

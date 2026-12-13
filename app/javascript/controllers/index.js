@@ -20,6 +20,7 @@ import WatchlistButtonController from './actions/watchlist_button_controller'
 
 import { application } from './application'
 import CollectionControlsController from './collection_controls_controller'
+import CommentReactionsController from './comment_reactions_controller'
 import DetailsAutoOpenController from './details_auto_open_controller'
 import FaqDisclosureController from './faq_disclosure_controller'
 import FlashItemController from './flash_item_controller'
@@ -43,7 +44,6 @@ import UploadsController from './uploads_controller'
 
 application.register('collection-button', CollectionButtonController)
 application.register('collection-dialog', CollectionDialogController)
-application.register('collection-controls', CollectionControlsController)
 application.register('deletion-button', DeletionButtonController)
 application.register('deletion-dialog', DeletionDialogController)
 application.register('edit-stack-button', EditStackButtonController)
@@ -57,6 +57,8 @@ application.register('stack-button', StackButtonController)
 application.register('stack-dialog', StackDialogController)
 application.register('watchlist-button', WatchlistButtonController)
 
+application.register('collection-controls', CollectionControlsController)
+application.register('comment-reactions', CommentReactionsController)
 application.register('details-auto-open', DetailsAutoOpenController)
 application.register('faq-disclosure', FaqDisclosureController)
 application.register('flash-item', FlashItemController)

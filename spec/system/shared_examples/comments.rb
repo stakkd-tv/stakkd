@@ -208,4 +208,65 @@ RSpec.shared_examples "a record discussion in the browser" do |factory|
     expect(find("textarea[name='comment[body]']", visible: :all).value).to eq("   ")
     expect(Comment.where(record: discussed_record)).to be_empty
   end
+
+  context "with comment reactions" do
+    let(:reader) { FactoryBot.create(:user, :confirmed) }
+    let(:comment) { discussed_record.comments.create!(user: author, body: "The last scene was excellent.") }
+
+    scenario "Sets, switches, and clears a reaction with the compact picker" do
+      comment.reactions.create!(user: author, kind: :like)
+      sign_in(reader)
+      visit discussion_path
+
+      within("#content_comment_#{comment.id}") do
+        expect(page).to have_css(".comment-reaction-count[data-reaction-kind=like]", text: "1")
+        find("button.comment-reaction-trigger[aria-label=React]").click
+        expect(page).to have_css(".comment-reaction-picker:popover-open button", count: 8)
+        find(".comment-reaction-choice:focus").send_keys(:escape)
+        expect(page).not_to have_css(".comment-reaction-picker:popover-open")
+
+        find("button.comment-reaction-trigger[aria-label=React]").click
+        find(".comment-reaction-choice[data-reaction-kind=heart]").click
+
+        expect(page).to have_css(".comment-reaction-count[data-reaction-kind=heart][data-selected=true]", text: "1")
+        expect(page).not_to have_css(".comment-reaction-picker:popover-open")
+      end
+
+      visit discussion_path
+
+      within("#content_comment_#{comment.id}") do
+        expect(page).to have_css(".comment-reaction-count[data-reaction-kind=heart][data-selected=true]")
+        find("button.comment-reaction-trigger[aria-label=React]").click
+        expect(page).to have_css(".comment-reaction-choice[data-reaction-kind=heart][aria-pressed=true]")
+        find(".comment-reaction-choice[data-reaction-kind=like]").click
+
+        expect(page).to have_css(".comment-reaction-count[data-reaction-kind=like][data-selected=true]", text: "2")
+        expect(page).not_to have_css(".comment-reaction-count[data-reaction-kind=heart]")
+
+        find("button.comment-reaction-trigger[aria-label=React]").click
+        find(".comment-reaction-choice[data-reaction-kind=like][aria-pressed=true]").click
+        expect(page).to have_css(".comment-reaction-count[data-reaction-kind=like][data-selected=false]", text: "1")
+      end
+
+      expect(Reaction.where(reactable: comment).pluck(:user_id)).to eq([author.id])
+    end
+
+    scenario "Reacts to a reply loaded through Turbo" do
+      reply = discussed_record.comments.create!(user: author, parent: comment, body: "The soundtrack was great too.")
+      reply.reactions.create!(user: author, kind: :fire)
+      sign_in(reader)
+      visit discussion_path
+
+      within("#reply_branch_comment_#{comment.id}") { click_link "Load replies" }
+      within("#content_comment_#{reply.id}") do
+        expect(page).to have_css(".comment-reaction-count[data-reaction-kind=fire]", text: "1")
+        find("button.comment-reaction-trigger[aria-label=React]").click
+        find(".comment-reaction-choice[data-reaction-kind=fire]").click
+        expect(page).to have_css(".comment-reaction-count[data-reaction-kind=fire][data-selected=true]", text: "2")
+      end
+
+      expect(Reaction.where(reactable: comment)).to be_empty
+      expect(Reaction.find_by!(reactable: reply, user: reader).kind).to eq("fire")
+    end
+  end
 end

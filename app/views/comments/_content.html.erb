@@ -1,4 +1,5 @@
-<%# locals: (comment:) %>
+<%# locals: (comment:, reaction_summary: nil) %>
+<% can_react = current_user&.active? %>
 <div id="<%= dom_id(comment, :content) %>" class="min-w-0 flex flex-col gap-3">
   <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/75">
     <%= image_tag(comment.user&.avatar || "user.png", alt: "", loading: "lazy",
@@ -17,16 +18,22 @@
     <p class="text-xs text-white/75">Replied to <%= comment.parent.user&.username || "deleted user" %></p>
   <% end %>
   <%= render "comments/body", comment: %>
-  <% if current_user&.active? && !comment.deleted? %>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-      <%= link_to "Reply", reply_comment_path(comment), class: "btn", data: {turbo_frame: dom_id(comment, :reply)} %>
-      <% if comment.user_id == current_user.id %>
-        <%= link_to "Edit", edit_comment_path(comment), class: "btn", data: {turbo_frame: dom_id(comment, :edit)} %>
-        <%= tag.button "Delete", type: :button, class: "btn cursor-pointer",
-              data: {controller: "deletion-button", action: "deletion-button#open",
-                     deletion_button_delete_record_url_value: comment_path(comment),
-                     deletion_button_turbo_stream_value: true} %>
-      <% end %>
-    </div>
+  <% unless comment.deleted? %>
+    <% reaction_summary ||= comment_reaction_summaries([comment]).fetch(comment) %>
+    <% if can_react || reaction_summary.fetch(:counts).any? %>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <% if can_react %>
+          <%= link_to "Reply", reply_comment_path(comment), class: "btn", data: {turbo_frame: dom_id(comment, :reply)} %>
+          <% if comment.user_id == current_user.id %>
+            <%= link_to "Edit", edit_comment_path(comment), class: "btn", data: {turbo_frame: dom_id(comment, :edit)} %>
+            <%= tag.button "Delete", type: :button, class: "btn cursor-pointer",
+                  data: {controller: "deletion-button", action: "deletion-button#open",
+                         deletion_button_delete_record_url_value: comment_path(comment),
+                         deletion_button_turbo_stream_value: true} %>
+          <% end %>
+        <% end %>
+        <%= render "comments/reactions", comment:, summary: reaction_summary, can_react: %>
+      </div>
+    <% end %>
   <% end %>
 </div>

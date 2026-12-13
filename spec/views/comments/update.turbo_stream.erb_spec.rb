@@ -20,4 +20,30 @@ RSpec.describe "comments/update.turbo_stream.erb", type: :view do
     assert_select "turbo-stream[action=update][target=?]", "edit_comment_#{comment.id}"
     assert_select "turbo-stream[target=?]", "reply_branch_comment_#{comment.id}", count: 0
   end
+
+  it "keeps the reaction summary and icon-only picker after the author's comment actions" do
+    record = FactoryBot.create(:franchise)
+    author = FactoryBot.create(:user, :confirmed)
+    reader = FactoryBot.create(:user, :confirmed)
+    def view.current_user = nil
+    allow(view).to receive(:current_user).and_return(author)
+    comment = record.comments.create!(user: author, body: "Updated text")
+    comment.reactions.create!(user: author, kind: :heart)
+    comment.reactions.create!(user: reader, kind: :heart)
+
+    render template: "comments/update", formats: [:turbo_stream], locals: {comment: Comment.with_thread_context.find(comment.id)}
+
+    assert_select "turbo-stream[action=replace][target=?]", "content_comment_#{comment.id}" do
+      assert_select "a.btn + a.btn + button.btn + .ms-auto[data-controller=comment-reactions]" do
+        assert_select "[aria-label='Reaction counts'] + button[aria-label=React][popovertarget=reaction_picker_comment_#{comment.id}]", text: ""
+        assert_select ".comment-reaction-count[data-reaction-kind=heart][data-selected=true]:not([hidden]) [data-reaction-count]", text: "2"
+        assert_select ".comment-reaction-count[data-reaction-kind=like][hidden]"
+        assert_select "[id=reaction_picker_comment_#{comment.id}][popover]" do
+          assert_select "button[data-reaction-kind]", count: 8
+          assert_select "button[data-reaction-kind=heart][aria-pressed=true] [data-reaction-count]", text: "2"
+          assert_select "button[data-reaction-kind=like][aria-pressed=false] [data-reaction-count]", text: "0"
+        end
+      end
+    end
+  end
 end

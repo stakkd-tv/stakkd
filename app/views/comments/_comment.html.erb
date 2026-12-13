@@ -1,6 +1,6 @@
-<%# locals: (comment:) %>
+<%# locals: (comment:, reaction_summaries: nil) %>
 <article id="<%= dom_id(comment) %>" class="discussion-comment min-w-0 py-4">
-  <%= render "comments/content", comment: %>
+  <%= render "comments/content", comment:, reaction_summary: reaction_summaries&.[](comment) %>
   <%= turbo_frame_tag dom_id(comment, :edit), class: "block empty:hidden mt-2" %>
   <%= turbo_frame_tag dom_id(comment, :reply), class: "block empty:hidden mt-2" %>
   <%= turbo_frame_tag dom_id(comment, :reply_branch), class: "comment-reply-branch block" do %>

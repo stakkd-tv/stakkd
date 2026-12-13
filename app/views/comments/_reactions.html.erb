@@ -1,0 +1,51 @@
+<%# locals: (comment:, summary:, can_react:) %>
+<% counts = summary.fetch(:counts) %>
+<% selection = summary.fetch(:selection) %>
+<% picker_id = dom_id(comment, :reaction_picker) %>
+<div class="ms-auto min-w-0"
+     <% if can_react %>
+       data-controller="comment-reactions"
+       data-comment-reactions-url-value="<%= reaction_path(target_type: "comments", target_id: comment.id) %>"
+       data-action="resize@window->comment-reactions#position scroll@window->comment-reactions#position"
+     <% end %>>
+  <div class="flex min-w-0 items-center justify-end gap-1">
+    <div class="flex min-w-0 flex-wrap items-center justify-end gap-1 empty:hidden" role="group" aria-label="Reaction counts">
+      <% CommentsHelper::REACTION_EMOJIS.each do |kind, emoji| %>
+        <% count = counts.fetch(kind, 0) %>
+        <% next unless can_react || count.positive? %>
+        <%= tag.span class: "comment-reaction-count tabular-nums", hidden: count.zero?,
+              data: {comment_reactions_target: "count", reaction_kind: kind, selected: selection == kind} do %>
+          <span class="sr-only"><%= kind.humanize %></span>
+          <span aria-hidden="true"><%= emoji %></span>
+          <span data-reaction-count><%= count %></span>
+        <% end %>
+      <% end %>
+    </div>
+    <% if can_react %>
+      <button type="button" class="comment-reaction-trigger shrink-0 cursor-pointer motion-safe:transition-[border-color]"
+              aria-label="React" popovertarget="<%= picker_id %>"
+              data-comment-reactions-target="trigger">
+        <span class="comment-reaction-icon" aria-hidden="true">
+          <i class="fa-regular fa-face-smile"></i>
+        </span>
+      </button>
+      <div id="<%= picker_id %>" popover class="comment-reaction-picker" role="group" aria-label="Choose a reaction"
+           data-comment-reactions-target="picker" data-action="toggle->comment-reactions#opened">
+        <% CommentsHelper::REACTION_EMOJIS.each do |kind, emoji| %>
+          <button type="button" class="comment-reaction-choice cursor-pointer motion-safe:transition-[border-color]"
+                  aria-pressed="<%= selection == kind %>"
+                  data-reaction-kind="<%= kind %>"
+                  data-comment-reactions-target="choice"
+                  data-action="comment-reactions#choose">
+            <span class="sr-only"><%= kind.humanize %></span>
+            <span class="text-base" aria-hidden="true"><%= emoji %></span>
+            <span class="text-xs tabular-nums" data-reaction-count><%= counts.fetch(kind, 0) %></span>
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <% if can_react %>
+    <span class="block text-end text-xs text-pop empty:hidden" role="status" data-comment-reactions-target="status"></span>
+  <% end %>
+</div>

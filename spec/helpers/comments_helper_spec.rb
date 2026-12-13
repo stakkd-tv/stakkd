@@ -1,6 +1,42 @@
 require "rails_helper"
 
 RSpec.describe CommentsHelper, type: :helper do
+  describe "#comment_reaction_summaries" do
+    let(:record) { FactoryBot.create(:franchise) }
+    let(:author) { FactoryBot.create(:user, :confirmed) }
+    let(:viewer) { FactoryBot.create(:user, :confirmed) }
+    let(:comment) { record.comments.create!(user: author, body: "A comment") }
+
+    before { def helper.current_user = nil }
+
+    it "returns counts and the current user's selection for live comments and replies" do
+      allow(helper).to receive(:current_user).and_return(viewer)
+      reply = record.comments.create!(user: author, parent: comment, body: "A reply")
+      placeholder = record.comments.create!(user: author, body: "A deleted comment")
+      record.comments.create!(user: author, parent: placeholder, body: "A surviving reply")
+      placeholder.remove!
+      comment.reactions.create!(user: author, kind: :like)
+      comment.reactions.create!(user: viewer, kind: :heart)
+
+      expect(helper.comment_reaction_summaries([comment, reply, placeholder.reload])).to eq(
+        comment => {counts: {"like" => 1, "heart" => 1}, selection: "heart"},
+        reply => {counts: {}, selection: nil}
+      )
+    end
+
+    it "returns counts without a selection for signed-out readers" do
+      comment.reactions.create!(user: author, kind: :like)
+
+      expect(helper.comment_reaction_summaries([comment])).to eq(
+        comment => {counts: {"like" => 1}, selection: nil}
+      )
+    end
+
+    it "returns an empty result for an empty comment list" do
+      expect(helper.comment_reaction_summaries([])).to eq({})
+    end
+  end
+
   describe "#profile_comment_record_label" do
     let(:show) { FactoryBot.build_stubbed(:show, translated_title: "The Bear", premiere_date: Date.new(2022, 6, 23)) }
     let(:season) { FactoryBot.build_stubbed(:season, show:, number: 2, translated_name: "Season 2") }

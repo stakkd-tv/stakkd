@@ -4,7 +4,7 @@
 <% end %>
 
 <%= turbo_stream.append list_id do %>
-  <%= render partial: "comments/comment", collection: comments %>
+  <%= render partial: "comments/comment", collection: comments, locals: {reaction_summaries: comment_reaction_summaries(comments)} %>
 <% end %>
 
 <% if next_path %>

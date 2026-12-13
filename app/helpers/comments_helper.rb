@@ -1,4 +1,15 @@
 module CommentsHelper
+  REACTION_EMOJIS = {
+    "like" => "👍",
+    "dislike" => "👎",
+    "heart" => "❤️",
+    "fire" => "🔥",
+    "skull" => "💀",
+    "eyes" => "👀",
+    "laugh" => "😆",
+    "confused" => "😕"
+  }.freeze
+
   PROFILE_RECORD_ICONS = {
     "Movie" => "fa-video",
     "Show" => "fa-tv",
@@ -8,6 +19,10 @@ module CommentsHelper
     "Person" => "fa-person",
     "Company" => "fa-building"
   }.freeze
+
+  def comment_reaction_summaries(comments)
+    Manage::Reactions.new(current_user).summaries_for(comments.reject(&:deleted?))
+  end
 
   def profile_comment_record_label(record)
     case record
