@@ -9,4 +9,14 @@ class Notification < ApplicationRecord
   # Validations
   validates :source_type, :source_id, presence: true
   validates :kind, inclusion: {in: KINDS}
+
+  after_create_commit :enqueue_email
+
+  private
+
+  def enqueue_email
+    return unless User.exists?(id: recipient_id, email_notifications: true)
+
+    NotificationsMailer.activity(self).deliver_later
+  end
 end

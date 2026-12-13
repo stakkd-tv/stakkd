@@ -1,0 +1,26 @@
+<mjml>
+  <!-- Compile with MJML, then replace the placeholders with the matching ERB expressions from activity.html.erb. -->
+  <mj-head>
+    <mj-attributes>
+      <mj-all padding="0px"></mj-all>
+      <mj-text font-family="Ubuntu, Helvetica, Arial, sans-serif" padding="0 25px" font-size="13px"></mj-text>
+      <mj-section background-color="#1c1a1b"></mj-section>
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#232122">
+    <mj-section>
+      <mj-column width="100%">
+        <mj-image src="{{header_url}}" alt="Stakkd" padding="0px"></mj-image>
+      </mj-column>
+    </mj-section>
+    <mj-section padding-bottom="20px" padding-top="10px">
+      <mj-column>
+        <mj-text align="center" padding="40px 35px" font-size="20px" color="#f7567c"><strong>New Stakkd notification</strong></mj-text>
+        <mj-text align="center" font-size="18px" font-family="Arial" color="#fff">Hi {{recipient_username}}! {{actor_name}} {{action}}.</mj-text>
+        <mj-button background-color="#232122" color="#fff" border="1px solid #f7567c" border-radius="0.5rem" href="{{notifications_url}}" font-family="Arial, sans-serif" padding="40px 0" font-weight="bold" font-size="16px">View notifications</mj-button>
+        <mj-text align="center" font-size="18px" font-family="Arial" color="#fff"><a style="color: #fff;" href="{{settings_url}}">Manage email notifications</a></mj-text>
+        <mj-text align="center" color="#fff" font-size="14px" font-family="Arial, sans-serif" padding-top="40px">Thanks, <br /> The Stakkd Team</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

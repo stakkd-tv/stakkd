@@ -7,6 +7,16 @@ RSpec.describe Notifications do
   let(:parent) { record.comments.create!(user: recipient, body: "Parent comment") }
 
   describe ".comment_posted" do
+    it "queues one email even when the reply mentions its recipient and the event is retried" do
+      recipient.update!(email_notifications: true)
+      reply = record.comments.create!(user: actor, parent:, body: "@#{recipient.username}")
+
+      expect do
+        described_class.comment_posted(reply)
+        described_class.comment_posted(reply)
+      end.to have_enqueued_job(MailDeliveryJob).once
+    end
+
     it "gives a reply notification priority over a mention of the parent author" do
       mentioned = FactoryBot.create(:user)
       reply = record.comments.create!(

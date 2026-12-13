@@ -13,6 +13,38 @@ RSpec.describe Notification, type: :model do
     it { should validate_inclusion_of(:kind).in_array(%w[reply reaction mention]) }
   end
 
+  describe "after_create_commit :enqueue_email" do
+    let(:recipient) { FactoryBot.create(:user, email_notifications: true) }
+    let(:actor) { FactoryBot.create(:user) }
+    let(:comment) { FactoryBot.create(:franchise).comments.create!(user: actor, body: "A mention") }
+    let(:attributes) { {recipient:, actor:, source: comment, kind: "mention"} }
+
+    it "queues one email when the notification commits" do
+      expect do
+        described_class.transaction do
+          expect { described_class.create!(attributes) }.not_to have_enqueued_job(MailDeliveryJob)
+        end
+      end.to have_enqueued_job(MailDeliveryJob).once
+    end
+
+    it "keeps the notification without queuing email for an opted-out recipient" do
+      recipient.update!(email_notifications: false)
+
+      expect { described_class.create!(attributes) }.not_to have_enqueued_job(MailDeliveryJob)
+      expect(recipient.notifications.sole).to have_attributes(source: comment, kind: "mention")
+    end
+
+    it "does not queue email for a rolled-back notification" do
+      expect do
+        described_class.transaction do
+          described_class.create!(attributes)
+          raise ActiveRecord::Rollback
+        end
+      end.not_to have_enqueued_job(MailDeliveryJob)
+      expect(recipient.notifications.reload).to be_empty
+    end
+  end
+
   describe "source deletion" do
     it "keeps the notification and its source identity" do
       actor = FactoryBot.create(:user)
