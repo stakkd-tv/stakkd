@@ -33,6 +33,7 @@ RSpec.describe Comment, type: :model do
     it { should belong_to(:user).optional }
     it { should belong_to(:parent).class_name("Comment").inverse_of(:replies).optional }
     it { should have_many(:replies).class_name("Comment").with_foreign_key(:parent_id).inverse_of(:parent) }
+    it { should have_many(:reactions) }
 
     it "associates each reply with the discussion and its direct parent" do
       root = post_comment
@@ -118,6 +119,15 @@ RSpec.describe Comment, type: :model do
 
       expect(comment.save(validate: false)).to be false
       expect(comment.errors.of_kind?(:record, :required)).to be true
+    end
+  end
+
+  describe "after_destroy :remove_reactions" do
+    it "removes reactions when a comment is destroyed" do
+      comment = post_comment
+      reaction = comment.reactions.create!(user: author, kind: :like)
+
+      expect { comment.destroy! }.to change { Reaction.exists?(reaction.id) }.from(true).to(false)
     end
   end
 
@@ -259,6 +269,26 @@ RSpec.describe Comment, type: :model do
       record.destroy!
 
       expect(comment.remove!).to eq([])
+    end
+
+    it "removes reactions from a placeholder and preserves reactions on replies" do
+      root = post_comment
+      reply = post_comment(parent: root)
+      reaction = root.reactions.create!(user: author, kind: :heart)
+      surviving = reply.reactions.create!(user: author, kind: :like)
+
+      root.remove!
+
+      expect(root.reload).to be_deleted
+      expect(Reaction.exists?(reaction.id)).to be false
+      expect(Reaction.exists?(surviving.id)).to be true
+    end
+
+    it "removes reactions when a leaf is deleted" do
+      comment = post_comment
+      reaction = comment.reactions.create!(user: author, kind: :like)
+
+      expect { comment.remove! }.to change { Reaction.exists?(reaction.id) }.from(true).to(false)
     end
   end
 end

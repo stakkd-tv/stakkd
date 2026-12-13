@@ -8,6 +8,7 @@ class Comment < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :parent, class_name: "Comment", optional: true, inverse_of: :replies
   has_many :replies, class_name: "Comment", foreign_key: :parent_id, inverse_of: :parent
+  has_many :reactions, as: :reactable
 
   # Validations
   validates :record_type, inclusion: {in: RECORD_TYPES}
@@ -18,6 +19,7 @@ class Comment < ApplicationRecord
 
   # Callbacks
   before_create :lock_discussion_for_creation
+  after_destroy :remove_reactions
 
   attr_readonly :record_type, :record_id, :parent_id, :user_id, :deleted_at
 
@@ -54,6 +56,7 @@ class Comment < ApplicationRecord
         attributes = {body: nil, deleted_at: comment.deleted_at || Time.current}
         attributes[:user_id] = nil if forget_author
         self.class.where(id:).update_all(attributes)
+        remove_reactions
       else
         removed << comment.destroy!
         prune_deleted_ancestors(comment.parent_id, removed)
@@ -63,6 +66,10 @@ class Comment < ApplicationRecord
   end
 
   private
+
+  def remove_reactions
+    Reaction.where(reactable: self).delete_all
+  end
 
   def lock_discussion
     return unless RECORD_TYPES.include?(record_type)

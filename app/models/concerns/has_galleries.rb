@@ -37,6 +37,10 @@ module HasGalleries
           end
         end
 
+        define_method(gallery) do
+          super().extend(DetachGallery)
+        end
+
         define_method(gallery.to_s.singularize) do |variant: nil, use_fallback: true|
           fallback = use_fallback ? GALLERY_FALLBACKS[gallery] : nil
           if variant

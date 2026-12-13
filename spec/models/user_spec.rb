@@ -13,10 +13,23 @@ RSpec.describe User, type: :model do
     it { should have_many(:stacks).dependent(:destroy) }
     it { should have_many(:ratings).dependent(:delete_all) }
     it { should have_many(:uploaded_images).class_name("ActiveStorage::Blob").with_foreign_key(:uploaded_by_id).inverse_of(:uploaded_by).dependent(:nullify) }
+    it { should have_many(:reactions).dependent(:delete_all) }
     it { should have_many(:comments) }
     it { should have_one(:watchlist) }
     it { should have_one_attached(:profile_picture) }
     it { should have_one_attached(:background) }
+  end
+
+  describe "dependent reactions" do
+    it "removes an account's reactions when Rails destroys it" do
+      user = FactoryBot.create(:user)
+      author = FactoryBot.create(:user)
+      comment = FactoryBot.create(:franchise).comments.create!(user: author, body: "A comment")
+      reaction = user.reactions.create!(reactable: comment, kind: :like)
+
+      expect { user.destroy! }.to change { Reaction.exists?(reaction.id) }.from(true).to(false)
+      expect(Comment.exists?(comment.id)).to be true
+    end
   end
 
   describe "dependent collection records" do

@@ -30,11 +30,15 @@ RSpec.shared_examples_for "a commentable model" do |factory|
       unrelated_record = FactoryBot.create(factory)
       unrelated = unrelated_record.comments.create!(user: author, body: "Unrelated")
       root.remove!
+      removed_reaction = reply.reactions.create!(user: author, kind: :like)
+      surviving_reaction = unrelated.reactions.create!(user: author, kind: :heart)
 
       destroy_discussed_record.call
 
       expect(Comment.where(id: [root.id, reply.id])).to be_empty
       expect(Comment.exists?(unrelated.id)).to be true
+      expect(Reaction.exists?(removed_reaction.id)).to be false
+      expect(Reaction.exists?(surviving_reaction.id)).to be true
     end
   end
 end

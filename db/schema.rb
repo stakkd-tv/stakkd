@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -376,6 +376,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.check_constraint "score >= 1 AND score <= 10", name: "ratings_valid_score"
   end
 
+  create_table "reactions", force: :cascade do |t|
+    t.string "reactable_type", null: false
+    t.bigint "reactable_id", null: false
+    t.bigint "user_id", null: false
+    t.string "kind", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reactable_type", "reactable_id", "user_id"], name: "index_reactions_on_reactable_type_and_reactable_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_reactions_on_user_id"
+  end
+
   create_table "releases", force: :cascade do |t|
     t.bigint "certification_id", null: false
     t.datetime "created_at", null: false
@@ -573,6 +584,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "history_items", "users"
   add_foreign_key "popularity_contributions", "users", on_delete: :cascade
   add_foreign_key "ratings", "users", on_delete: :cascade
+  add_foreign_key "reactions", "users", on_delete: :cascade
   add_foreign_key "releases", "certifications"
   add_foreign_key "releases", "movies"
   add_foreign_key "seasons", "shows"
