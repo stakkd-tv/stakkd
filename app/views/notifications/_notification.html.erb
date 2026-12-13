@@ -2,7 +2,7 @@
 <% record = notification_discussion(notification, @discussion_comments) %>
 <li id="<%= dom_id(notification) %>"
     class="grid grid-cols-[2.25rem_minmax(0,1fr)] sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-x-3 bg-background border-b border-white/10 px-3 py-3 sm:px-4 data-unread:border-l-2 data-unread:border-l-pop data-unread:bg-pop/8"
-    <% if unread %>data-unread<% end %>>
+    <% if unread %> data-unread<% end %>>
   <% if (actor = notification.actor) %>
     <%= link_to user_path(actor), class: "block size-9 rounded-full", aria: {label: "View #{actor.username}'s profile"} do %>
       <%= image_tag actor.avatar, alt: "", class: "size-9 rounded-full object-cover" %>

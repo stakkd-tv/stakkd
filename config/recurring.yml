@@ -17,6 +17,9 @@ default: &default
   prune_local_mail:
     class: PruneLocalMailJob
     schedule: every day at midnight
+  prune_read_notifications:
+    class: PruneReadNotificationsJob
+    schedule: every day at midnight
   prune_unconfirmed_users:
     class: PruneUnconfirmedUsersJob
     schedule: every day at noon

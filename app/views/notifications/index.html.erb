@@ -18,10 +18,10 @@
         <strong class="min-w-0 wrap-break-word"><%= current_user.username %></strong>
       </div>
       <% [
-        ["Profile", user_path("me"), "user"],
-        ["Notifications", notifications_path, "bell"],
-        ["Settings", user_settings_path, "gear"]
-      ].each do |label, path, icon| %>
+           ["Profile", user_path("me"), "user"],
+           ["Notifications", notifications_path, "bell"],
+           ["Settings", user_settings_path, "gear"]
+         ].each do |label, path, icon| %>
         <% selected = label == "Notifications" %>
         <%= link_to path, data: {turbo_prefetch: false}, aria: {current: ("page" if selected)},
               class: class_names("link-flex gap-3 px-3 py-2 rounded-r text-white hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out",
