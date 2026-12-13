@@ -91,6 +91,22 @@ RSpec.describe Galleries::Images do
     it "returns no cards for an empty gallery" do
       expect(gallery.cards).to be_empty
     end
+
+    it "shares one vote query between ranking the cards and reading their counts" do
+      first = attach_image("first.jpg")
+      winner = attach_image("winner.jpg")
+      vote(winner, :like)
+      image_gallery = gallery
+      reaction_queries = []
+      track_query = ->(*, payload) { reaction_queries << payload[:sql] if payload[:sql].include?('FROM "reactions"') }
+
+      ActiveSupport::Notifications.subscribed(track_query, "sql.active_record") do
+        expect(image_gallery.cards).to eq([winner, first])
+        expect(image_gallery.summaries.fetch(winner).fetch(:counts)).to eq("like" => 1)
+      end
+
+      expect(reaction_queries.size).to eq(1)
+    end
   end
 
   describe "#summaries" do

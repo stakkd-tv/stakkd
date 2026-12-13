@@ -56,8 +56,10 @@
     height: 0.625rem;
     border-radius: 50%;
     background:
-        linear-gradient(currentColor, currentColor) center / 0.375rem 1px no-repeat,
-        linear-gradient(currentColor, currentColor) center / 1px 0.375rem no-repeat,
+        linear-gradient(currentColor, currentColor) center / 0.375rem 1px
+        no-repeat,
+        linear-gradient(currentColor, currentColor) center / 1px 0.375rem
+        no-repeat,
         var(--color-background-darker);
 }
 
@@ -108,5 +110,9 @@
 .comment-reaction-choice[aria-pressed="true"],
 .comment-reaction-count[data-selected="true"] {
     border-color: var(--color-pop);
-    background: color-mix(in srgb, var(--color-pop) 16%, var(--color-background-darker));
+    background: color-mix(
+        in srgb,
+        var(--color-pop) 16%,
+        var(--color-background-darker)
+    );
 }

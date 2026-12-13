@@ -3,6 +3,7 @@ ApplicationRecord.transaction do
   CollectionFormat.destroy_all
 
   # Bulk deletes bypass the catalogue and account lifecycle callbacks.
+  Reaction.delete_all
   Comment.delete_all
   Popularity.where(item_type: %w[Movie Person]).delete_all
   Popularity.request_recalculation_for_contributions(PopularityContribution.all)
@@ -213,7 +214,7 @@ edited_comment = comments.create!(user: other_user, body: "I liked the quieter m
 edited_comment.update!(body: "I liked the quieter moments. On a second watch, ||Aang's choice in the final scene|| made the opening land differently for me.")
 
 deleted_comment = comments.create!(user: crxssed, body: "I mixed up two scenes here.")
-comments.create!(user: other_user, parent: deleted_comment, body: "Thanks for clearing that up. I had them in the wrong order too.")
+surviving_reply = comments.create!(user: other_user, parent: deleted_comment, body: "Thanks for clearing that up. I had them in the wrong order too.")
 deleted_comment.remove!
 
 former_user = User.create!(username: "former_viewer", email_address: "former-viewer@example.com", password: "123456", confirmed_at: Time.current)
@@ -222,7 +223,23 @@ comments.create!(user: crxssed, parent: former_comment, body: "I haven't found i
 former_user.destroy!
 
 long_thread = comments.create!(user: crxssed, body: "A rewatch thread with 25 numbered replies. Load more replies to pick up at reply 21.")
-25.times do |index|
+rewatch_replies = 25.times.map do |index|
   author = index.even? ? other_user : crxssed
   comments.create!(user: author, parent: long_thread, body: "Rewatch note #{index + 1} of 25.")
+end
+
+puts "=== Creating reactions ==="
+[
+  [other_user, opening, :like],
+  [crxssed, reply, :eyes],
+  [other_user, nested_reply, :fire],
+  [crxssed, edited_comment, :heart],
+  [crxssed, surviving_reply, :like],
+  [other_user, rewatch_replies.fetch(20), :like],
+  [crxssed, aang_the_last_airbender.poster, :like],
+  [other_user, aang_the_last_airbender.poster, :like],
+  [crxssed, aang_the_last_airbender.background, :like],
+  [other_user, aang_the_last_airbender.background, :dislike]
+].each do |user, target, kind|
+  Manage::Reactions.new(user).set!(target, kind:)
 end

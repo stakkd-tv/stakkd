@@ -1,6 +1,6 @@
 <%# locals: (attachment:, summary:, can_vote:) %>
 <div class="flex items-center gap-1 border-t border-white/10 p-1.5" role="group" aria-label="Image actions">
-  <% { "like" => "thumbs-up", "dislike" => "thumbs-down" }.each do |kind, icon| %>
+  <% {"like" => "thumbs-up", "dislike" => "thumbs-down"}.each do |kind, icon| %>
     <% count_id = dom_id(attachment, "#{kind}_count") %>
     <button type="button" aria-label="<%= kind.capitalize %>" aria-describedby="<%= count_id %>"
             aria-pressed="<%= summary.fetch(:selection) == kind %>" <%= "disabled" unless can_vote %>

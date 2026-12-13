@@ -14,12 +14,19 @@ RSpec.describe Manage::Reactions do
   end
 
   describe "#summaries_for" do
-    it "loads totals and the viewer's selections for mixed target types" do
+    it "loads totals and the viewer's selections for mixed target types in one query" do
       manager.set!(comment, kind: :heart)
       described_class.new(other_user).set!(comment, kind: :heart)
       manager.set!(image, kind: :dislike)
 
-      expect(manager.summaries_for([comment, image, reply])).to eq(
+      reaction_queries = []
+      track_query = ->(*, payload) { reaction_queries << payload[:sql] if payload[:sql].include?('FROM "reactions"') }
+      summaries = ActiveSupport::Notifications.subscribed(track_query, "sql.active_record") do
+        manager.summaries_for([comment, image, reply])
+      end
+
+      expect(reaction_queries.size).to eq(1)
+      expect(summaries).to eq(
         comment => {counts: {"heart" => 2}, selection: "heart"},
         image => {counts: {"dislike" => 1}, selection: "dislike"},
         reply => {counts: {}, selection: nil}
