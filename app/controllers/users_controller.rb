@@ -98,7 +98,7 @@ class UsersController < ApplicationController
   end
 
   def user_update_params
-    params.expect(user: [:profile_picture, :background, :biography, :private])
+    params.expect(user: [:profile_picture, :background, :biography, :private, :email_notifications])
   end
 
   def trivia_valid?

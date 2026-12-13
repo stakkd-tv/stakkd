@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -302,6 +302,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.index ["language_id"], name: "index_movies_on_language_id"
   end
 
+  create_table "notification_events", force: :cascade do |t|
+    t.bigint "recipient_id", null: false
+    t.string "subject_type", null: false
+    t.bigint "subject_id", null: false
+    t.string "event_key", null: false
+    t.index ["recipient_id", "subject_type", "subject_id", "event_key"], name: "idx_on_recipient_id_subject_type_subject_id_event_k_3e4bfd033d", unique: true
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "recipient_id", null: false
+    t.bigint "actor_id"
+    t.string "source_type", null: false
+    t.bigint "source_id", null: false
+    t.string "kind", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_notifications_on_actor_id"
+    t.index ["read_at"], name: "index_notifications_on_read_at", where: "(read_at IS NOT NULL)"
+    t.index ["recipient_id", "created_at", "id"], name: "index_notifications_on_recipient_id_and_created_at_and_id"
+    t.index ["source_type", "source_id"], name: "index_notifications_on_source"
+  end
+
   create_table "people", force: :cascade do |t|
     t.string "alias"
     t.text "biography"
@@ -520,6 +543,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.datetime "confirmed_at"
     t.datetime "created_at", null: false
     t.string "email_address", null: false
+    t.boolean "email_notifications", default: true, null: false
     t.string "password_digest", null: false
     t.boolean "private", default: false, null: false
     t.datetime "updated_at", null: false
@@ -582,6 +606,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   add_foreign_key "franchise_items", "franchises"
   add_foreign_key "genre_assignments", "genres"
   add_foreign_key "history_items", "users"
+  add_foreign_key "notification_events", "users", column: "recipient_id", on_delete: :cascade
+  add_foreign_key "notifications", "users", column: "actor_id", on_delete: :nullify
+  add_foreign_key "notifications", "users", column: "recipient_id", on_delete: :cascade
   add_foreign_key "popularity_contributions", "users", on_delete: :cascade
   add_foreign_key "ratings", "users", on_delete: :cascade
   add_foreign_key "reactions", "users", on_delete: :cascade

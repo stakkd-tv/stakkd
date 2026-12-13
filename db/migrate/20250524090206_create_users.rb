@@ -6,6 +6,7 @@ class CreateUsers < ActiveRecord::Migration[8.0]
       t.string :username, null: false
       t.text :biography
       t.boolean :private, null: false, default: false
+      t.boolean :email_notifications, null: false, default: true
       t.datetime :confirmed_at
       t.datetime :confirmation_reminder_sent_at
       t.datetime :banned_at

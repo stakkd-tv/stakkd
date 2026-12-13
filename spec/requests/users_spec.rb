@@ -191,7 +191,8 @@ RSpec.describe "Users", type: :request do
         profile_picture: Rack::Test::UploadedFile.new(File.join(Rails.root, "spec", "support", "assets", "300x450.png")),
         background: Rack::Test::UploadedFile.new(File.join(Rails.root, "spec", "support", "assets", "300x450.png")),
         biography: "Testing",
-        private: true
+        private: true,
+        email_notifications: false
       }
     }
 
@@ -235,6 +236,7 @@ RSpec.describe "Users", type: :request do
         user.reload
         expect(user.biography).to eq "Testing"
         expect(user.private).to eq true
+        expect(user.email_notifications).to be false
         expect(user.profile_picture).to be_attached
         expect(user.background).to be_attached
       end

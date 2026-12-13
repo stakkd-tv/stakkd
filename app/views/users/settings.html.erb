@@ -50,6 +50,8 @@
         <small class="inline-block mt-2">Private accounts are not publicly accessible by other people. If you don't want people to see your watch history, enable this.</small>
       <% end %>
 
+      <%= render "shared/form_toggle_field", form:, field: :email_notifications %>
+
       <div>
         <%= form.submit "Save" %>
       </div>
