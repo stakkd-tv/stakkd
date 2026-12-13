@@ -68,6 +68,24 @@ RSpec.describe "Reactions", type: :request do
       let(:submit_request) { -> { put path, params: {kind: "like"} } }
     end
 
+    it "notifies the comment author only on the first reaction by each user" do
+      sign_in(user)
+      put path, params: {kind: "heart"}
+
+      reaction = user.reactions.find_by!(reactable: comment)
+      expect(other_user.notifications.sole).to have_attributes(source: reaction, actor: user, kind: "reaction")
+
+      expect do
+        put path, params: {kind: "heart"}
+        put path, params: {kind: "fire"}
+        delete path
+        put path, params: {kind: "heart"}
+      end.not_to change(Notification, :count)
+
+      sign_in(other_user)
+      expect { put path, params: {kind: "like"} }.not_to change(Notification, :count)
+    end
+
     it "sets and replaces only the signed-in user's reaction" do
       sign_in(user)
       comment.reactions.create!(user: other_user, kind: :like)

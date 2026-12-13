@@ -46,6 +46,27 @@ RSpec.describe Manage::Reactions do
   end
 
   describe "#set!" do
+    it "notifies the reply author only for the actor's first reaction" do
+      actor_manager = described_class.new(other_user)
+      reaction = actor_manager.set!(reply, kind: :like)
+
+      expect(user.notifications.sole).to have_attributes(kind: "reaction", actor: other_user, source: reaction)
+
+      expect do
+        actor_manager.set!(reply, kind: :like)
+        actor_manager.set!(reply, kind: :fire)
+        actor_manager.clear!(reply)
+        actor_manager.set!(reply, kind: :heart)
+      end.not_to change(Notification, :count)
+    end
+
+    it "skips notifications for self-reactions and image votes" do
+      expect do
+        manager.set!(comment, kind: :like)
+        manager.set!(image, kind: :like)
+      end.not_to change(Notification, :count)
+    end
+
     it "sets a reaction, replaces it in place, and leaves a repeated set unchanged" do
       reaction = manager.set!(reply, kind: :like)
 

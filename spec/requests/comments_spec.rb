@@ -376,6 +376,13 @@ RSpec.describe "Comments", type: :request do
     context "with an active account" do
       before { sign_in(author) }
 
+      it "notifies an existing account mentioned in a new comment" do
+        body = "@#{other_user.username} @#{other_user.username.upcase}"
+        post comments_path, params: {comment: record_params.merge(body:)}
+
+        expect(other_user.notifications.sole).to have_attributes(source: Comment.find_by!(body:), kind: "mention")
+      end
+
       it "creates a top-level comment using the session author" do
         root = post_comment
         post comments_path(id: root.id), params: {comment: record_params.merge(body:, user_id: other_user.id)}, headers: frame_headers(composer_id)
@@ -395,6 +402,16 @@ RSpec.describe "Comments", type: :request do
         expect(Comment.where(record:)).to be_empty
       end
 
+      it "does not create a notification when the comment fails to save" do
+        body = "@#{other_user.username} #{oversized_body}"
+
+        expect do
+          post comments_path, params: {comment: record_params.merge(body:)}, headers: frame_headers(composer_id)
+        end.not_to change(Notification, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
       it "returns not found for a missing catalogue record" do
         post comments_path, params: {comment: record_params.merge(body:, record_id: record.id + 1)}
 
@@ -411,6 +428,17 @@ RSpec.describe "Comments", type: :request do
 
     context "with an active account" do
       before { sign_in(author) }
+
+      it "notifies the parent author once and other mentioned users separately" do
+        mentioned = FactoryBot.create(:user)
+        body = "@#{other_user.username} @#{mentioned.username} @#{author.username}"
+        post replies_comment_path(parent), params: {comment: {body:}}
+
+        reply = Comment.find_by!(body:)
+        expect(Notification.where(source: reply).pluck(:recipient_id, :kind)).to contain_exactly(
+          [other_user.id, "reply"], [mentioned.id, "mention"]
+        )
+      end
 
       it "uses the parent in the URL to place a nested reply in the right discussion" do
         child = post_comment(parent:, user: other_user)
@@ -461,6 +489,19 @@ RSpec.describe "Comments", type: :request do
     let(:submit_request) { -> { patch comment_path(comment), params: {comment: {body:}} } }
 
     it_behaves_like "a comment write requiring an active user"
+
+    it "notifies a newly mentioned user once across edits" do
+      sign_in(author)
+      mention = "@#{other_user.username}"
+      patch comment_path(comment), params: {comment: {body: mention}}
+      expect(other_user.notifications.sole).to have_attributes(source: comment, actor: author, kind: "mention")
+
+      patch comment_path(comment), params: {comment: {body: "Removed mention"}}
+      other_user.notifications.delete_all
+      expect do
+        patch comment_path(comment), params: {comment: {body: "Hello #{mention}"}}
+      end.not_to change(Notification, :count)
+    end
 
     it "renders the updated body in the edit frame for an HTML response" do
       sign_in(author)

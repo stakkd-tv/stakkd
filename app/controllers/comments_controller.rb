@@ -33,7 +33,14 @@ class CommentsController < ApplicationController
     form = parent ? helpers.reply_comment_form(parent.id) : helpers.new_comment_form(record)
     comment = record.comments.build(parent:, user: current_user, body: attributes[:body])
 
-    if comment.save
+    saved = Comment.transaction do
+      next false unless comment.save
+
+      Notifications.comment_posted(comment)
+      true
+    end
+
+    if saved
       respond_to do |format|
         format.html { render_composer(Comment.new, form) }
         format.turbo_stream do
@@ -56,7 +63,9 @@ class CommentsController < ApplicationController
       # Lock the live row so an edit cannot overwrite a concurrent deletion.
       comment = owned_comments.lock.find(params.expect(:id))
       form = helpers.edit_comment_form(comment)
+      previous_mentions = comment.mentions
       if comment.update(params.expect(comment: [:body]))
+        Notifications.notify_mentions(comment, previous_mentions:)
         respond_to do |format|
           format.html { render_saved_comment(comment, form) }
           format.turbo_stream { render :update, locals: {comment: Comment.with_thread_context.find(comment.id)} }

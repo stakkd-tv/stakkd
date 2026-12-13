@@ -27,7 +27,9 @@ module Manage
       with_locked_target(target) do |reactions|
         reaction = reactions.first_or_initialize
         reaction.kind = kind
-        reaction.save! if reaction.new_record? || reaction.changed?
+        added = reaction.new_record?
+        reaction.save! if added || reaction.changed?
+        Notifications.reaction_added(reaction) if added
         reaction
       end
     end
@@ -42,7 +44,8 @@ module Manage
       raise InactiveUser unless @user&.persisted?
       raise ActiveRecord::RecordNotFound unless target&.persisted? && Reaction::TARGETS.value?(target.class.polymorphic_name)
 
-      @user.with_lock do
+      # Serialize reaction writes while allowing notifications to reference this user.
+      @user.with_lock("FOR NO KEY UPDATE") do
         raise InactiveUser unless @user.active?
 
         target.with_lock do
