@@ -1,7 +1,7 @@
 class Reaction < ApplicationRecord
   KINDS = %w[like dislike heart fire skull eyes laugh confused].freeze
   IMAGE_KINDS = %w[like dislike].freeze
-  TARGET_TYPES = %w[Comment ActiveStorage::Attachment].freeze
+  TARGETS = {"comments" => "Comment", "images" => "ActiveStorage::Attachment"}.freeze
 
   # Associations
   belongs_to :user
@@ -9,27 +9,35 @@ class Reaction < ApplicationRecord
 
   # Validations
   validates :user_id, uniqueness: {scope: [:reactable_type, :reactable_id]}
-  validates :reactable_type, inclusion: {in: TARGET_TYPES}
+  validates :reactable_type, inclusion: {in: TARGETS.values}
   validates :kind, inclusion: {in: KINDS}
   validate :validate_target
 
   # Callbacks
   before_save :lock_target
 
+  def self.eligible_target?(target)
+    case target
+    when Comment then !target.deleted?
+    when ActiveStorage::Attachment then target.gallery_image?
+    else false
+    end
+  end
+
   private
 
   def validate_target
-    return unless TARGET_TYPES.include?(reactable_type)
+    return unless TARGETS.value?(reactable_type)
 
     target = reactable
-    case target
-    when Comment
-      errors.add(:reactable, :invalid) if target.deleted?
-    when ActiveStorage::Attachment
-      errors.add(:reactable, :invalid) unless target.gallery_image?
-      errors.add(:kind, :inclusion) unless IMAGE_KINDS.include?(kind)
-    else
+    if target.nil?
       errors.add(:reactable, :required)
+    elsif !self.class.eligible_target?(target)
+      errors.add(:reactable, :invalid)
+    end
+
+    if target.is_a?(ActiveStorage::Attachment) && !IMAGE_KINDS.include?(kind)
+      errors.add(:kind, :inclusion)
     end
   end
 

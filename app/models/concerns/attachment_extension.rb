@@ -10,9 +10,9 @@ module AttachmentExtension
   end
 
   def gallery_image?
-    Comment::RECORD_TYPES.include?(record_type) && record &&
-      record.class.attachment_reflections.key?(name) &&
-      record.class.available_galleries.include?(name.to_sym)
+    owner = record
+    owner.is_a?(HasGalleries) && owner.class.attachment_reflections.key?(name) &&
+      owner.class.available_galleries.include?(name.to_sym)
   end
 
   # Active Storage purges attachments with delete, bypassing destroy callbacks.

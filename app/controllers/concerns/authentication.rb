@@ -24,6 +24,14 @@ module Authentication
     redirect_to new_session_path, status: :see_other, alert: "Your account has been banned. Reason: #{user.ban_reason}"
   end
 
+  def require_active_user
+    if current_user.nil?
+      head :unauthorized
+    elsif !current_user.active?
+      head :forbidden
+    end
+  end
+
   def require_authentication
     resume_session || request_authentication
   end

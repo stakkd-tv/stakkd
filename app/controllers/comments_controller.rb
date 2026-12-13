@@ -82,14 +82,6 @@ class CommentsController < ApplicationController
 
   private
 
-  def require_active_user
-    if current_user.nil?
-      head :unauthorized
-    elsif !current_user.active?
-      head :forbidden
-    end
-  end
-
   def owned_comments
     current_user.comments.where(deleted_at: nil)
   end

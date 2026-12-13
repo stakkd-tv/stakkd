@@ -21,6 +21,12 @@ Rails.application.routes.draw do
     post :replies, on: :member, action: :create
   end
 
+  scope "reactions/:target_type/:target_id", constraints: {target_type: Regexp.union(Reaction::TARGETS.keys), target_id: /[1-9][0-9]*/} do
+    get "/", to: "reactions#show", as: :reaction
+    put "/", to: "reactions#update"
+    delete "/", to: "reactions#destroy"
+  end
+
   resources :users, only: [:show, :new, :create, :update] do
     resources :stacks, except: [:edit], controller: "users/stacks" do
       resources :stack_items, only: [:destroy], controller: "users/stack_items" do

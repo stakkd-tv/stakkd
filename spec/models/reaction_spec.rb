@@ -46,6 +46,23 @@ RSpec.describe Reaction, type: :model do
     end
   end
 
+  describe ".eligible_target?" do
+    it "accepts a live comment and a gallery attachment" do
+      expect(described_class).to be_eligible_target(comment)
+      expect(described_class).to be_eligible_target(attach_poster)
+    end
+
+    it "rejects deleted comments, non-gallery attachments, and other targets" do
+      record.comments.create!(user:, parent: comment, body: "Reply")
+      comment.remove!
+      user.profile_picture.attach(attach_poster.blob)
+
+      [comment.reload, user.profile_picture.attachment, record, nil].each do |target|
+        expect(described_class).not_to be_eligible_target(target)
+      end
+    end
+  end
+
   describe "before_save :lock_target" do
     it "saves a reaction when the actor and target still exist" do
       expect(described_class.create!(user:, reactable: comment, kind: :fire)).to be_persisted

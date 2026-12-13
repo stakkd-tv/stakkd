@@ -27,6 +27,16 @@ RSpec.describe ActiveStorage::Attachment, type: :model do
 
       expect(user.profile_picture.attachment).not_to be_gallery_image
     end
+
+    it "rejects an attachment name that is not an image gallery on the owner" do
+      expect(described_class.new(record:, name: "videos", blob: attachment.blob)).not_to be_gallery_image
+    end
+
+    it "rejects an attachment whose owner is missing" do
+      orphan = described_class.new(record_type: record.class.polymorphic_name, record_id: -1, name: "posters")
+
+      expect(orphan).not_to be_gallery_image
+    end
   end
 
   describe "after_destroy :remove_reactions" do
