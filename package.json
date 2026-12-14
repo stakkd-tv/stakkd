@@ -28,7 +28,7 @@
     "marked": "^18.2.1",
     "marked-inline-spoilers": "^1.0.2",
     "sanitize-html": "^2.18.2",
-    "slim-select": "^4.6.4",
+    "slim-select": "^4.7.0",
     "sortablejs": "^1.15.7",
     "tabulator-tables": "^6.7.1",
     "typesense-instantsearch-adapter": "^3.0.3"
