@@ -1045,7 +1045,7 @@ __metadata:
     tailwindcss: "npm:^4.3.5"
     tsc-watch: "npm:^7.2.1"
     typescript: "npm:^7.0.2"
-    typesense-instantsearch-adapter: "npm:^3.0.3"
+    typesense-instantsearch-adapter: "npm:^3.0.4"
   languageName: unknown
   linkType: soft
 
@@ -2476,27 +2476,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typesense-instantsearch-adapter@npm:^3.0.3":
-  version: 3.0.3
-  resolution: "typesense-instantsearch-adapter@npm:3.0.3"
+"typesense-instantsearch-adapter@npm:^3.0.4":
+  version: 3.0.4
+  resolution: "typesense-instantsearch-adapter@npm:3.0.4"
   dependencies:
-    typesense: "npm:3.0.6"
+    typesense: "npm:3.2.0"
   peerDependencies:
     "@babel/runtime": ^7.24.1
-  checksum: 10c0/a8d7f1b2e3ae5cbcbccd4b35cdb949f553413ee699da3ac9507cfd545daaa05908d94df9573e03295fcdf9ced4903f4577a65c2f25e517d3a3e0ab763bc0e685
+  checksum: 10c0/362708bc132b7b872dd316f2c8abf7e817b47e8a23e68de193da838e5310e0fc3e595e0367da323284465d960124e49a8bbc641e1322bebb6e98682775c30a7b
   languageName: node
   linkType: hard
 
-"typesense@npm:3.0.6":
-  version: 3.0.6
-  resolution: "typesense@npm:3.0.6"
+"typesense@npm:3.2.0":
+  version: 3.2.0
+  resolution: "typesense@npm:3.2.0"
   dependencies:
     axios: "npm:^1.15.0"
     loglevel: "npm:^1.9.2"
     tslib: "npm:^2.8.1"
   peerDependencies:
     "@babel/runtime": ^7.23.2
-  checksum: 10c0/81ad2476dd8507d5ba912034ec280ad65c6f601a4388cd54ae45778b93f075762c4570dfa2d4ffc1e589e84582267cddf81a369d649e42745ea88d29dc0e642b
+  checksum: 10c0/e3c1584ac488a9acf2b3ed767ecdb94cb8d72a329ae0d595f209b592561f8fa5cfce50d029fa43eba1adf056b69b70e49e40959ec3a2a558f3706e5b206121d0
   languageName: node
   linkType: hard
 
