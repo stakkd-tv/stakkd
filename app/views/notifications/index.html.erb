@@ -1,55 +1,25 @@
 <% content_for :title, "Stakkd - Notifications" %>
 <% turbo_exempts_page_from_cache %>
 
-<main class="max-w-7xl mx-auto mt-24 mb-12 px-4 sm:px-8 md:mt-32 text-white">
-  <header class="flex items-center gap-4 border-b border-white/15 pb-6 mb-6">
-    <span class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-pop/40 bg-pop/10 text-pop">
-      <i class="fa-solid fa-bell text-xl" aria-hidden="true"></i>
-    </span>
-    <div>
-      <h1 class="font-domine text-3xl sm:text-4xl font-bold">Notifications</h1>
-      <p class="text-sm text-white/70 mt-1">Replies, reactions and mentions from your discussions.</p>
-    </div>
-  </header>
-  <div class="grid gap-6 md:grid-cols-[10rem_minmax(0,1fr)]">
-    <nav aria-label="Account" class="hidden md:flex flex-col gap-1">
-      <div class="flex items-center gap-2 px-3 py-2 mb-1">
-        <%= image_tag current_user.avatar, class: "size-8 rounded-full object-cover", alt: "" %>
-        <strong class="min-w-0 wrap-break-word"><%= current_user.username %></strong>
-      </div>
-      <% [
-           ["Profile", user_path("me"), "user"],
-           ["Notifications", notifications_path, "bell"],
-           ["Settings", user_settings_path, "gear"]
-         ].each do |label, path, icon| %>
-        <% selected = label == "Notifications" %>
-        <%= link_to path, data: {turbo_prefetch: false}, aria: {current: ("page" if selected)},
-              class: class_names("link-flex gap-3 px-3 py-2 rounded-r text-white hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out",
-                selected && "bg-pop/10 border-l-2 border-pop font-semibold") do %>
-          <i class="fa-solid fa-<%= icon %> w-4" aria-hidden="true"></i>
-          <%= label %>
+<%= render "shared/account_management_layout", user: current_user, title: "Notifications", subheader: "Replies, reactions and mentions from your discussions.", icon: "bell", active_page: "Notifications" do %>
+  <section aria-label="Recent notifications" class="overflow-hidden rounded-xl border border-white/15 bg-background-darker">
+    <% if @notifications.empty? %>
+      <p class="px-4 py-8 text-center text-white/75">No notifications to show.</p>
+    <% else %>
+      <% @notifications.group_by { |notification| notification.created_at.today? ? "Today" : "Earlier" }.each do |label, notifications| %>
+        <h2 class="bg-background-darker text-xs font-bold text-white/75 px-4 py-2 border-b border-white/10"><%= label %></h2>
+        <ul role="list"><%= render notifications %></ul>
+      <% end %>
+    <% end %>
+    <% if @notifications.previous_page || @notifications.next_page %>
+      <nav aria-label="Notification pages" class="flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 py-3 text-sm">
+        <% if @notifications.previous_page %>
+          <%= link_to "Newer notifications", notifications_path(page: @notifications.previous_page), data: {turbo_prefetch: false}, class: "hover:text-pop hover:underline" %>
         <% end %>
-      <% end %>
-    </nav>
-    <section aria-label="Recent notifications" class="overflow-hidden rounded-xl border border-white/15 bg-background-darker">
-      <% if @notifications.empty? %>
-        <p class="px-4 py-8 text-center text-white/75">No notifications to show.</p>
-      <% else %>
-        <% @notifications.group_by { |notification| notification.created_at.today? ? "Today" : "Earlier" }.each do |label, notifications| %>
-          <h2 class="bg-background-darker text-xs font-bold text-white/75 px-4 py-2 border-b border-white/10"><%= label %></h2>
-          <ul role="list"><%= render notifications %></ul>
+        <% if @notifications.next_page %>
+          <%= link_to "Show older notifications", notifications_path(page: @notifications.next_page), data: {turbo_prefetch: false}, class: "hover:text-pop hover:underline" %>
         <% end %>
-      <% end %>
-      <% if @notifications.previous_page || @notifications.next_page %>
-        <nav aria-label="Notification pages" class="flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 py-3 text-sm">
-          <% if @notifications.previous_page %>
-            <%= link_to "Newer notifications", notifications_path(page: @notifications.previous_page), data: {turbo_prefetch: false}, class: "hover:text-pop hover:underline" %>
-          <% end %>
-          <% if @notifications.next_page %>
-            <%= link_to "Show older notifications", notifications_path(page: @notifications.next_page), data: {turbo_prefetch: false}, class: "hover:text-pop hover:underline" %>
-          <% end %>
-        </nav>
-      <% end %>
-    </section>
-  </div>
-</main>
+      </nav>
+    <% end %>
+  </section>
+<% end %>

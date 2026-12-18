@@ -9,6 +9,15 @@ RSpec.describe "users/settings", type: :view do
   it "renders the user settings form" do
     render
 
+    assert_select "header h1", text: "Your Settings"
+    assert_select "header i.fa-gear"
+    assert_select "nav[aria-label='Account']" do
+      assert_select "a[aria-current='page']", count: 1
+      assert_select "a[aria-current='page'][href=?]", user_settings_path, text: "Settings"
+      assert_select "a[href=?]", user_path("me"), text: "Profile"
+      assert_select "a[href=?]", notifications_path, text: "Notifications"
+    end
+
     assert_select "form[action='#{user_path(@user)}'][method='post']" do
       assert_select "input[name='user[profile_picture]']"
       assert_select "input[name='user[background]']"
