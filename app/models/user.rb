@@ -31,6 +31,7 @@ class User < ApplicationRecord
   has_many :reactions, dependent: :delete_all
   has_many :notifications, foreign_key: :recipient_id, inverse_of: :recipient, dependent: :delete_all
   has_many :comments
+  has_one :admin_access, dependent: :destroy
   has_one :watchlist, -> { where(type: "watchlist") }, class_name: "Stack"
   has_one_attached :profile_picture
   has_one_attached :background
@@ -76,6 +77,10 @@ class User < ApplicationRecord
   end
 
   def hero = background.attached? ? background : "16:9.png"
+
+  def admin? = admin_access.present? && admin_access.persisted?
+
+  def permitted?(permission) = admin? && admin_access.permitted?(permission)
 
   def confirmed? = confirmed_at.present?
 
