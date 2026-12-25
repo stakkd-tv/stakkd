@@ -362,7 +362,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120100) do
     t.index ["item_type", "score", "item_id"], name: "index_popularities_on_type_and_score", order: { score: :desc }
     t.check_constraint "calculation_version > 0", name: "popularities_valid_version"
     t.check_constraint "collection_score >= 0::numeric AND collection_score <> 'NaN'::numeric", name: "popularities_valid_collection_score"
-    t.check_constraint "item_type::text = ANY (ARRAY['Movie'::character varying, 'Show'::character varying, 'Person'::character varying]::text[])", name: "popularities_supported_types"
+    t.check_constraint "item_type::text = ANY (ARRAY['Movie'::character varying::text, 'Show'::character varying::text, 'Person'::character varying::text])", name: "popularities_supported_types"
     t.check_constraint "processed_revision >= 0 AND requested_revision >= processed_revision", name: "popularities_valid_revisions"
     t.check_constraint "rating_score >= 0::numeric AND rating_score <> 'NaN'::numeric", name: "popularities_valid_rating_score"
     t.check_constraint "score >= 0::numeric AND score <> 'NaN'::numeric", name: "popularities_valid_score"
@@ -382,8 +382,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120100) do
     t.datetime "updated_at", null: false
     t.index ["item_type", "item_id"], name: "index_popularity_contributions_on_item"
     t.index ["user_id", "item_type", "item_id", "signal"], name: "index_popularity_contributions_on_user_item_signal", unique: true
-    t.check_constraint "item_type::text = ANY (ARRAY['Movie'::character varying, 'Show'::character varying]::text[])", name: "popularity_contributions_supported_types"
-    t.check_constraint "signal::text = ANY (ARRAY['viewing'::character varying, 'rating'::character varying, 'watchlist'::character varying, 'collection'::character varying, 'stack'::character varying]::text[])", name: "popularity_contributions_supported_signals"
+    t.check_constraint "item_type::text = ANY (ARRAY['Movie'::character varying::text, 'Show'::character varying::text])", name: "popularity_contributions_supported_types"
+    t.check_constraint "signal::text = ANY (ARRAY['viewing'::character varying::text, 'rating'::character varying::text, 'watchlist'::character varying::text, 'collection'::character varying::text, 'stack'::character varying::text])", name: "popularity_contributions_supported_signals"
   end
 
   create_table "ratings", force: :cascade do |t|
