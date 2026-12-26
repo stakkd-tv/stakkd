@@ -6,7 +6,7 @@
     "@tailwindcss/cli": "^4.3.5",
     "@types/sanitize-html": "^2.16.2",
     "@types/sortablejs": "^1.15.9",
-    "@types/tabulator-tables": "^6.3.6",
+    "@types/tabulator-tables": "^6.3.7",
     "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.5",
     "tsc-watch": "^7.2.1",

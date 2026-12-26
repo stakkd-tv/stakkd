@@ -829,10 +829,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/tabulator-tables@npm:^6.3.6":
-  version: 6.3.6
-  resolution: "@types/tabulator-tables@npm:6.3.6"
-  checksum: 10c0/d8b4df570bba7904194e75dc38702a1d91a17e1cfe426637603afbfbac7249754ba78b788e07e6836d7bfcc2c45753bc40953fd682a9aeb0f996f2e1082c7e4a
+"@types/tabulator-tables@npm:^6.3.7":
+  version: 6.3.7
+  resolution: "@types/tabulator-tables@npm:6.3.7"
+  checksum: 10c0/d16e1b897291fdd184a3fed4c0bc661c1fd67ce476cf3b4a35865484ac9593196900df56af7830de79bf1b3950217774cca644cf46ce9bb73b4ef95008ad0f8e
   languageName: node
   linkType: hard
 
@@ -1030,7 +1030,7 @@ __metadata:
     "@tailwindcss/cli": "npm:^4.3.5"
     "@types/sanitize-html": "npm:^2.16.2"
     "@types/sortablejs": "npm:^1.15.9"
-    "@types/tabulator-tables": "npm:^6.3.6"
+    "@types/tabulator-tables": "npm:^6.3.7"
     easymde: "npm:^2.21.0"
     echarts: "npm:^6.1.0"
     esbuild: "npm:^0.28.2"
