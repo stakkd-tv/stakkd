@@ -16,6 +16,7 @@ RSpec.describe User, type: :model do
     it { should have_many(:reactions).dependent(:delete_all) }
     it { should have_many(:notifications).with_foreign_key(:recipient_id).inverse_of(:recipient).dependent(:delete_all) }
     it { should have_many(:comments) }
+    it { should have_one(:admin_access).dependent(:destroy) }
     it { should have_one(:watchlist) }
     it { should have_one_attached(:profile_picture) }
     it { should have_one_attached(:background) }
@@ -249,6 +250,58 @@ RSpec.describe User, type: :model do
         user = FactoryBot.create(:user)
         expect(user.hero).to eq "16:9.png"
       end
+    end
+  end
+
+  describe "#admin?" do
+    let(:user) { FactoryBot.create(:user) }
+
+    it "returns false without admin access" do
+      expect(user.admin?).to be false
+    end
+
+    it "returns false for unsaved admin access" do
+      user.build_admin_access
+      expect(user.admin?).to be false
+    end
+
+    it "returns true for admins without permissions" do
+      user.create_admin_access!
+      expect(user.admin?).to be true
+    end
+
+    it "returns false after admin access is destroyed" do
+      user.create_admin_access!.destroy!
+      expect(user.admin?).to be false
+    end
+  end
+
+  describe "#permitted?" do
+    let(:user) { FactoryBot.create(:user) }
+
+    it "returns false without admin access" do
+      expect(user.permitted?(:manage_reports)).to be false
+    end
+
+    it "ignores permissions on unsaved admin access" do
+      user.build_admin_access(permissions: ["manage_reports"])
+      expect(user.permitted?(:manage_reports)).to be false
+    end
+
+    it "grants no permissions by default" do
+      user.create_admin_access!
+      expect(user.permitted?(:manage_users)).to be false
+    end
+
+    it "allows only granted permissions" do
+      user.create_admin_access!(permissions: ["manage_reports"])
+      expect(user.permitted?(:manage_reports)).to be true
+      expect(user.permitted?(:manage_admins)).to be false
+    end
+
+    it "returns false after admin access is destroyed" do
+      user.create_admin_access!(permissions: ["manage_reports"]).destroy!
+      expect(user.permitted?(:manage_reports)).to be false
     end
   end
 
