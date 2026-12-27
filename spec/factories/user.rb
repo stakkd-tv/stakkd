@@ -7,5 +7,9 @@ FactoryBot.define do
     trait :confirmed do
       confirmed_at { Time.current }
     end
+
+    trait :all_access do
+      admin_access { association(:admin_access, :all_access, user: instance) }
+    end
   end
 end

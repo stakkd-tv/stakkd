@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
 
+  draw :admin
   draw :movie_routes
   draw :show_routes
   draw :franchise_routes
