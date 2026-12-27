@@ -14,6 +14,7 @@ ApplicationRecord.transaction do
   Genre.delete_all
   Movie.delete_all
   Session.delete_all
+  AdminAccess.delete_all
   User.delete_all
   Company.delete_all
 end
@@ -68,7 +69,8 @@ biography = <<~HEREDOC
 
   ||Spoilers work too!|| <- Hover over this!
 HEREDOC
-crxssed = User.create(username: "crxssed", email_address: "test@example.com", password: "123456", biography:, confirmed_at: Time.current, profile_picture: Rack::Test::UploadedFile.new(File.join(Rails.root, "spec", "support", "assets", "300x450.png")))
+crxssed = User.create!(username: "crxssed", email_address: "test@example.com", password: "123456", biography:, confirmed_at: Time.current, profile_picture: Rack::Test::UploadedFile.new(File.join(Rails.root, "spec", "support", "assets", "300x450.png")))
+crxssed.promote_to_admin!(permissions: AdminAccess::PERMISSIONS) if Rails.env.local?
 other_user = User.create(username: "other_user", email_address: "test2@example.com", password: "123456", confirmed_at: Time.current)
 User.create(username: "unconfirmed_user", email_address: "test3@example.com", password: "123456")
 User.create(username: "banned_user", email_address: "test4@example.com", password: "123456").ban!(reason: "Spam")
