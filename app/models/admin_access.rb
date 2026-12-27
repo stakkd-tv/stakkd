@@ -11,7 +11,25 @@ class AdminAccess < ApplicationRecord
     PERMISSIONS.include?(name) && permissions.include?(name)
   end
 
+  def grant!(*permissions)
+    names = permission_names(permissions)
+    with_lock { update!(permissions: self.permissions | names) }
+  end
+
+  def revoke!(*permissions)
+    names = permission_names(permissions)
+    with_lock { update!(permissions: self.permissions - names) }
+  end
+
   private
+
+  def permission_names(permissions)
+    names = permissions.map(&:to_s)
+    unknown = names - PERMISSIONS
+    raise ArgumentError, "Unknown permissions: #{unknown.join(", ")}" if unknown.any?
+
+    names
+  end
 
   def valid_permissions
     unless permissions.is_a?(Array)

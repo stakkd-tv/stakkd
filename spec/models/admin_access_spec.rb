@@ -35,4 +35,52 @@ RSpec.describe AdminAccess, type: :model do
       expect(access.permitted?(:unknown)).to be false
     end
   end
+
+  describe "#grant!" do
+    let(:access) { FactoryBot.create(:admin_access, permissions: ["manage_reports"]) }
+
+    it "adds multiple permissions while preserving existing ones" do
+      access.grant!(:manage_users, "manage_admins")
+      expect(access.reload.permissions).to contain_exactly("manage_reports", "manage_users", "manage_admins")
+    end
+
+    it "ignores duplicate and previously granted permissions" do
+      access.grant!(:manage_reports, :manage_users, "manage_users")
+      expect(access.reload.permissions).to contain_exactly("manage_reports", "manage_users")
+    end
+
+    it "preserves grants from another console session" do
+      described_class.find(access.id).grant!(:manage_admins)
+      access.grant!(:manage_users)
+      expect(access.reload.permissions).to contain_exactly("manage_reports", "manage_admins", "manage_users")
+    end
+
+    it "rejects unknown permissions without applying any grants" do
+      expect { access.grant!(:manage_users, :unknown) }.to raise_error(ArgumentError, /unknown/)
+      expect(access.reload.permissions).to eq(["manage_reports"])
+    end
+  end
+
+  describe "#revoke!" do
+    let(:access) { FactoryBot.create(:admin_access, permissions: %w[manage_reports manage_users]) }
+
+    it "removes only the specified permissions" do
+      access.revoke!(:manage_users)
+      expect(access.reload.permissions).to eq(["manage_reports"])
+    end
+
+    it "can remove all permissions without removing admin access" do
+      access.revoke!("manage_reports", :manage_users)
+      expect(access.reload.permissions).to be_empty
+    end
+
+    it "ignores permissions that are already absent" do
+      expect { access.revoke!(:manage_admins) }.not_to change { access.reload.permissions }
+    end
+
+    it "rejects unknown permissions without applying any revocations" do
+      expect { access.revoke!(:manage_reports, :unknown) }.to raise_error(ArgumentError, /unknown/)
+      expect(access.reload.permissions).to contain_exactly("manage_reports", "manage_users")
+    end
+  end
 end
