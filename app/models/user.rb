@@ -82,6 +82,21 @@ class User < ApplicationRecord
 
   def permitted?(permission) = admin? && admin_access.permitted?(permission)
 
+  def promote_to_admin!(permissions: [])
+    with_lock do
+      access = admin_access || AdminAccess.new(user_id: id)
+      access.grant!(*permissions)
+      reload_admin_access
+    end
+  end
+
+  def demote_from_admin!
+    with_lock do
+      admin_access&.destroy!
+      reset_admin_access
+    end
+  end
+
   def confirmed? = confirmed_at.present?
 
   def ban!(reason:, banned_by: nil)

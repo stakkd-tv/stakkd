@@ -305,6 +305,53 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#promote_to_admin!" do
+    let(:user) { FactoryBot.create(:user) }
+
+    it "creates admin access without permissions by default" do
+      user.promote_to_admin!
+      expect(user).to be_admin
+      expect(user.reload.admin_access.permissions).to be_empty
+    end
+
+    it "grants the initial permissions once" do
+      user.promote_to_admin!(permissions: [:manage_users, "manage_reports", :manage_users])
+      expect(user.reload.admin_access.permissions).to contain_exactly("manage_users", "manage_reports")
+    end
+
+    it "preserves existing access and adds any new permissions" do
+      access = user.create_admin_access!(permissions: ["manage_reports"])
+      user.promote_to_admin!
+      user.promote_to_admin!(permissions: [:manage_users])
+
+      expect(user.reload.admin_access).to eq(access)
+      expect(user.admin_access.permissions).to contain_exactly("manage_reports", "manage_users")
+    end
+
+    it "does not create admin access when a permission is unknown" do
+      expect { user.promote_to_admin!(permissions: [:manage_users, :unknown]) }.to raise_error(ArgumentError, /unknown/)
+      expect(user.admin_access).to be_nil
+      expect(user.reload).not_to be_admin
+    end
+  end
+
+  describe "#demote_from_admin!" do
+    let(:user) { FactoryBot.create(:user) }
+
+    it "removes admin access and all permissions" do
+      user.create_admin_access!(permissions: ["manage_reports"])
+      user.demote_from_admin!
+
+      expect(user.admin_access).to be_nil
+      expect(user.reload).not_to be_admin
+      expect(user.permitted?(:manage_reports)).to be false
+    end
+
+    it "does nothing for a regular user" do
+      expect { user.demote_from_admin! }.not_to change { AdminAccess.count }
+    end
+  end
+
   describe "#confirmed?" do
     it "returns true for confirmed users" do
       user = FactoryBot.create(:user, :confirmed)
