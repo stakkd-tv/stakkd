@@ -21,8 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Fugaz+One&display=swap" rel="stylesheet">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag(*app_stylesheets_paths.excluding("admin.css"), "data-turbo-track": "reload") %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
 
     <%= yield :head %>

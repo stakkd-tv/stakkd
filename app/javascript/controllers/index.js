@@ -18,6 +18,9 @@ import StackButtonController from './actions/stack_button_controller'
 import StackDialogController from './actions/stack_dialog_controller'
 import WatchlistButtonController from './actions/watchlist_button_controller'
 
+// Admin specific
+import AdminLayoutController from './admin/layout_controller'
+
 import { application } from './application'
 import CollectionControlsController from './collection_controls_controller'
 import CommentReactionsController from './comment_reactions_controller'
@@ -57,6 +60,8 @@ application.register('rating-dialog', RatingDialogController)
 application.register('stack-button', StackButtonController)
 application.register('stack-dialog', StackDialogController)
 application.register('watchlist-button', WatchlistButtonController)
+
+application.register('admin--layout', AdminLayoutController)
 
 application.register('collection-controls', CollectionControlsController)
 application.register('comment-reactions', CommentReactionsController)

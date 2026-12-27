@@ -1,0 +1,14 @@
+<nav aria-label="Breadcrumb" class="min-w-0">
+  <ol class="flex items-center gap-2">
+    <% items.each_with_index do |item, index| %>
+      <% if index == items.size - 1 %>
+        <li class="truncate font-medium" aria-current="page"><%= item.fetch(:label) %></li>
+      <% else %>
+        <li class="hidden min-w-0 items-center gap-2 text-(--admin-muted) sm:flex">
+          <%= link_to_unless_current item.fetch(:label), item.fetch(:path), class: "truncate hover:underline" %>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+        </li>
+      <% end %>
+    <% end %>
+  </ol>
+</nav>

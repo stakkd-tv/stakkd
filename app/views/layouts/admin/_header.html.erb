@@ -1,0 +1,25 @@
+<header class="admin-header sticky top-0 z-10 flex h-16 items-center gap-2 border-b px-3 md:gap-4 md:px-6">
+  <button type="button" class="admin-icon-button" aria-label="Toggle sidebar" aria-controls="admin-sidebar"
+    popovertarget="admin-sidebar" data-admin--layout-target="toggle" data-action="admin--layout#toggleSidebar">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M9 3v18" />
+    </svg>
+  </button>
+  <%= content_for(:breadcrumbs) %>
+  <div role="group" aria-label="Appearance" class="ml-auto flex gap-0.5 rounded-lg bg-(--admin-soft) p-1">
+    <button type="button" class="admin-theme" aria-label="Light mode" value="light"
+      data-admin--layout-target="theme" data-action="admin--layout#selectTheme">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+      </svg>
+      <span class="hidden sm:inline">Light</span>
+    </button>
+    <button type="button" class="admin-theme" aria-label="Dark mode" value="dark"
+      data-admin--layout-target="theme" data-action="admin--layout#selectTheme">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" /></svg>
+      <span class="hidden sm:inline">Dark</span>
+    </button>
+  </div>
+</header>

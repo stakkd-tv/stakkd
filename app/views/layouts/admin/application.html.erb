@@ -1,18 +1,31 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "Stakkd Administration" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= favicon_link_tag "icon.svg", type: "image/svg+xml" %>
+    <%# Apply saved appearance preferences before the first paint. %>
+    <script data-turbo-track="reload" nonce="<%= content_security_policy_nonce %>">
+      {
+        const theme = localStorage.getItem("admin.theme")
+        if (theme === "light" || theme === "dark") document.documentElement.style.colorScheme = theme
+        document.documentElement.toggleAttribute("data-admin-sidebar-collapsed", localStorage.getItem("admin.sidebarCollapsed") === "true")
+      }
+    </script>
+    <%= stylesheet_link_tag "application", "admin", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
     <%= yield :head %>
   </head>
 
-  <body class="bg-background text-white">
-    <main>
-      <%= yield %>
-    </main>
+  <body class="admin-layout flex min-h-dvh text-sm" data-controller="admin--layout">
+    <%= render "layouts/admin/sidebar" %>
+    <div class="min-w-0 flex-1">
+      <%= render "layouts/admin/header" %>
+      <main class="mx-auto max-w-7xl p-5 md:p-8">
+        <%= yield %>
+      </main>
+    </div>
   </body>
 </html>

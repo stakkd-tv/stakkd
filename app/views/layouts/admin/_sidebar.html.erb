@@ -1,0 +1,55 @@
+<aside id="admin-sidebar" class="admin-sidebar" aria-label="Administration"
+  data-admin--layout-target="sidebar" data-action="toggle->admin--layout#updateToggle">
+  <div class="flex h-16 shrink-0 items-center gap-2 px-3">
+    <%= image_tag "icon.svg", alt: "Stakkd", class: "size-10" %>
+    <span class="admin-label text-2xl font-black italic tracking-tight" aria-hidden="true">Stakkd</span>
+    <span class="admin-label rounded border border-(--admin-border) px-1.5 py-0.5 text-xs font-medium text-(--admin-muted)">Admin</span>
+    <button type="button" class="admin-icon-button ml-auto" aria-label="Close sidebar"
+      popovertarget="admin-sidebar" popovertargetaction="hide">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></svg>
+    </button>
+  </div>
+
+  <nav class="flex-1 space-y-1 p-3" aria-label="Admin navigation">
+    <%= link_to admin_root_path, class: "admin-nav-item", aria: {current: current_page?(admin_root_path) ? "page" : nil}, title: "Dashboard" do %>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z" />
+      </svg>
+      <span class="admin-label">Dashboard</span>
+    <% end %>
+
+    <h2 class="admin-group mx-3 mt-6 mb-2 text-[0.6875rem] font-semibold tracking-widest uppercase">
+      <span class="admin-label">Community</span>
+    </h2>
+    <button type="button" class="admin-nav-item" disabled title="Reports">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 22V4c6-5 10 5 16 0v11c-6 5-10-5-16 0" /></svg>
+      <span class="admin-label">Reports</span>
+    </button>
+    <button type="button" class="admin-nav-item" disabled title="Users">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="9" cy="7" r="4" />
+        <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8M18 14a5 5 0 0 1 4 5v2" />
+      </svg>
+      <span class="admin-label">Users</span>
+    </button>
+    <button type="button" class="admin-nav-item" disabled title="Comments">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z" /></svg>
+      <span class="admin-label">Comments</span>
+    </button>
+  </nav>
+
+  <div class="px-3 pb-3">
+    <%= link_to root_path, class: "admin-nav-item", title: "Back to Stakkd" do %>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+      <span class="admin-label">Back to Stakkd</span>
+    <% end %>
+  </div>
+
+  <div class="mx-3 flex items-center gap-3 border-t border-(--admin-border) px-0.5 py-5">
+    <%= image_tag current_user.avatar, alt: "", class: "size-9 shrink-0 rounded-full object-cover" %>
+    <div class="admin-label min-w-0">
+      <p class="truncate font-semibold"><%= current_user.username %></p>
+      <p class="text-xs text-(--admin-muted)">Administrator</p>
+    </div>
+  </div>
+</aside>
