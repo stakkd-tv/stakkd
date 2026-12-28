@@ -85,6 +85,7 @@ RSpec.describe "users/stacks/index.html.erb", type: :view do
       it "marks the stack as private with a lock" do
         render
         assert_select "p.stack_#{stack.id}_private:not(.hidden) i.ph-fill.ph-lock"
+        assert_select "button[data-controller=deletion-button] i.ph-fill.ph-trash"
       end
     end
 

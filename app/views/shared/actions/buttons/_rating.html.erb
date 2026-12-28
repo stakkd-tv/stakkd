@@ -13,9 +13,9 @@
         data-rating-button-url-value="<%= polymorphic_record_path(record, "set_rating") %>"
         data-rating-button-score-value="<%= score || 0 %>"
         data-rating-button-rateable-value="<%= !!record.released? %>">
-  <span class="hidden size-3 shrink-0 place-items-center group-data-[rated=true]/rating:grid"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
+  <span class="hidden size-3 shrink-0 place-items-center group-data-[rated=true]/rating:grid"><i class="ph-fill ph-star" aria-hidden="true"></i></span>
   <span class="absolute inset-0 grid place-items-center group-data-[rated=true]/rating:hidden" aria-hidden="true">
-    <span class="grid size-4 -translate-y-px place-items-center leading-none [&>svg]:block"><i class="fa-regular fa-star"></i></span>
+    <i class="ph ph-star"></i>
   </span>
   <span class="hidden translate-y-px supports-[-moz-appearance:none]:translate-y-0 items-center whitespace-nowrap tabular-nums group-data-[rated=true]/rating:flex" aria-hidden="true"><b data-rating-button-target="badgeScore"><%= score %></b><span class="opacity-75">/10</span></span>
 </button>

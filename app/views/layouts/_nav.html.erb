@@ -25,7 +25,7 @@
     </div>
     <div data-nav-target="button" class="secondary-btn hidden md:block">
       <%= link_to shows_path, class: "link-flex h-full px-6 md:px-9" do %>
-        <i class="hidden! md:block! fa-solid fa-tv text-xl"></i>
+        <i class="hidden! md:inline-flex! ph-fill ph-television text-xl" aria-hidden="true"></i>
         Shows
       <% end %>
     </div>
@@ -48,7 +48,7 @@
           </div>
           <div class="btn">
             <%= link_to franchises_path, class: "link-flex p-4" do %>
-              <i class="fa-solid fa-toolbox text-xl w-3/20"></i>
+              <i class="ph-fill ph-toolbox text-xl w-3/20" aria-hidden="true"></i>
               <p>Franchises</p>
             <% end %>
           </div>
@@ -184,7 +184,7 @@
       Movies
     <% end %>
     <%= link_to shows_path, class: "link-flex rounded-lg border border-pop p-2 hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
-      <i class="fa-solid fa-tv w-2/20"></i>
+      <i class="ph-fill ph-television w-2/20" aria-hidden="true"></i>
       Shows
     <% end %>
     <hr class="border-pop my-2">
@@ -197,7 +197,7 @@
       Companies
     <% end %>
     <%= link_to franchises_path, class: "link-flex rounded-lg border border-pop p-2 hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
-      <i class="fa-solid fa-toolbox w-2/20"></i>
+      <i class="ph-fill ph-toolbox w-2/20" aria-hidden="true"></i>
       Franchises
     <% end %>
     <details class="rounded-lg border border-pop group">

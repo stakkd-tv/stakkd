@@ -10,7 +10,7 @@
       <%= render "shared/actions/buttons/rating", record:, score: entry.rating.score, context: "#{entry.title} · #{entry.subtitle}" %>
     <% else %>
       <span class="absolute top-2 left-2 rounded-full bg-background-darker/90 border border-pop px-2 py-1 text-xs" aria-label="<%= @user %>'s rating: <%= entry.rating.score %> out of 10">
-        <i class="fa-solid fa-star text-pop mr-1" aria-hidden="true"></i><%= entry.rating.score %>/10
+        <i class="ph-fill ph-star text-pop mr-1" aria-hidden="true"></i><%= entry.rating.score %>/10
       </span>
     <% end %>
   </div>

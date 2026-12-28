@@ -27,7 +27,9 @@ RSpec.describe "users/stacks/new.html.erb", type: :view do
 
   it "renders a link to cancel" do
     render
-    assert_select "a[href='#{user_stacks_path(user)}']", text: "Cancel"
+    assert_select "a[href='#{user_stacks_path(user)}']", text: "Cancel" do
+      assert_select "i.ph-fill.ph-x"
+    end
   end
 
   it "renders a form to create a new stack" do
