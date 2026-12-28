@@ -16,7 +16,7 @@
     <p><strong><%= notification.actor&.username || "Someone" %></strong> <%= NotificationsHelper::ACTIONS.fetch(notification.kind) %></p>
     <% if record %>
       <%= link_to polymorphic_record_path(record, nil, anchor: "comments"), class: "link-flex w-fit gap-2 text-xs text-white/70 mt-1 hover:text-pop" do %>
-        <i class="fa-solid fa-<%= NotificationsHelper::ICONS.fetch(notification.kind) %> text-pop" aria-hidden="true"></i>
+        <i class="ph-fill ph-<%= NotificationsHelper::ICONS.fetch(notification.kind) %> text-pop" aria-hidden="true"></i>
         <%= profile_comment_record_label(record).join(" · ") %>
       <% end %>
     <% end %>

@@ -5,7 +5,7 @@ module NotificationsHelper
     "mention" => "mentioned you in a comment"
   }.freeze
 
-  ICONS = {"reply" => "comment", "reaction" => "heart", "mention" => "at"}.freeze
+  ICONS = {"reply" => "chat", "reaction" => "heart", "mention" => "at"}.freeze
 
   def unread_notifications?
     return @unread_notifications if defined?(@unread_notifications)

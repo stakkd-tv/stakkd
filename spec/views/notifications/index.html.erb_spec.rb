@@ -48,6 +48,22 @@ RSpec.describe "notifications/index.html.erb", type: :view do
     assert_select "#notification_#{earlier.id}[data-unread]", count: 0
   end
 
+  it "shows the matching icon on each notification's discussion link" do
+    target = record.comments.create!(user: recipient, body: "My comment")
+    reaction = target.reactions.create!(user: actor, kind: "like")
+    reply = recipient.notifications.create!(actor:, source: comment, kind: "reply")
+    mention = recipient.notifications.create!(actor:, source: comment, kind: "mention")
+    reacted = recipient.notifications.create!(actor:, source: reaction, kind: "reaction")
+    assign(:discussion_comments, [comment, target].index_by(&:id))
+
+    render
+
+    {reply => "chat", mention => "at", reacted => "heart"}.each do |notification, icon|
+      assert_select "#notification_#{notification.id} a[href=?] i.ph-fill.ph-#{icon}[aria-hidden='true']",
+        franchise_path(record, anchor: "comments")
+    end
+  end
+
   it "renders the pagination links when there are newer and older entries" do
     3.times { recipient.notifications.create!(actor:, source: comment, kind: "reply") }
     assign(:notifications, recipient.notifications.preload(:actor, :source)
