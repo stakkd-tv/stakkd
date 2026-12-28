@@ -98,7 +98,9 @@ RSpec.describe "movies/show", type: :view do
     allow(view).to receive(:authenticated?).and_return(true)
     def view.current_user = FactoryBot.build_stubbed(:user)
     render
-    assert_select "button[title='Add to history'][data-history-button-add-to-history-url-value='#{add_to_history_movie_path(@movie)}']"
+    assert_select "button[title='Add to history'][data-history-button-add-to-history-url-value='#{add_to_history_movie_path(@movie)}']" do
+      assert_select "i.ph.ph-check-square"
+    end
     assert_select "button[title='Add to history'][data-history-button-add-to-history-url-value='#{add_to_history_movie_path(@movie)}'][disabled]", count: 0
   end
 
@@ -349,6 +351,16 @@ RSpec.describe "movies/show", type: :view do
     it "does not render the top stacks section" do
       render
       assert_select "h4", text: "Top stacks:", count: 0
+    end
+  end
+
+  it "shows the share icon in the actions menu" do
+    allow(view).to receive(:authenticated?).and_return(true)
+    def view.current_user = FactoryBot.build_stubbed(:user)
+    render
+
+    assert_select "#actions-more-options a", text: "Share" do
+      assert_select "i.ph-fill.ph-share-fat"
     end
   end
 

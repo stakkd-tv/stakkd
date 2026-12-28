@@ -18,6 +18,11 @@ RSpec.describe "shared/_images_editor", type: :view do
       expect(rendered).to have_css("button[data-image-vote=dislike][disabled] [data-image-vote-count]", text: "0")
       expect(rendered).to have_css("button[aria-label='Report — coming soon'][disabled] i.ph.ph-flag")
       expect(rendered).to have_css("[data-uploads-target='input'][multiple]")
+      assert_select "[data-uploads-target=template]" do
+        assert_select "i.loading.ph-fill.ph-spinner-gap.animate-spin"
+        assert_select "i.success-icon.ph-fill.ph-check-square"
+        assert_select "i.error-icon.ph-fill.ph-x-square"
+      end
     end
   end
 

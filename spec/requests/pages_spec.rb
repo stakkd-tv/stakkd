@@ -13,6 +13,9 @@ RSpec.describe "Pages", type: :request do
       assert_select "i.ph-fill.ph-hand-fist"
       assert_select "i.ph-fill.ph-lock"
       assert_select "i.ph-fill.ph-puzzle-piece"
+      assert_select "a[href=?] i.ph.ph-signature", new_user_path, count: 3
+      assert_select "table i.ph-fill.ph-check-square[aria-label=Yes]", count: 9
+      assert_select "table i.ph-fill.ph-x-square[aria-label=No]", count: 9
       assert_select "a#login-link i.ph-fill.ph-sign-in"
       assert_select "footer i.ph-fill.ph-heart"
     end
