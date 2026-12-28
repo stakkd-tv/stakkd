@@ -16,7 +16,7 @@ RSpec.describe "shared/_images_editor", type: :view do
       expect(rendered).to have_css("article [class~='#{aspect}']")
       expect(rendered).to have_css("button[data-image-vote=like][disabled] [data-image-vote-count]", text: "0")
       expect(rendered).to have_css("button[data-image-vote=dislike][disabled] [data-image-vote-count]", text: "0")
-      expect(rendered).to have_css("button[aria-label='Report — coming soon'][disabled]")
+      expect(rendered).to have_css("button[aria-label='Report — coming soon'][disabled] i.ph.ph-flag")
       expect(rendered).to have_css("[data-uploads-target='input'][multiple]")
     end
   end

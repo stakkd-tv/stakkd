@@ -65,6 +65,7 @@ RSpec.describe "Passwords", type: :request do
       it "renders http success" do
         get edit_password_path(token: token)
         expect(response).to have_http_status(:success)
+        assert_select "button i.ph-fill.ph-floppy-disk"
       end
     end
 

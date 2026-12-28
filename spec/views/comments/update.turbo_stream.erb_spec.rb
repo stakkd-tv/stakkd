@@ -35,6 +35,7 @@ RSpec.describe "comments/update.turbo_stream.erb", type: :view do
 
     assert_select "turbo-stream[action=replace][target=?]", "content_comment_#{comment.id}" do
       assert_select "a.btn + a.btn + button.btn + .ms-auto[data-controller=comment-reactions]" do
+        assert_select "button[aria-label=React] i.ph.ph-smiley"
         assert_select "[aria-label='Reaction counts'] + button[aria-label=React][popovertarget=reaction_picker_comment_#{comment.id}]", text: ""
         assert_select ".comment-reaction-count[data-reaction-kind=heart][data-selected=true]:not([hidden]) [data-reaction-count]", text: "2"
         assert_select ".comment-reaction-count[data-reaction-kind=like][hidden]"

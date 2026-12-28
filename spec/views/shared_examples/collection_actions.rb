@@ -10,7 +10,10 @@ RSpec.shared_examples "collection action buttons" do
     expect(Manage::Collection).not_to receive(:new)
     render
     prefix = "button[data-controller='collection-button'][data-record-type='#{collection_record.class.polymorphic_name}'][data-record-id='#{collection_record.id}']"
-    assert_select prefix, count: 1
+    assert_select prefix, count: 1 do
+      assert_select "i.ph.ph-folder"
+      assert_select "i.ph-fill.ph-folder"
+    end
     ["collection", "add_to_collection", "remove_collection_formats", "remove_from_collection"].zip(
       ["state", "add", "remove-formats", "remove"]
     ).each do |action, attribute|
