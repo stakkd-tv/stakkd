@@ -11,13 +11,13 @@ module CommentsHelper
   }.freeze
 
   PROFILE_RECORD_ICONS = {
-    "Movie" => "fa-video",
-    "Show" => "fa-tv",
-    "Season" => "fa-tv",
-    "Episode" => "fa-play",
-    "Franchise" => "fa-toolbox",
-    "Person" => "fa-person",
-    "Company" => "fa-building"
+    "Movie" => "video-camera",
+    "Show" => "television",
+    "Season" => "television",
+    "Episode" => "play",
+    "Franchise" => "toolbox",
+    "Person" => "person",
+    "Company" => "building"
   }.freeze
 
   def comment_reaction_summaries(comments)

@@ -16,7 +16,7 @@
   <%= link_to polymorphic_record_path(record, nil, anchor: "comments"),
         class: "group flex w-fit max-w-full items-center gap-2.5", data: {turbo_frame: "_top"} do %>
     <span class="size-8 shrink-0 grid place-items-center rounded-md bg-pop/15 text-sm text-pop" aria-hidden="true">
-      <i class="fa-solid <%= CommentsHelper::PROFILE_RECORD_ICONS.fetch(comment.record_type) %>"></i>
+      <i class="ph-fill ph-<%= CommentsHelper::PROFILE_RECORD_ICONS.fetch(comment.record_type) %>"></i>
     </span>
     <div class="min-w-0 wrap-anywhere">
       <p class="font-domine text-sm font-semibold">

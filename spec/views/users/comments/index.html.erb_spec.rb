@@ -63,7 +63,7 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
     end
   end
 
-  it "links to the discussion for each record type with its existing icon" do
+  it "links to the discussion for each record type with its matching Phosphor icon" do
     episode = FactoryBot.create(:episode)
     show = episode.show
     season = episode.season
@@ -72,13 +72,13 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
     person = FactoryBot.create(:person)
     company = FactoryBot.create(:company)
     records = {
-      movie => [movie_path(movie), "fa-video"],
-      show => [show_path(show), "fa-tv"],
-      season => [show_season_path(season, show_id: show), "fa-tv"],
-      episode => [show_season_episode_path(episode, show_id: show, season_id: season), "fa-play"],
-      franchise => [franchise_path(franchise), "fa-toolbox"],
-      person => [person_path(person), "fa-person"],
-      company => [company_path(company), "fa-building"]
+      movie => [movie_path(movie), "video-camera"],
+      show => [show_path(show), "television"],
+      season => [show_season_path(season, show_id: show), "television"],
+      episode => [show_season_episode_path(episode, show_id: show, season_id: season), "play"],
+      franchise => [franchise_path(franchise), "toolbox"],
+      person => [person_path(person), "person"],
+      company => [company_path(company), "building"]
     }
     comments = records.keys.map { |record| record.comments.create!(user:, body: "A comment about this record") }
     assign(:comments, user.comments.paginate(page: 1, per_page: 20))
@@ -88,7 +88,7 @@ RSpec.describe "users/comments/index.html.erb", type: :view do
     comments.each do |comment|
       path, icon = records.fetch(comment.record)
       assert_select "article#comment_#{comment.id} a[href=?][data-turbo-frame='_top']", "#{path}#comments" do
-        assert_select "[aria-hidden='true'] i.fa-solid.#{icon}"
+        assert_select "[aria-hidden='true'] i.ph-fill.ph-#{icon}"
       end
     end
   end
