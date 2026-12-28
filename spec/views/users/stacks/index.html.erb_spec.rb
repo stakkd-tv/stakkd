@@ -39,7 +39,9 @@ RSpec.describe "users/stacks/index.html.erb", type: :view do
 
     it "renders a link to create a new stack" do
       render
-      assert_select "a[href='#{new_user_stack_path(user)}']", text: "Stack"
+      assert_select "a[href='#{new_user_stack_path(user)}']", text: "Stack" do
+        assert_select "i.ph-fill.ph-plus"
+      end
     end
   end
 

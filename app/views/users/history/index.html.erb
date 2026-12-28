@@ -21,7 +21,7 @@
       <div class="flex gap-1 p-1 bg-background rounded-lg w-full sm:min-w-62.5 sm:w-fit">
         <% if @scope %>
           <label data-active="true" class="groupedButtons-item basis-1/1">
-            <i class="fa-solid fa-play"></i>
+            <i class="ph-fill ph-play" aria-hidden="true"></i>
             <%= @scope %>
           </label>
         <% else %>
@@ -37,7 +37,7 @@
 
           <% episode_active = @hidden_media_types.exclude?("Episode") %>
           <label data-active="<%= episode_active %>" class="groupedButtons-item">
-            <i class="fa-solid fa-play"></i>
+            <i class="ph-fill ph-play" aria-hidden="true"></i>
             Episodes
             <%= form.check_box "hidden_media_types",
                   {multiple: true, checked: !episode_active, autocomplete: "off", class: "hidden", data: {action: "change->history-controls#toggleMediaType"}},

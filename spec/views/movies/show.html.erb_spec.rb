@@ -263,6 +263,7 @@ RSpec.describe "movies/show", type: :view do
     it "renders the posters section" do
       render
       assert_select "label", text: "Videos"
+      assert_select "a i.ph-fill.ph-play"
       assert_select "img[src='/example.png']", count: 1
     end
   end

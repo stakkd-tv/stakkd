@@ -92,6 +92,7 @@ RSpec.describe "shows/show", type: :view do
     render
     assert_select "#seasons" do
       assert_select "h4", text: "1 Season"
+      assert_select "a[href=?]", new_show_season_path(@show), text: "New season"
       assert_select "p", text: "Specials"
       assert_select "small", text: "0 episodes"
       assert_select "a[href='#{show_season_path(@show.ordered_seasons.first, show_id: @show)}']"

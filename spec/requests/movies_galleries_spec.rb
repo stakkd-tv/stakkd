@@ -26,6 +26,7 @@ RSpec.describe "Movies Galleries", type: :request do
       get videos_movie_galleries_path(movie)
       expect(response).to have_http_status(:success)
       assert_select "img[src*='example.png']"
+      assert_select "a i.ph-fill.ph-play"
     end
   end
 end

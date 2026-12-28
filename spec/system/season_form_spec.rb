@@ -37,7 +37,7 @@ RSpec.feature "Season form", type: :system, js: true do
     visit show_path(@show)
     expect(page).to have_content(@show.translated_title)
 
-    click_link "Add Season"
+    click_link "New season"
     # Prefills fields
     expect(page).to have_css("input[name='season[translated_name]'][value='Season 1']")
     expect(page).to have_css("input[name='season[original_name]'][value='Season 1']")

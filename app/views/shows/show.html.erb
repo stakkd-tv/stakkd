@@ -102,13 +102,14 @@
       <%= render "shared/cast_members", cast_members: @cast_members, full_cast_path: cast_show_path(@show) %>
 
       <div class="flex flex-col gap-4" id="seasons">
-        <div class="flex justify-between mt-10 md:mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-10 md:mt-4">
           <h4 class="text-2xl font-bold font-domine text-white">
             <% season_count = @show.seasons.without_specials.count %>
             <%= "#{season_count} #{"Season".pluralize(season_count)}" %>
           </h4>
-          <%= link_to new_show_season_path(@show), class: "link h-fit", title: "Add Season" do %>
-            <i class="fa-solid fa-plus"></i>
+          <%= link_to new_show_season_path(@show), class: "link flex items-center gap-2" do %>
+            <i class="ph-fill ph-plus" aria-hidden="true"></i>
+            New season
           <% end %>
         </div>
         <%= render "shared/rating_chart", presenter: @rating_chart %>

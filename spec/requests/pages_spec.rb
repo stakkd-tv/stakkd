@@ -12,6 +12,8 @@ RSpec.describe "Pages", type: :request do
       assert_select "i.ph-fill.ph-chats"
       assert_select "i.ph-fill.ph-hand-fist"
       assert_select "i.ph-fill.ph-lock"
+      assert_select "i.ph-fill.ph-puzzle-piece"
+      assert_select "a#login-link i.ph-fill.ph-sign-in"
       assert_select "footer i.ph-fill.ph-heart"
     end
 
@@ -22,6 +24,9 @@ RSpec.describe "Pages", type: :request do
 
       get root_path
       assert_select "a[href=?] i.ph-fill.ph-globe-hemisphere-east", countries_path, count: 2
+      assert_select "a[href=?] i.ph-fill.ph-play", user_history_index_path("me"), count: 2
+      assert_select "a[href=?] i.ph-fill.ph-sign-out", session_path, count: 2
+      assert_select "[data-controller=nav] i.ph-fill.ph-plus, #sidebar summary i.ph-fill.ph-plus", count: 2
       assert_select "a[href=?] i.ph-fill.ph-mask-happy", genres_path, count: 2
       assert_select "a[href=?] i.ph-fill.ph-person", people_path, count: 2
       assert_select "a[href=?] i.ph-fill.ph-translate", languages_path, count: 2
