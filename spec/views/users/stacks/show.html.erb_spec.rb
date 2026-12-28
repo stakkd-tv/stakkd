@@ -123,6 +123,7 @@ RSpec.describe "users/stacks/show.html.erb", type: :view do
 
     it "renders a button to destroy the stack items" do
       render
+      assert_select "button[data-controller=deletion-button][aria-label] i.ph-fill.ph-x", count: 2
       assert_select "button[data-controller='deletion-button'][data-deletion-button-delete-record-url-value='#{user_stack_stack_item_path(@user, @stack, StackItem.first)}']"
       assert_select "button[data-controller='deletion-button'][data-deletion-button-delete-record-url-value='#{user_stack_stack_item_path(@user, @stack, StackItem.second)}']"
     end

@@ -18,7 +18,7 @@
         <% if uploader %>
           <%= image_tag uploader.avatar, alt: "", loading: "lazy", class: "size-full object-cover object-center" %>
         <% else %>
-          <i class="fa-solid fa-user"></i>
+          <i class="ph-fill ph-user" aria-hidden="true"></i>
         <% end %>
       </span>
       <% if uploader %>

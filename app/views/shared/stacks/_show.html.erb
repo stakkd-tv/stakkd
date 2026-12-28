@@ -52,9 +52,9 @@
           data-action="click->stack-controls#toggleReordering"
           data-stack-controls-target="reorderingButton"
           title="Reorder items">
-          <i data-enabled="false"
+          <i data-enabled="false" aria-hidden="true"
             data-stack-controls-target="reorderingIcon"
-            class="fa-solid fa-up-down-left-right text-xl data-[enabled=true]:rotate-45 data-[enabled=true]:text-pop transition duration-300 ease-in-out"></i>
+            class="ph-fill ph-arrows-out-cardinal text-xl data-[enabled=true]:rotate-45 data-[enabled=true]:text-pop transition duration-300 ease-in-out"></i>
         </button>
       <% end %>
     </div>
@@ -125,12 +125,12 @@
       </div>
 
       <% if current_user && @stack.user == current_user %>
-        <button class="h-fit absolute top-0 right-0 my-3 mx-4"
+        <button class="h-fit absolute top-0 right-0 my-3 mx-4" aria-label="Remove <%= stack_item.item %> from <%= @stack.name %>"
           data-controller="deletion-button"
           data-action="deletion-button#open deletion-dialog:deleted@window->deletion-button#removeElementFromDOM"
           data-deletion-button-card-element-selector-value="<%= ".StackItem_#{stack_item.id}_card" %>"
           data-deletion-button-delete-record-url-value="<%= user_stack_stack_item_path(stack_item, stack_id: @stack, user_id: current_user) %>">
-          <i class="fa-solid fa-xmark cursor-pointer"></i>
+          <i class="ph-fill ph-x cursor-pointer" aria-hidden="true"></i>
         </button>
       <% end %>
     </div>

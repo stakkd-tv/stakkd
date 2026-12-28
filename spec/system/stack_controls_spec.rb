@@ -47,13 +47,13 @@ RSpec.feature "Stack controls", type: :system, js: true do
   end
 
   def expect_reordering_enabled(drag_handle_count:)
-    expect(page).to have_css "i.fa-up-down-left-right[data-enabled='true']"
+    expect(page).to have_css "i.ph-fill.ph-arrows-out-cardinal[data-enabled='true']"
     expect_reordering_available
     expect(page).to have_css "i.drag-handle", count: drag_handle_count
   end
 
   def expect_reordering_disabled
-    expect(page).to have_css "i.fa-up-down-left-right[data-enabled='false']"
+    expect(page).to have_css "i.ph-fill.ph-arrows-out-cardinal[data-enabled='false']"
     expect(page).to have_css "button[data-stack-controls-target='reorderingButton'][disabled]"
     expect(page).not_to have_css "i.drag-handle"
   end

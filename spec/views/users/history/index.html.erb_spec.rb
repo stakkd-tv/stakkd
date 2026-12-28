@@ -43,6 +43,7 @@ RSpec.describe "users/history/index.html.erb", type: :view do
   it "renders the hidden media toggle buttons" do
     render
     assert_select "label[data-active='true']", text: "Movies" do
+      assert_select "i.ph-fill.ph-video-camera"
       assert_select "input[name='hidden_media_types[]'][value='Movie'][checked]", count: 0
       assert_select "input[name='hidden_media_types[]'][value='Movie']"
     end

@@ -27,7 +27,7 @@
         <% else %>
           <% movie_active = @hidden_media_types.exclude?("Movie") %>
           <label data-active="<%= movie_active %>" class="groupedButtons-item">
-            <i class="fa-solid fa-video"></i>
+            <i class="ph-fill ph-video-camera" aria-hidden="true"></i>
             Movies
             <%= form.check_box "hidden_media_types",
                   {multiple: true, checked: !movie_active, autocomplete: "off", class: "hidden", data: {action: "change->history-controls#toggleMediaType"}},

@@ -33,6 +33,7 @@ RSpec.describe "shared/_images_editor", type: :view do
     render partial: "shared/images_editor", locals: {object: record, field: :images}
 
     expect(rendered).to have_text("Unknown user")
+    assert_select "article i.ph-fill.ph-user"
     expect(rendered).not_to have_css("a[href^='/users/']")
   end
 end

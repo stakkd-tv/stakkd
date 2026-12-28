@@ -27,6 +27,9 @@ RSpec.describe "Pages", type: :request do
 
       get root_path
       assert_select "a[href=?] i.ph-fill.ph-globe-hemisphere-east", countries_path, count: 2
+      assert_select "a[href=?] i.ph-fill.ph-user", user_path("me"), count: 2
+      assert_select "a[href=?] i.ph-fill.ph-video-camera", movies_path, count: 2
+      assert_select "button#close-sidebar[aria-label='Close sidebar'] i.ph-fill.ph-x"
       assert_select "a[href=?] i.ph-fill.ph-television", shows_path, count: 2
       assert_select "a[href=?] i.ph-fill.ph-toolbox", franchises_path, count: 2
       assert_select "a[href=?] i.ph-fill.ph-play", user_history_index_path("me"), count: 2
