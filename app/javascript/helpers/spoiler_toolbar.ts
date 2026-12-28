@@ -74,7 +74,8 @@ function toggleSpoiler(editor: EasyMDE) {
 export const spoilerToolbarButton = {
   name: 'spoiler',
   action: toggleSpoiler,
-  className: 'fa fa-eye-slash',
+  className: 'spoiler',
+  icon: '<i class="ph-fill ph-eye-slash" aria-hidden="true"></i>',
   title: 'Spoiler',
   attributes: { 'aria-pressed': 'false' }
 }
