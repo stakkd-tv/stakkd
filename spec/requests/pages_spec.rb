@@ -5,6 +5,8 @@ RSpec.describe "Pages", type: :request do
     it "returns http success" do
       get root_path
       expect(response).to have_http_status(:success)
+      assert_select "a[href=?] i.ph-fill.ph-question", about_path
+      assert_select "i.ph-fill.ph-git-branch"
     end
   end
 

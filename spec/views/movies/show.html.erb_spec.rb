@@ -349,6 +349,17 @@ RSpec.describe "movies/show", type: :view do
     end
   end
 
+  it "distinguishes viewing history from catalog changes" do
+    allow(view).to receive(:authenticated?).and_return(true)
+    def view.current_user = FactoryBot.build_stubbed(:user)
+    render
+
+    assert_select "#actions-more-options a", text: "View history" do
+      assert_select "i.ph-fill.ph-clock"
+    end
+    assert_select "a[href=?] i.ph-fill.ph-clock-counter-clockwise", changes_movie_path(@movie)
+  end
+
   context "when the movie is watchlisted" do
     let(:watchlisted) { true }
 

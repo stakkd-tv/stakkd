@@ -41,7 +41,7 @@ RSpec.feature "Authentication", type: :system, js: true do
     click_button "Enter"
     expect(page).to have_css("div[data-nav-target='user']")
     expect(page).to have_content("Successfully logged in. Enjoy your stay!")
-    flash_item_remove_button = find("i.fa-circle-xmark")
+    flash_item_remove_button = find("i.ph-fill.ph-x-circle")
     flash_item_remove_button.click
     expect(page).not_to have_content("Successfully logged in. Enjoy your stay!")
 
@@ -50,7 +50,7 @@ RSpec.feature "Authentication", type: :system, js: true do
     click_link "Sign out"
 
     expect(page).to have_content("Successfully logged out. Come back soon!")
-    flash_item_remove_button = find("i.fa-circle-xmark")
+    flash_item_remove_button = find("i.ph-fill.ph-x-circle")
     flash_item_remove_button.click
     expect(page).not_to have_content("Successfully logged out. Come back soon!")
 
@@ -108,7 +108,7 @@ RSpec.feature "Authentication", type: :system, js: true do
     click_button "Enter"
     expect(page).to have_css("div[data-nav-target='user']")
     expect(page).to have_content("Successfully logged in. Enjoy your stay!")
-    flash_item_remove_button = find("i.fa-circle-xmark")
+    flash_item_remove_button = find("i.ph-fill.ph-x-circle")
     flash_item_remove_button.click
     expect(page).not_to have_content("Successfully logged in. Enjoy your stay!")
 
@@ -117,7 +117,7 @@ RSpec.feature "Authentication", type: :system, js: true do
     click_link "Sign out"
 
     expect(page).to have_content("Successfully logged out. Come back soon!")
-    flash_item_remove_button = find("i.fa-circle-xmark")
+    flash_item_remove_button = find("i.ph-fill.ph-x-circle")
     flash_item_remove_button.click
     expect(page).not_to have_content("Successfully logged out. Come back soon!")
 
