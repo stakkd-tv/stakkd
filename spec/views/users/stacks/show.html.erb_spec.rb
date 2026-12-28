@@ -129,7 +129,7 @@ RSpec.describe "users/stacks/show.html.erb", type: :view do
 
     it "renders a button to edit the stack" do
       render
-      assert_select "button[data-controller='edit-stack-button']"
+      assert_select "button[data-controller='edit-stack-button'][aria-label='Edit stack'] i.ph-fill.ph-pencil-simple"
     end
 
     it "renders a disabled button to reorder the stack when cannot reorder" do

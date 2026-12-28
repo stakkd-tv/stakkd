@@ -19,6 +19,7 @@ RSpec.describe "users/settings", type: :view do
     end
 
     assert_select "form[action='#{user_path(@user)}'][method='post']" do
+      assert_select "i.ph-fill.ph-pencil-simple", count: 2
       assert_select "input[name='user[profile_picture]']"
       assert_select "input[name='user[background]']"
       assert_select "textarea[name='user[biography]']"

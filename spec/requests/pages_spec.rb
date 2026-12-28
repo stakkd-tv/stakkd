@@ -6,6 +6,8 @@ RSpec.describe "Pages", type: :request do
       get root_path
       expect(response).to have_http_status(:success)
       assert_select "a[href=?] i.ph-fill.ph-question", about_path
+      assert_select "[data-nav-target=searchWrapper] i.ph-fill.ph-magnifying-glass"
+      assert_select "a[href=?] i.ph-fill.ph-users-three", contribute_path
       assert_select "i.ph-fill.ph-git-branch"
       assert_select "i.ph-fill.ph-chats"
       assert_select "i.ph-fill.ph-hand-fist"
@@ -20,6 +22,8 @@ RSpec.describe "Pages", type: :request do
 
       get root_path
       assert_select "a[href=?] i.ph-fill.ph-globe-hemisphere-east", countries_path, count: 2
+      assert_select "a[href=?] i.ph-fill.ph-mask-happy", genres_path, count: 2
+      assert_select "a[href=?] i.ph-fill.ph-person", people_path, count: 2
       assert_select "a[href=?] i.ph-fill.ph-translate", languages_path, count: 2
       assert_select "a[href=?] i.ph-fill.ph-stack", user_stacks_path("me"), count: 2
       assert_select "a[href=?] i.ph-fill.ph-list-checks", watchlist_user_path("me"), count: 2

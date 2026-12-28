@@ -44,6 +44,7 @@ RSpec.describe "people/show", type: :view do
 
   it "renders attributes in <p>" do
     render
+    assert_select "h3 i.ph-fill.ph-person", count: 2
     expect(rendered).to match(/Elias/)
     expect(rendered).to match(/This is bio/)
     expect(rendered).to match(/Male/)

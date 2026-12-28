@@ -4,7 +4,7 @@
       <%= @stack.name %>
     </h4>
     <% if current_user && @stack.user == current_user %>
-      <button data-controller="edit-stack-button"
+      <button aria-label="Edit stack" data-controller="edit-stack-button"
         data-edit-stack-button-update-stack-url-value="<%= user_stack_path(@stack, user_id: @user) %>"
         data-edit-stack-button-stack-id-value="<%= @stack.id %>"
         data-edit-stack-button-name-value="<%= @stack.name %>"
@@ -14,7 +14,7 @@
         data-edit-stack-button-private-value="<%= @stack.private %>"
         data-action="edit-stack-button#open edit-stack-dialog:updated-stack@window->edit-stack-button#update"
         class="h-fit cursor-pointer inline-block">
-        <i class="fa-solid fa-pen"></i>
+        <i class="ph-fill ph-pencil-simple" aria-hidden="true"></i>
       </button>
     <% end %>
   </div>

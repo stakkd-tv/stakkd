@@ -6,7 +6,7 @@
   </div>
 
   <div class="cursor-text w-full flex gap-4 text-white px-6 md:px-9 items-center" data-nav-target="searchWrapper">
-    <i class="fa-solid fa-magnifying-glass text-xl"></i>
+    <i class="ph-fill ph-magnifying-glass text-xl" aria-hidden="true"></i>
     <div class="search-box w-full"></div>
     <div class="hits absolute w-full top-16 md:top-20 left-15.25 md:left-19.25 bg-background z-20 flex flex-col">
       <div class="hits-results"></div>
@@ -36,7 +36,7 @@
         <div class="hover-nav-dropdown">
           <div class="btn">
             <%= link_to people_path, class: "link-flex p-4" do %>
-              <i class="fa-solid fa-person text-xl w-3/20"></i>
+              <i class="ph-fill ph-person text-xl w-3/20" aria-hidden="true"></i>
               <p>People</p>
             <% end %>
           </div>
@@ -55,7 +55,7 @@
           <hr class="border-pop my-2">
           <div class="btn">
             <%= link_to genres_path, class: "link-flex p-4" do %>
-              <i class="fa-solid fa-masks-theater text-xl w-3/20"></i>
+              <i class="ph-fill ph-mask-happy text-xl w-3/20" aria-hidden="true"></i>
               <p>Genres</p>
             <% end %>
           </div>
@@ -189,7 +189,7 @@
     <% end %>
     <hr class="border-pop my-2">
     <%= link_to people_path, class: "link-flex rounded-lg border border-pop p-2 hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
-      <i class="fa-solid fa-person w-2/20"></i>
+      <i class="ph-fill ph-person w-2/20" aria-hidden="true"></i>
       People
     <% end %>
     <%= link_to companies_path, class: "link-flex rounded-lg border border-pop p-2 hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
@@ -206,7 +206,7 @@
         More
       </summary>
       <%= link_to genres_path, class: "link-flex p-2 border border-transparent hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
-        <i class="fa-solid fa-masks-theater w-2/20"></i>
+        <i class="ph-fill ph-mask-happy w-2/20" aria-hidden="true"></i>
         Genres
       <% end %>
       <%= link_to countries_path, class: "link-flex p-2 border border-transparent hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
