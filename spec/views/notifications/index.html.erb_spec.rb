@@ -17,6 +17,7 @@ RSpec.describe "notifications/index.html.erb", type: :view do
     render
 
     assert_select "h1", text: "Notifications"
+    assert_select "header i.ph-fill.ph-bell[aria-hidden='true']"
     assert_select "p", text: "No notifications to show."
     assert_select "nav[aria-label='Account']" do
       assert_select "a[aria-current='page'][href=?]", notifications_path, text: "Notifications"

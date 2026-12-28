@@ -10,8 +10,11 @@ RSpec.describe "users/settings", type: :view do
     render
 
     assert_select "header h1", text: "Your Settings"
-    assert_select "header i.fa-gear"
+    assert_select "header i.ph-fill.ph-gear[aria-hidden='true']"
     assert_select "nav[aria-label='Account']" do
+      assert_select "a[href=?] i.ph-fill.ph-user", user_path("me")
+      assert_select "a[href=?] i.ph-fill.ph-bell", notifications_path
+      assert_select "a[href=?] i.ph-fill.ph-gear", user_settings_path
       assert_select "a[aria-current='page']", count: 1
       assert_select "a[aria-current='page'][href=?]", user_settings_path, text: "Settings"
       assert_select "a[href=?]", user_path("me"), text: "Profile"

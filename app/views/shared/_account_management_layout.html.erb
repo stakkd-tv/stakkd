@@ -3,7 +3,7 @@
 <main class="max-w-7xl mx-auto mt-24 mb-12 px-4 sm:px-8 md:mt-32 text-white">
   <header class="flex items-center gap-4 border-b border-white/15 pb-6 mb-6">
     <span class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-pop/40 bg-pop/10 text-pop">
-      <i class="fa-solid fa-<%= icon %> text-xl" aria-hidden="true"></i>
+      <i class="ph-fill ph-<%= icon %> text-xl" aria-hidden="true"></i>
     </span>
     <div>
       <h1 class="font-domine text-3xl sm:text-4xl font-bold"><%= title %></h1>
@@ -25,7 +25,7 @@
         <%= link_to path, data: {turbo_prefetch: false}, aria: {current: ("page" if selected)},
               class: class_names("link-flex gap-3 px-3 py-2 rounded-r text-white hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out",
                 selected && "bg-pop/10 border-l-2 border-pop font-semibold") do %>
-          <i class="fa-solid fa-<%= link_icon %> w-4" aria-hidden="true"></i>
+          <i class="ph-fill ph-<%= link_icon %> w-4" aria-hidden="true"></i>
           <%= label %>
         <% end %>
       <% end %>
