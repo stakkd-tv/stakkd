@@ -60,7 +60,7 @@ RSpec.describe "franchises/show", type: :view do
       assert_select "a[href='#{show_path(Show.first)}']"
       assert_select "p", text: "No air date"
       assert_select "a[href='#{show_path(Show.second)}']"
-      assert_select "a.relative>i.fa-solid.fa-bookmark", count: 1
+      assert_select "a.relative>i.ph-fill.ph-bookmark", count: 1
     end
   end
 

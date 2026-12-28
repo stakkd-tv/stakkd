@@ -29,6 +29,18 @@
 }
 
 @layer base {
+    :where(.ph, .ph-fill) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        vertical-align: -0.125em;
+
+        /* Enlarge the glyph without resizing its button or badge. */
+        &::before {
+            scale: 1.2;
+        }
+    }
+
     turbo-frame.dim-while-busy[busy] {
         opacity: 0.35;
     }

@@ -286,16 +286,16 @@ RSpec.feature "Episode actions", type: :system, js: true do
     visit show_season_episode_path(@episode, season_id: @episode.season, show_id: @episode.show)
     expect(page).to have_content @episode.translated_name
 
-    expect(page).to have_css "i.fa-regular.fa-bookmark"
-    expect(page).not_to have_css "i.fa-solid.fa-bookmark"
+    expect(page).to have_css "i.ph.ph-bookmark"
+    expect(page).not_to have_css "i.ph-fill.ph-bookmark"
     click_button "Add to watchlist"
-    expect(page).not_to have_css "i.fa-regular.fa-bookmark"
-    expect(page).to have_css "i.fa-solid.fa-bookmark"
+    expect(page).not_to have_css "i.ph.ph-bookmark"
+    expect(page).to have_css "i.ph-fill.ph-bookmark"
     expect(@user.watchlist.reload.stack_items.count).to eq 1
 
     click_button "Add to watchlist"
-    expect(page).not_to have_css "i.fa-solid.fa-bookmark"
-    expect(page).to have_css "i.fa-regular.fa-bookmark"
+    expect(page).not_to have_css "i.ph-fill.ph-bookmark"
+    expect(page).to have_css "i.ph.ph-bookmark"
     expect(@user.watchlist.reload.stack_items.count).to eq 0
   end
 end

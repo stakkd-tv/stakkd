@@ -26,7 +26,7 @@ RSpec.feature "Season load more episodes", type: :system, js: true do
     expect(page).to have_css("#season_episodes a.font-domine", text: "Episode 1 - Pilot")
     episode_path = show_season_episode_path(episode, season_id: season, show_id: season.show)
     expect(page).to have_css("#season_episodes button[data-record-type='Episode'][data-record-id='#{episode.id}'][data-status='completed']")
-    expect(page).to have_css("#season_episodes a[href='#{episode_path}'] i.fa-solid.fa-bookmark")
+    expect(page).to have_css("#season_episodes a[href='#{episode_path}'] i.ph-fill.ph-bookmark")
 
     page_three_path = show_season_path(season, show_id: season.show, page: 3, format: :turbo_stream)
     next_loader = find("turbo-frame#load_more_episodes[src='#{page_three_path}']", visible: :all)

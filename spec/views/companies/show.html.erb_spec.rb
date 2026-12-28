@@ -28,6 +28,7 @@ RSpec.describe "companies/show", type: :view do
   it "renders attributes in <p>" do
     render
     expect(rendered).to match(/test name/)
+    assert_select "h3 i.ph-fill.ph-building", count: 2
     expect(rendered).to match(/this is a description/)
     assert_select "a[href='#{edit_company_path(@company)}']"
     assert_select "a[href='#{@company.homepage}']"

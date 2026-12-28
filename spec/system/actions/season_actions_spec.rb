@@ -339,16 +339,16 @@ RSpec.feature "Season actions", type: :system, js: true do
     visit show_season_path(@season, show_id: @season.show)
     expect(page).to have_content "Season #{@season.number}"
 
-    expect(page).to have_css "i.fa-regular.fa-bookmark"
-    expect(page).not_to have_css "i.fa-solid.fa-bookmark"
+    expect(page).to have_css "i.ph.ph-bookmark"
+    expect(page).not_to have_css "i.ph-fill.ph-bookmark"
     click_button "Add to watchlist"
-    expect(page).not_to have_css "i.fa-regular.fa-bookmark"
-    expect(page).to have_css "i.fa-solid.fa-bookmark"
+    expect(page).not_to have_css "i.ph.ph-bookmark"
+    expect(page).to have_css "i.ph-fill.ph-bookmark"
     expect(@user.watchlist.reload.stack_items.count).to eq 1
 
     click_button "Add to watchlist"
-    expect(page).not_to have_css "i.fa-solid.fa-bookmark"
-    expect(page).to have_css "i.fa-regular.fa-bookmark"
+    expect(page).not_to have_css "i.ph-fill.ph-bookmark"
+    expect(page).to have_css "i.ph.ph-bookmark"
     expect(@user.watchlist.reload.stack_items.count).to eq 0
 
     # Adding and removing episodes from watchlist

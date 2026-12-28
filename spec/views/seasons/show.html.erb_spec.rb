@@ -361,9 +361,9 @@ RSpec.describe "seasons/show", type: :view do
       def view.current_user = FactoryBot.build_stubbed(:user)
       render
       assert_select "button[data-controller='watchlist-button'][data-watchlist-button-record-path-value='#{view.polymorphic_record_path(@season, nil)}']", count: 1 do
-        assert_select "i.fa-solid.fa-bookmark"
-        assert_select "i.fa-solid.fa-bookmark.hidden\\!", count: 0
-        assert_select "i.fa-regular.fa-bookmark.hidden\\!"
+        assert_select "i.ph-fill.ph-bookmark"
+        assert_select "i.ph-fill.ph-bookmark.hidden\\!", count: 0
+        assert_select "i.ph.ph-bookmark.hidden\\!"
       end
     end
   end
@@ -376,9 +376,9 @@ RSpec.describe "seasons/show", type: :view do
       def view.current_user = FactoryBot.build_stubbed(:user)
       render
       assert_select "button[data-controller='watchlist-button'][data-watchlist-button-record-path-value='#{view.polymorphic_record_path(@season, nil)}']", count: 1 do
-        assert_select "i.fa-solid.fa-bookmark.hidden\\!"
-        assert_select "i.fa-regular.fa-bookmark"
-        assert_select "i.fa-regular.fa-bookmark.hidden\\!", count: 0
+        assert_select "i.ph-fill.ph-bookmark.hidden\\!"
+        assert_select "i.ph.ph-bookmark"
+        assert_select "i.ph.ph-bookmark.hidden\\!", count: 0
       end
     end
   end

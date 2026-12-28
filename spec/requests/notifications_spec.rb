@@ -35,6 +35,7 @@ RSpec.describe "Notifications", type: :request do
       expect(rows.map { |row| row["id"] }).to eq(["notification_#{newer.id}", "notification_#{older.id}"])
       expect(rows.first.key?("data-unread")).to be true
       expect(rows.last.key?("data-unread")).to be false
+      assert_select "a[href=?] i.ph-fill.ph-bell", notifications_path, count: 2
       assert_select "[data-notifications-unread]", count: 0
       assert_select "li#notification_#{someone_elses.id}", count: 0
       assert_select "li#notification_#{newer.id} a[href=?] img", user_path(actor)

@@ -5,7 +5,7 @@
   <div class="relative">
     <%= link_to polymorphic_record_path(record, nil), class: "block relative" do %>
       <% if watchlisted %>
-        <i class="fa-solid fa-bookmark absolute right-0 top-0 w-8 h-8 rounded-full bg-pop/75 text-center p-2 mr-2 mt-2"></i>
+        <i class="ph-fill ph-bookmark absolute right-0 top-0 w-8 h-8 rounded-full bg-pop/75 text-center p-2 mr-2 mt-2"></i>
       <% end %>
       <div class="h-full aspect-2/3 border border-pop outline outline-transparent group-hover:outline-pop rounded-lg overflow-hidden transition duration-300 ease-in-out">
         <% if record.respond_to?(:poster) %>
