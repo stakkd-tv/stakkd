@@ -23,8 +23,11 @@ RSpec.describe "Gallery image voting", type: :system, js: true do
 
     expect(page).to have_css("#{card_selector(first)}:first-child")
     within(card_selector(second)) do
+      expect(page).to have_css("button[data-image-vote=like] i.ph.ph-thumbs-up")
+      expect(page).to have_css("button[data-image-vote=dislike] i.ph.ph-thumbs-down")
       find("button[aria-label=Like]").click
       expect(page).to have_css("button[data-image-vote=like][aria-pressed=true]", text: "1")
+      expect(page).to have_css("button[data-image-vote=like] i.ph-fill.ph-thumbs-up")
     end
     expect(page).to have_css("#{card_selector(first)}:first-child")
     expect(person.reload.image).to eq(second)
@@ -36,12 +39,15 @@ RSpec.describe "Gallery image voting", type: :system, js: true do
       find("button[aria-label=Dislike]").click
       expect(page).to have_css("button[data-image-vote=dislike][aria-pressed=true]", text: "1")
       expect(page).to have_css("button[data-image-vote=like][aria-pressed=false]", text: "0")
+      expect(page).to have_css("button[data-image-vote=like] i.ph.ph-thumbs-up")
+      expect(page).to have_css("button[data-image-vote=dislike] i.ph-fill.ph-thumbs-down")
     end
     expect(page).to have_css("#{card_selector(second)}:first-child")
 
     within(card_selector(second)) do
       find("button[aria-label=Dislike]").click
       expect(page).to have_css("button[data-image-vote=dislike][aria-pressed=false]", text: "0")
+      expect(page).to have_css("button[data-image-vote=dislike] i.ph.ph-thumbs-down")
     end
     expect(page).to have_css("#{card_selector(second)}:first-child")
     expect(person.reload.image).to eq(first)
