@@ -27,6 +27,8 @@ RSpec.describe "users/history/index.html.erb", type: :view do
 
   it "renders nav links" do
     render
+    assert_select "button[data-header-nav-target=previous] i.ph-fill.ph-caret-left"
+    assert_select "button[data-header-nav-target=next] i.ph-fill.ph-caret-right"
     assert_select "a[data-active='false']", text: "Profile"
     assert_select "a[data-active='true']", text: "History"
     assert_select "a[data-active='false']", text: "Progress"
@@ -53,6 +55,7 @@ RSpec.describe "users/history/index.html.erb", type: :view do
 
   it "renders the history items with date headers" do
     render
+    assert_select "h3 i.ph.ph-calendar"
     assert_select "h3", text: Date.today.strftime("%B %-d, %Y")
     assert_select "h6.font-domine", text: "Amazing movie"
   end
@@ -103,6 +106,8 @@ RSpec.describe "users/history/index.html.erb", type: :view do
       render
       assert_select "button[data-active='true']", text: "Show date"
       assert_select "button[data-active='false']", text: "Hide date"
+      assert_select "button[data-history-controls-target=showDates] i.ph-fill.ph-calendar"
+      assert_select "button[data-history-controls-target=hideDates] i.ph-fill.ph-calendar-x"
     end
   end
 

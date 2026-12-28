@@ -4,13 +4,13 @@
      data-action="turbo:before-cache@document->header-nav#save click->header-nav#save">
   <button type="button" aria-label="Scroll <%= label.downcase %> links left" class="header-nav-arrow" hidden
           data-header-nav-target="previous" data-action="header-nav#previous" disabled>
-    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    <i class="ph-fill ph-caret-left" aria-hidden="true"></i>
   </button>
   <div class="header-nav-row no-scrollbar" data-header-nav-target="row" data-action="scroll->header-nav#scroll">
     <%= links %>
   </div>
   <button type="button" aria-label="Scroll <%= label.downcase %> links right" class="header-nav-arrow" hidden
           data-header-nav-target="next" data-action="header-nav#next">
-    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    <i class="ph-fill ph-caret-right" aria-hidden="true"></i>
   </button>
 </nav>

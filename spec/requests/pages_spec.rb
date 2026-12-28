@@ -13,6 +13,7 @@ RSpec.describe "Pages", type: :request do
       get stacks_path
       expect(response).to have_http_status(:success)
       assert_select "i.ph-fill.ph-sort-descending"
+      assert_select "details[data-controller=faq-disclosure] summary i.ph-fill.ph-caret-down"
     end
   end
 end

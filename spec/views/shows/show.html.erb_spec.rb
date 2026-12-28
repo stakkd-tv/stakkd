@@ -119,7 +119,7 @@ RSpec.describe "shows/show", type: :view do
           assert_select "span", text: "View chart"
           assert_select "span", text: "Hide chart"
           assert_select "[aria-hidden='true'] i.fa-chart-line"
-          assert_select "i.disclosure-chevron[aria-hidden='true']"
+          assert_select "i.ph-fill.ph-caret-down.disclosure-chevron[aria-hidden='true']"
         end
       end
     end

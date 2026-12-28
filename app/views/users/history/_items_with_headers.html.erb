@@ -5,7 +5,7 @@
     <% current_date = item_date %>
     <div class="col-span-full flex flex-nowrap items-center gap-4 hidden in-data-[show-dates=true]:flex">
       <h3 class="text-xl font-fugaz w-fit shrink-0">
-        <i class="fa-regular fa-calendar mr-2"></i>
+        <i class="ph ph-calendar mr-2" aria-hidden="true"></i>
         <%= item_date&.strftime("%B %-d, %Y") || "Unknown" %>
       </h3>
       <span class="h-1 flex-1 bg-background-darker"></span>

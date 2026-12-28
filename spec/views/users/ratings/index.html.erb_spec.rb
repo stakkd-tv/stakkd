@@ -68,6 +68,8 @@ RSpec.describe "users/ratings/index.html.erb", type: :view do
     assert_select "#rating_items[data-show-dates=true] h3", text: "November 2026"
     assert_select "button[data-active=true]", text: "Show dates"
     assert_select "button[data-active=false]", text: "Hide dates"
+    assert_select "button[data-ratings-controls-target=showDates] i.ph-fill.ph-calendar"
+    assert_select "button[data-ratings-controls-target=hideDates] i.ph-fill.ph-calendar-x"
   end
 
   it "keeps the filters outside the results loading frame" do

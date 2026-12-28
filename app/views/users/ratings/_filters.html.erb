@@ -17,11 +17,11 @@
       <%= form.hidden_field :hide_dates, value: @ratings_query.to_params[:hide_dates], data: {ratings_controls_target: "hideDatesInput"} %>
       <div class="flex w-full sm:w-auto shrink-0 whitespace-nowrap gap-1 p-1 bg-background rounded-lg" data-ratings-controls-target="dates" <%= "hidden" unless @ratings_query.chronological? %>>
         <button type="button" class="groupedButtons-item min-h-11 min-w-9 items-center justify-center px-2 sm:px-3" aria-pressed="<%= @ratings_query.show_dates? %>" data-active="<%= @ratings_query.show_dates? %>" data-ratings-controls-target="showDates" data-action="ratings-controls#showDates">
-          <i class="fa-solid fa-calendar" aria-hidden="true"></i>
+          <i class="ph-fill ph-calendar" aria-hidden="true"></i>
           <span>Show dates</span>
         </button>
         <button type="button" class="groupedButtons-item min-h-11 min-w-9 items-center justify-center px-2 sm:px-3" aria-pressed="<%= !@ratings_query.show_dates? %>" data-active="<%= !@ratings_query.show_dates? %>" data-ratings-controls-target="hideDates" data-action="ratings-controls#hideDates">
-          <i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i>
+          <i class="ph-fill ph-calendar-x" aria-hidden="true"></i>
           <span>Hide dates</span>
         </button>
       </div>
