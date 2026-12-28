@@ -24,6 +24,13 @@ RSpec.describe "Collection actions", type: :system, js: true do
     expect(page).not_to have_css("#{dialog_selector}[open]")
   end
 
+  def expect_format_icon(format, icon)
+    within("#{dialog_selector} label", exact_text: format) do
+      expect(page).to have_css("i.ph.ph-#{icon}", visible: true)
+      expect(page).to have_css("i", visible: true, count: 1)
+    end
+  end
+
   it "adds and manages ownership and formats from a movie page" do
     visit movie_path(movie)
     open_collection(movie)
@@ -33,7 +40,9 @@ RSpec.describe "Collection actions", type: :system, js: true do
 
     open_collection(movie)
     click_button "Add formats…"
+    expect_format_icon("Blu-ray", "plus")
     check "Blu-ray", allow_label_click: true
+    expect_format_icon("Blu-ray", "check")
     fill_in "Custom format", with: "Digital — Apple TV"
     click_button "Add choice"
     expect(user.collection_formats.count).to eq(0)
@@ -44,7 +53,9 @@ RSpec.describe "Collection actions", type: :system, js: true do
 
     open_collection(movie)
     click_button "Remove formats…"
+    expect_format_icon("Digital — Apple TV", "minus")
     check "Digital — Apple TV", allow_label_click: true
+    expect_format_icon("Digital — Apple TV", "check")
     click_button "Remove formats", exact: true
     expect_closed
     expect(user.collection_items.count).to eq(1)

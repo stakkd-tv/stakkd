@@ -349,11 +349,11 @@ export default class extends DialogController {
     icon.append(
       this.createNode(
         'i',
-        `fa-solid ${removing ? 'fa-minus' : 'fa-plus'} col-start-1 row-start-1 group-data-[selected=true]/format:opacity-0`
+        `ph ${removing ? 'ph-minus' : 'ph-plus'} col-start-1 row-start-1 group-data-[selected=true]/format:opacity-0`
       ),
       this.createNode(
         'i',
-        'fa-solid fa-check col-start-1 row-start-1 opacity-0 group-data-[selected=true]/format:opacity-100'
+        'ph ph-check col-start-1 row-start-1 opacity-0 group-data-[selected=true]/format:opacity-100'
       )
     )
     return icon
