@@ -28,7 +28,7 @@
       <h6 class="leading-[42px] truncate">
         <%= record.translated_title %>
       </h6>
-      <% if group.show? %><i class="fa-solid fa-arrow-right shrink-0" aria-hidden="true"></i><% end %>
+      <% if group.show? %><i class="ph-fill ph-arrow-right shrink-0" aria-hidden="true"></i><% end %>
     <% end %>
     <%= render "users/collections/removal_menu", record:, title: record.translated_title, card_selector: "##{card_id}" if !group.show? && current_user == @user %>
   </div>

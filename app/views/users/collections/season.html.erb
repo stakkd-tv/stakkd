@@ -19,14 +19,14 @@
   <div class="flex gap-4 justify-between text-sm">
     <% if @entries.previous_page %>
       <%= link_to user_collection_season_path(@user, @show, @season.number, **@collection_query.to_params, page: @entries.previous_page), class: "inline-flex items-center gap-2 underline" do %>
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <i class="ph-fill ph-arrow-left" aria-hidden="true"></i>
         Previous episodes
       <% end %>
     <% end %>
     <% if @entries.next_page %>
       <%= link_to user_collection_season_path(@user, @show, @season.number, **@collection_query.to_params, page: @entries.next_page), class: "inline-flex items-center gap-2 underline ml-auto" do %>
         More episodes
-        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        <i class="ph-fill ph-arrow-right" aria-hidden="true"></i>
       <% end %>
     <% end %>
   </div>

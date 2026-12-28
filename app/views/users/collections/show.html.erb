@@ -6,7 +6,7 @@
 <%= render layout: "users/profile_content" do %>
   <%= turbo_frame_tag "collection_content", class: "block group/collection", data: {turbo_action: "advance"} do %>
     <%= link_to user_collection_path(@user, **@collection_query.to_params), class: "inline-flex items-center gap-2 border-b border-current text-sm mb-4" do %>
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      <i class="ph-fill ph-arrow-left" aria-hidden="true"></i>
       Back to collection
     <% end %>
     <div class="flex items-start justify-between gap-4 mb-4">

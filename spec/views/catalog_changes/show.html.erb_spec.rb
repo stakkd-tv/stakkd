@@ -54,6 +54,7 @@ RSpec.describe "catalog_changes/show.html.erb", type: :view do
     expect(document.css("summary .font-domine").map(&:text)).to eq(["Updated movie", "Created movie"])
     assert_select "main p", text: "15 recorded changes"
     assert_select "main p", text: "Newest first"
+    assert_select "main p i.ph-fill.ph-sort-ascending"
     assert_select "turbo-frame#load_more_changes[loading='lazy'][src='/movies/alien/load-more-changes.turbo_stream?page=2']"
     assert_select "summary", text: /System/
     assert_select "summary", text: /Deleted user/

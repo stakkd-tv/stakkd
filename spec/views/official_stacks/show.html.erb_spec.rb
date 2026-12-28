@@ -94,7 +94,7 @@ RSpec.describe "official_stacks/show.html.erb", type: :view do
   it "renders an icon for sort direction" do
     render
     assert_select "form[action='#{official_stack_path(@stack)}'][data-controller='stack-controls']" do
-      assert_select "i.fa-arrow-up[data-direction='#{@stack.sorting_direction}']"
+      assert_select "i.ph-fill.ph-arrow-up[data-direction='#{@stack.sorting_direction}']"
     end
   end
 

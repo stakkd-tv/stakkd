@@ -274,7 +274,7 @@ RSpec.describe "seasons/show", type: :view do
     it "renders the previous season link" do
       render
       assert_select "a[href='#{show_season_path(0, show_id: @show)}'][aria-label='Previous']", count: 2 do
-        assert_select "i.fa-arrow-left[aria-hidden='true']"
+        assert_select "i.ph-fill.ph-arrow-left[aria-hidden='true']"
       end
     end
   end
@@ -284,7 +284,7 @@ RSpec.describe "seasons/show", type: :view do
       render
       assert_select "a[aria-label='Previous']", count: 0
       assert_select "p[aria-label='Previous'][aria-disabled='true']", count: 2 do
-        assert_select "i.fa-arrow-left[aria-hidden='true']"
+        assert_select "i.ph-fill.ph-arrow-left[aria-hidden='true']"
       end
     end
   end
@@ -297,7 +297,7 @@ RSpec.describe "seasons/show", type: :view do
     it "renders the next season link" do
       render
       assert_select "a[href='#{show_season_path(2, show_id: @show)}'][aria-label='Next']", count: 2 do
-        assert_select "i.fa-arrow-right[aria-hidden='true']"
+        assert_select "i.ph-fill.ph-arrow-right[aria-hidden='true']"
       end
     end
   end
@@ -307,7 +307,7 @@ RSpec.describe "seasons/show", type: :view do
       render
       assert_select "a[aria-label='Next']", count: 0
       assert_select "p[aria-label='Next'][aria-disabled='true']", count: 2 do
-        assert_select "i.fa-arrow-right[aria-hidden='true']"
+        assert_select "i.ph-fill.ph-arrow-right[aria-hidden='true']"
       end
     end
   end

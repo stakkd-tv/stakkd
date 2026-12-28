@@ -42,8 +42,8 @@
       <button type="button" class="h-8.5 w-8.5 aspect-square cursor-pointer" data-action="click->stack-controls#toggleDirection" title="Change sort direction">
         <i data-direction="<%= @sorting_direction %>"
           data-stack-controls-target="directionIcon"
-          class="fa-solid fa-arrow-up text-xl data-[direction=desc]:rotate-180 transition duration-300 ease-in-out">
-        </i>
+          aria-hidden="true"
+          class="ph-fill ph-arrow-up inline-block text-xl data-[direction=desc]:rotate-180 transition duration-300 ease-in-out"></i>
       </button>
       <% if current_user && @stack.user == current_user %>
         <button type="button"
