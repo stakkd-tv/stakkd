@@ -5,7 +5,7 @@ module CatalogAudit
         case action
         when "Created", "Added" then "plus"
         when "Deleted", "Removed" then "minus"
-        else "pen"
+        else "pencil-simple"
         end
       end
     end

@@ -42,6 +42,17 @@ RSpec.describe "catalog_changes/show.html.erb", type: :view do
     expect(view.content_for(:title)).to eq("Stakkd - Alien changes")
   end
 
+  it "shows the matching icon for each change" do
+    icons = {"Added" => "plus", "Updated" => "pencil-simple", "Removed" => "minus"}
+    assign_entries(icons.keys.map { |action| entry(action, "alternative name", "System") })
+
+    render
+
+    icons.each do |action, icon|
+      assert_select "details[aria-label=?] .disclosure-icon i.ph-fill.ph-#{icon}", "#{action} alternative name"
+    end
+  end
+
   it "renders the timeline in order with attribution and timestamps" do
     assign_entries([
       entry("Updated", "movie", "System"),

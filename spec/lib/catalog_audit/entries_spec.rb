@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe CatalogAudit::Entries do
   describe CatalogAudit::Entries::Entry do
     describe "#icon" do
-      {"Created" => "plus", "Added" => "plus", "Deleted" => "minus", "Removed" => "minus", "Updated" => "pen"}.each do |action, icon|
+      {"Created" => "plus", "Added" => "plus", "Deleted" => "minus", "Removed" => "minus", "Updated" => "pencil-simple"}.each do |action, icon|
         it "uses the #{icon} icon for #{action} entries" do
           entry = described_class.new(id: 1, contributor: "System", timestamp: Time.current,
             action:, subject: "movie", summary: "#{action} movie", changes: [])
