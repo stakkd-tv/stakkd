@@ -5,6 +5,7 @@ RSpec.describe "Session", type: :request do
     it "returns http success" do
       get new_session_path
       expect(response).to have_http_status(:success)
+      assert_select "button i.ph-fill.ph-door-open"
     end
   end
 

@@ -5,6 +5,7 @@ RSpec.describe "Passwords", type: :request do
     it "returns http success" do
       get new_password_path
       expect(response).to have_http_status(:success)
+      assert_select "button i.ph-fill.ph-envelope"
     end
   end
 

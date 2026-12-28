@@ -21,6 +21,7 @@ RSpec.describe "users/collections/show.html.erb", type: :view do
     render
 
     assert_select "h4 a[href=?]", show_path(show), text: show.translated_title
+    assert_select "button[data-controller=more-options] i.ph-fill.ph-dots-three-outline-vertical"
     assert_select "a[href=?]", show_path(show), text: "View show" do
       assert_select "i.ph-fill.ph-arrow-square-out"
     end

@@ -7,6 +7,16 @@ RSpec.describe "Pages", type: :request do
       expect(response).to have_http_status(:success)
       assert_select "a[href=?] i.ph-fill.ph-question", about_path
       assert_select "i.ph-fill.ph-git-branch"
+      assert_select "i.ph-fill.ph-chats"
+    end
+
+    it "shows the Countries icon in both signed-in navigation menus" do
+      user = FactoryBot.create(:user, :confirmed)
+      allow(Current).to receive(:session).and_return(Session.new(user:))
+      allow(Current).to receive(:user).and_return(user)
+
+      get root_path
+      assert_select "a[href=?] i.ph-fill.ph-globe-hemisphere-east", countries_path, count: 2
     end
   end
 
