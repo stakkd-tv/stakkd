@@ -4,9 +4,9 @@
         data: {controller: "collection-controls", action: "change->collection-controls#submit", turbo_frame: "collection_content", turbo_action: "advance"} do |form| %>
     <fieldset class="flex gap-1 p-1 bg-background rounded-lg w-full sm:min-w-62.5 sm:w-fit">
       <legend class="sr-only">Media types</legend>
-      <% {"Movie" => ["Movies", "fa-video"], "Show" => ["Shows", "fa-play"]}.each do |type, (label, icon)| %>
+      <% {"Movie" => ["Movies", "video-camera"], "Show" => ["Shows", "play"]}.each do |type, (label, icon)| %>
         <label data-active="<%= @collection_query.hidden_media_types.exclude?(type) %>" class="groupedButtons-item has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pop">
-          <i class="fa-solid <%= icon %>" aria-hidden="true"></i>
+          <i class="ph-fill ph-<%= icon %>" aria-hidden="true"></i>
           <%= label %>
           <%= form.check_box :hidden_media_types, {multiple: true, checked: @collection_query.hidden_media_types.include?(type), autocomplete: "off", class: "sr-only"}, type, nil %>
         </label>

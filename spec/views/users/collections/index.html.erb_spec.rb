@@ -29,6 +29,12 @@ RSpec.describe "users/collections/index.html.erb", type: :view do
       render
 
       assert_select "turbo-frame#collection_content" do
+        assert_select "label", text: "Movies" do
+          assert_select "i.ph-fill.ph-video-camera[aria-hidden='true']"
+        end
+        assert_select "label", text: "Shows" do
+          assert_select "i.ph-fill.ph-play[aria-hidden='true']"
+        end
         assert_select "select[name='formats[]'][multiple][data-controller='slim-select']"
         assert_select "select[name='sort'][data-slim-select-searchable-value='false']"
         assert_select "#collection_movie_#{movie.id} h6", text: movie.translated_title
