@@ -45,7 +45,7 @@ module Videos
 
     describe "#icon" do
       subject { YouTube.new("").icon }
-      it { should eq "fa-youtube" }
+      it { should eq "si si-youtube" }
     end
   end
 end

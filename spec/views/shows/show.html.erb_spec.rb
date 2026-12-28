@@ -119,7 +119,7 @@ RSpec.describe "shows/show", type: :view do
           assert_select "span", text: "1 of 2 seasons rated"
           assert_select "span", text: "View chart"
           assert_select "span", text: "Hide chart"
-          assert_select "[aria-hidden='true'] i.ph-fill.ph-chart-line"
+          assert_select "[aria-hidden='true'] i.ph.ph-chart-line"
           assert_select "i.ph-fill.ph-caret-down.disclosure-chevron[aria-hidden='true']"
         end
       end
@@ -269,7 +269,7 @@ RSpec.describe "shows/show", type: :view do
       render
       assert_select 'details.content-disclosure[aria-label="Alternative names"]' do
         assert_select "summary span", text: "Alternative names"
-        assert_select ".disclosure-icon i.ph-fill.ph-translate"
+        assert_select ".disclosure-icon i.ph.ph-translate"
         assert_select "summary span", text: "1 name across 1 country"
         assert_select "p", text: country.translated_name
         assert_select "li p", text: names.first.name
@@ -335,7 +335,7 @@ RSpec.describe "shows/show", type: :view do
 
     it "renders the IMDb link" do
       render
-      assert_select "a.link-imdb[href='https://www.imdb.com/title/#{imdb_id}/']"
+      assert_select "a.link-imdb[aria-label='IMDb'][href='https://www.imdb.com/title/#{imdb_id}/'] i.si.si-imdb"
     end
   end
 

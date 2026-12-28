@@ -18,7 +18,7 @@ module Tabulator
     def to_hash(video)
       {
         id: video.id,
-        source: "<div class='flex justify-center items-center'><i class='fa-brands #{video.source_icon} text-lg'></i></div>",
+        source: "<div class='flex justify-center items-center'><i class='#{video.source_icon} text-lg'></i></div>",
         source_key: video.source_key,
         title: video.url,
         name: video.name,

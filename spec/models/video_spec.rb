@@ -47,7 +47,7 @@ RSpec.describe Video, type: :model do
   describe "#source_icon" do
     it "should return the video icon" do
       video = Video.new(source: "YouTube", source_key: "abc123")
-      expect(video.source_icon).to eq("fa-youtube")
+      expect(video.source_icon).to eq("si si-youtube")
     end
   end
 

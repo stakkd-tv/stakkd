@@ -16,6 +16,6 @@ module Videos
 
     def video_url = nil
 
-    def icon = "fa-galactic-republic"
+    def icon = "ph-fill ph-video"
   end
 end

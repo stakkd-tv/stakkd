@@ -8,7 +8,7 @@ module Tabulator
         title: "Never Gonna Give You Up",
         thumbnail_url: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
         video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        icon: "fa-youtube"
+        icon: "si si-youtube"
       )
       allow(Videos::Source).to receive(:for).and_return(youtube)
       @videos = FactoryBot.create_list(:video, 1)
@@ -20,7 +20,7 @@ module Tabulator
         expect(@presenter.table_data).to eq([
           {
             id: @videos.first.id,
-            source: "<div class='flex justify-center items-center'><i class='fa-brands fa-youtube text-lg'></i></div>",
+            source: "<div class='flex justify-center items-center'><i class='si si-youtube text-lg'></i></div>",
             source_key: @videos.first.source_key,
             title: @videos.first.url,
             name: "Never Gonna Give You Up",

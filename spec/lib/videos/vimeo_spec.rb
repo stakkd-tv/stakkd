@@ -55,7 +55,7 @@ module Videos
 
     describe "#icon" do
       subject { Vimeo.new("").icon }
-      it { should eq "fa-vimeo" }
+      it { should eq "si si-vimeo" }
     end
   end
 end

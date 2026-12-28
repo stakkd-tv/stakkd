@@ -55,8 +55,8 @@
     <% end %>
     <div class="mt-6 flex w-fit flex-col gap-4">
       <% if @episode.imdb_url.present? %>
-        <%= link_to @episode.imdb_url, class: "link link-imdb w-fit text-4xl" do %>
-          <i class="fa-brands fa-imdb"></i>
+        <%= link_to @episode.imdb_url, aria: {label: "IMDb"}, class: "link link-imdb w-fit" do %>
+          <i aria-hidden="true" class="si si-imdb text-2xl"></i>
         <% end %>
       <% end %>
       <%= render "shared/change_history_link", record: @episode %>

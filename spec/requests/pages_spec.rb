@@ -18,6 +18,10 @@ RSpec.describe "Pages", type: :request do
       assert_select "table i.ph-fill.ph-x-square[aria-label=No]", count: 9
       assert_select "a#login-link i.ph-fill.ph-sign-in"
       assert_select "footer i.ph-fill.ph-heart"
+      assert_select "a[href=?] i.si.si-github", "https://github.com/stakkd-tv"
+      assert_select "a[href=?] i.si.si-discord", "https://discord.com"
+      assert_select "link[rel='stylesheet'][href*='simple-icons-font@']"
+      assert_select "script[src*='kit.fontawesome.com']", count: 0
     end
 
     it "shows the navigation icons in both signed-in menus" do

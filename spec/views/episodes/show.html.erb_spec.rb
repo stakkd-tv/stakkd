@@ -227,7 +227,7 @@ RSpec.describe "episodes/show", type: :view do
 
     it "renders the IMDb link" do
       render
-      assert_select "a.link-imdb[href='https://www.imdb.com/title/#{imdb_id}/']"
+      assert_select "a.link-imdb[aria-label='IMDb'][href='https://www.imdb.com/title/#{imdb_id}/'] i.si.si-imdb"
     end
   end
 

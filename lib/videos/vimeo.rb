@@ -12,7 +12,7 @@ module Videos
       "https://vimeo.com/#{@source_key}"
     end
 
-    def icon = "fa-vimeo"
+    def icon = "si si-vimeo"
 
     private
 

@@ -35,7 +35,7 @@ module Videos
 
     describe "#icon" do
       subject { Source.new("").icon }
-      it { should eq "fa-galactic-republic" }
+      it { should eq "ph-fill ph-video" }
     end
   end
 end

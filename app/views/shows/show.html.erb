@@ -65,8 +65,8 @@
               <% end %>
             <% end %>
             <% if @show.imdb_url.present? %>
-              <%= link_to @show.imdb_url, class: "link link-imdb w-full" do %>
-                <i class="fa-brands fa-imdb text-4xl"></i>
+              <%= link_to @show.imdb_url, aria: {label: "IMDb"}, class: "link link-imdb w-full" do %>
+                <i aria-hidden="true" class="si si-imdb text-2xl"></i>
               <% end %>
             <% end %>
           </div>

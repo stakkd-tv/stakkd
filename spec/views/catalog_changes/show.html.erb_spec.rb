@@ -49,7 +49,7 @@ RSpec.describe "catalog_changes/show.html.erb", type: :view do
     render
 
     icons.each do |action, icon|
-      assert_select "details[aria-label=?] .disclosure-icon i.ph-fill.ph-#{icon}", "#{action} alternative name"
+      assert_select "details[aria-label=?] .disclosure-icon i.ph.ph-#{icon}", "#{action} alternative name"
     end
   end
 

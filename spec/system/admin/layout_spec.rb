@@ -4,8 +4,6 @@ module Admin
   RSpec.feature "Administration layout", type: :system, js: true do
     before do
       sign_in(FactoryBot.create(:user, :confirmed, :all_access))
-      # TODO: Temporary. Remove when FontAwesome is no longer used.
-      assert_no_console_errors(page, CSS + ["https://kit.fontawesome.com/"])
       visit admin_root_path
     end
 

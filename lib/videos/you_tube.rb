@@ -14,7 +14,7 @@ module Videos
       "https://www.youtube.com/watch?v=#{@source_key}"
     end
 
-    def icon = "fa-youtube"
+    def icon = "si si-youtube"
 
     private
 
