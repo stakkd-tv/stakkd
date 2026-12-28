@@ -8,6 +8,8 @@ RSpec.describe "Pages", type: :request do
       assert_select "a[href=?] i.ph-fill.ph-question", about_path
       assert_select "i.ph-fill.ph-git-branch"
       assert_select "i.ph-fill.ph-chats"
+      assert_select "i.ph-fill.ph-hand-fist"
+      assert_select "footer i.ph-fill.ph-heart"
     end
 
     it "shows the Countries and Settings icons in both signed-in navigation menus" do

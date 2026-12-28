@@ -120,7 +120,7 @@
         <%= render "shared/actions/compact_actions", record: stack_item.item, collection_status: @collection_statuses[stack_item.item], watch_status: watch_status, watchlisted: watchlisted %>
 
         <% if current_user && @stack.user == current_user %>
-          <i class="fa-solid fa-grip-vertical text-xl cursor-grab hidden! drag-handle"></i>
+          <i class="ph ph-dots-six-vertical text-xl cursor-grab hidden! drag-handle" aria-hidden="true"></i>
         <% end %>
       </div>
 

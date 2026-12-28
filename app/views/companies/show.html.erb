@@ -14,8 +14,8 @@
       <div class="flex gap-4 flex-col w-full">
         <%= link_to "Edit", edit_company_path(@company), class: "link" %>
         <% if @company.homepage.present? %>
-          <%= link_to @company.homepage, class: "link link-flex justify-center w-full" do %>
-            <i class="fa-solid fa-globe text-2xl"></i>
+          <%= link_to @company.homepage, aria: {label: "Official website"}, class: "link link-flex justify-center w-full" do %>
+            <i class="ph-fill ph-globe text-2xl" aria-hidden="true"></i>
           <% end %>
         <% end %>
         <%= render "shared/change_history_link", record: @company %>

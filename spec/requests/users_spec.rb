@@ -5,6 +5,7 @@ RSpec.describe "Users", type: :request do
     it "returns http success" do
       get "/users/new"
       expect(response).to have_http_status(:success)
+      assert_select "button i.ph-fill.ph-hand-pointing.rotate-90"
     end
   end
 

@@ -145,7 +145,7 @@ RSpec.describe "users/watchlist.html.erb", type: :view do
 
     it "renders a hidden drag handle for each stack item" do
       render
-      assert_select "i.drag-handle.hidden\\!", count: 2
+      assert_select "i.drag-handle.ph.ph-dots-six-vertical.hidden\\!", count: 2
     end
   end
 

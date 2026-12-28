@@ -32,8 +32,8 @@
         <%= link_to "Edit", edit_franchise_path(@franchise), class: "link" %>
         <div class="flex gap-4 w-full">
           <% if @franchise.homepage.present? %>
-            <%= link_to @franchise.homepage, class: "link link-flex justify-center w-full" do %>
-              <i class="fa-solid fa-globe text-2xl"></i>
+            <%= link_to @franchise.homepage, aria: {label: "Official website"}, class: "link link-flex justify-center w-full" do %>
+              <i class="ph-fill ph-globe text-2xl" aria-hidden="true"></i>
             <% end %>
           <% end %>
         </div>

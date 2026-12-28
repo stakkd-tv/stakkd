@@ -60,8 +60,8 @@
         <% if @show.homepage.present? || @show.imdb_url.present? %>
           <div class="flex gap-4 w-full">
             <% if @show.homepage.present? %>
-              <%= link_to @show.homepage, class: "link link-flex justify-center w-full" do %>
-                <i class="fa-solid fa-globe text-2xl"></i>
+              <%= link_to @show.homepage, aria: {label: "Official website"}, class: "link link-flex justify-center w-full" do %>
+                <i class="ph-fill ph-globe text-2xl" aria-hidden="true"></i>
               <% end %>
             <% end %>
             <% if @show.imdb_url.present? %>

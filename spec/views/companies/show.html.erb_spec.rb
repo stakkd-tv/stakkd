@@ -31,7 +31,7 @@ RSpec.describe "companies/show", type: :view do
     assert_select "h3 i.ph-fill.ph-building", count: 2
     expect(rendered).to match(/this is a description/)
     assert_select "a[href='#{edit_company_path(@company)}']"
-    assert_select "a[href='#{@company.homepage}']"
+    assert_select "a[href=?][aria-label='Official website'] i.ph-fill.ph-globe", @company.homepage
   end
 
   it "renders the galleries" do
@@ -72,7 +72,7 @@ RSpec.describe "companies/show", type: :view do
 
     it "does not render homepage" do
       render
-      assert_select "i.fa-globe", count: 0
+      assert_select "i.ph-fill.ph-globe", count: 0
     end
   end
 
