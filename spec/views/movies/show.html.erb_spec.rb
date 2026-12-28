@@ -106,7 +106,9 @@ RSpec.describe "movies/show", type: :view do
     allow(view).to receive(:authenticated?).and_return(true)
     def view.current_user = FactoryBot.build_stubbed(:user)
     render
-    assert_select "button[title='Add to stack'][data-stack-button-add-to-stack-url-value='#{add_to_stack_movie_path(@movie)}']"
+    assert_select "button[title='Add to stack'][data-stack-button-add-to-stack-url-value='#{add_to_stack_movie_path(@movie)}']" do
+      assert_select "i.ph-fill.ph-stack"
+    end
   end
 
   it "does not render the add to stack button when not authenticated" do

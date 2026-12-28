@@ -76,6 +76,16 @@ RSpec.describe "users/stacks/index.html.erb", type: :view do
       end
     end
 
+    context "when viewing your own private stack" do
+      let(:logged_in_user) { user }
+      let(:stack) { FactoryBot.create(:stack, user:, private: true) }
+
+      it "marks the stack as private with a lock" do
+        render
+        assert_select "p.stack_#{stack.id}_private:not(.hidden) i.ph-fill.ph-lock"
+      end
+    end
+
     context "when more stacks can be loaded" do
       let(:stacks_next_page) { 2 }
 

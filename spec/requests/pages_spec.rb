@@ -9,16 +9,20 @@ RSpec.describe "Pages", type: :request do
       assert_select "i.ph-fill.ph-git-branch"
       assert_select "i.ph-fill.ph-chats"
       assert_select "i.ph-fill.ph-hand-fist"
+      assert_select "i.ph-fill.ph-lock"
       assert_select "footer i.ph-fill.ph-heart"
     end
 
-    it "shows the Countries and Settings icons in both signed-in navigation menus" do
+    it "shows the navigation icons in both signed-in menus" do
       user = FactoryBot.create(:user, :confirmed)
       allow(Current).to receive(:session).and_return(Session.new(user:))
       allow(Current).to receive(:user).and_return(user)
 
       get root_path
       assert_select "a[href=?] i.ph-fill.ph-globe-hemisphere-east", countries_path, count: 2
+      assert_select "a[href=?] i.ph-fill.ph-translate", languages_path, count: 2
+      assert_select "a[href=?] i.ph-fill.ph-stack", user_stacks_path("me"), count: 2
+      assert_select "a[href=?] i.ph-fill.ph-list-checks", watchlist_user_path("me"), count: 2
       assert_select "a[href=?] i.ph-fill.ph-gear", user_settings_path, count: 2
     end
   end
@@ -28,6 +32,7 @@ RSpec.describe "Pages", type: :request do
       get stacks_path
       expect(response).to have_http_status(:success)
       assert_select "i.ph-fill.ph-sort-descending"
+      assert_select "i.ph-fill.ph-link"
       assert_select "details[data-controller=faq-disclosure] summary i.ph-fill.ph-caret-down"
     end
   end

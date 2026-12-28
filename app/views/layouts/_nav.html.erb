@@ -67,7 +67,7 @@
           </div>
           <div class="btn">
             <%= link_to languages_path, class: "link-flex p-4" do %>
-              <i class="fa-solid fa-language text-xl w-3/20"></i>
+              <i class="ph-fill ph-translate text-xl w-3/20" aria-hidden="true"></i>
               <p>Languages</p>
             <% end %>
           </div>
@@ -96,13 +96,13 @@
         </div>
         <div class="btn">
           <%= link_to user_stacks_path("me"), class: "link-flex p-4" do %>
-            <i class="fa-solid fa-layer-group text-xl w-3/20"></i>
+            <i class="ph-fill ph-stack text-xl w-3/20" aria-hidden="true"></i>
             <p>Stacks</p>
           <% end %>
         </div>
         <div class="btn">
           <%= link_to watchlist_user_path("me"), class: "link-flex p-4" do %>
-            <i class="fa-solid fa-list-check text-xl w-3/20"></i>
+            <i class="ph-fill ph-list-checks text-xl w-3/20" aria-hidden="true"></i>
             <p>Watchlist</p>
           <% end %>
         </div>
@@ -171,11 +171,11 @@
       History
     <% end %>
     <%= link_to user_stacks_path("me"), class: "link-flex rounded-lg border border-pop p-2 hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
-      <i class="fa-solid fa-layer-group w-2/20"></i>
+      <i class="ph-fill ph-stack w-2/20" aria-hidden="true"></i>
       Stacks
     <% end %>
     <%= link_to watchlist_user_path("me"), class: "link-flex rounded-lg border border-pop p-2 hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
-      <i class="fa-solid fa-list-check w-2/20"></i>
+      <i class="ph-fill ph-list-checks w-2/20" aria-hidden="true"></i>
       Watchlist
     <% end %>
     <hr class="border-pop my-2">
@@ -214,7 +214,7 @@
         Countries
       <% end %>
       <%= link_to languages_path, class: "link-flex p-2 border border-transparent hover:bg-pop/50 focus:bg-pop/50 transition duration-300 ease-in-out" do %>
-        <i class="fa-solid fa-language w-2/20"></i>
+        <i class="ph-fill ph-translate w-2/20" aria-hidden="true"></i>
         Languages
       <% end %>
     </details>
