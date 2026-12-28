@@ -39,8 +39,10 @@ RSpec.describe "users/ratings/index.html.erb", type: :view do
 
   it "renders the labelled media toggles, exact score choices and sorting options" do
     render
+    icons = {"Movie" => "video-camera", "Show" => "television", "Season" => "stack", "Episode" => "play"}
     Rating::ITEM_TYPES.each do |type|
       assert_select "label[data-active='true']", text: type.pluralize do
+        assert_select "i.ph-fill.ph-#{icons.fetch(type)}[aria-hidden='true']"
         assert_select "input[name='hidden_media_types[]'][value=?]:not([checked])", type
       end
     end
