@@ -1,5 +1,6 @@
 require "rails_helper"
 require_relative "shared_examples/commentable"
+require_relative "shared_examples/reportable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_galleries"
@@ -72,4 +73,8 @@ RSpec.describe Company, type: :model do
   end
 
   it_behaves_like "a commentable model", :company
+
+  it_behaves_like "a reportable model" do
+    let(:reportable) { FactoryBot.create(:company) }
+  end
 end

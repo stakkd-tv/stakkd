@@ -10,6 +10,7 @@ class Movie < ApplicationRecord
   include Rateable
   include HasTrackedChanges
   include Commentable
+  include Reportable
 
   acts_as_taggable_on :keywords
 

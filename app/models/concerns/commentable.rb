@@ -21,5 +21,6 @@ module Commentable
     # try to remove a parent while a reply still points to it.
     discussion.delete_all
     Reaction.where(reactable_type: "Comment", reactable_id: comment_ids).delete_all
+    Report.where(reportable_type: "Comment", reportable_id: comment_ids).delete_all
   end
 end

@@ -1,5 +1,6 @@
 require "rails_helper"
 require_relative "shared_examples/commentable"
+require_relative "shared_examples/reportable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/has_tracked_keywords"
 require_relative "shared_examples/has_popularity"
@@ -138,6 +139,10 @@ RSpec.describe Movie, type: :model do
   end
 
   it_behaves_like "a commentable model", :movie
+
+  it_behaves_like "a reportable model" do
+    let(:reportable) { FactoryBot.create(:movie) }
+  end
 
   it_behaves_like "a slugified model", :movie, :translated_title
 

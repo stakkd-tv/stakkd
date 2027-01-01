@@ -1,4 +1,6 @@
 class Comment < ApplicationRecord
+  include Reportable
+
   RECORD_TYPES = %w[Movie Show Season Episode Franchise Person Company].freeze
   MAX_BODY_LENGTH = 10_000
   PER_PAGE = 20
@@ -57,6 +59,7 @@ class Comment < ApplicationRecord
         attributes[:user_id] = nil if forget_author
         self.class.where(id:).update_all(attributes)
         remove_reactions
+        resolve_open_reports(attributes.fetch(:deleted_at))
       else
         removed << comment.destroy!
         prune_deleted_ancestors(comment.parent_id, removed)
@@ -66,6 +69,12 @@ class Comment < ApplicationRecord
   end
 
   private
+
+  def resolve_open_reports(deleted_at)
+    reports.where(status: "open").update_all(
+      status: "resolved", automatically_resolved: true, reviewed_at: deleted_at, updated_at: deleted_at
+    )
+  end
 
   def remove_reactions
     Reaction.where(reactable: self).delete_all

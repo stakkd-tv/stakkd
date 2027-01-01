@@ -86,6 +86,21 @@ RSpec.describe User, type: :model do
   end
 
   describe "before_destroy :remove_authored_comments" do
+    it "resolves reports on retained placeholders and removes reports on erased comments" do
+      author = FactoryBot.create(:user)
+      record = FactoryBot.create(:franchise)
+      parent = record.comments.create!(user: author, body: "Parent")
+      record.comments.create!(user: FactoryBot.create(:user), parent:, body: "Reply")
+      leaf = record.comments.create!(user: author, body: "Leaf")
+      retained = FactoryBot.create(:report, reportable: parent)
+      removed = FactoryBot.create(:report, reportable: leaf)
+
+      author.destroy!
+
+      expect(retained.reload).to have_attributes(status: "resolved", automatically_resolved: true, reviewer_id: nil)
+      expect(Report.exists?(removed.id)).to be false
+    end
+
     it "erases authored comments, keeping only placeholders needed by surviving replies" do
       user = FactoryBot.create(:user)
       other_user = FactoryBot.create(:user)

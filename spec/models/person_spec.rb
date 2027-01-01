@@ -1,5 +1,6 @@
 require "rails_helper"
 require_relative "shared_examples/commentable"
+require_relative "shared_examples/reportable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/has_popularity"
 require_relative "shared_examples/slugify"
@@ -115,4 +116,8 @@ RSpec.describe Person, type: :model do
   it_behaves_like "a model with tracked changes", :person, :biography, "Updated biography"
 
   it_behaves_like "a commentable model", :person
+
+  it_behaves_like "a reportable model" do
+    let(:reportable) { FactoryBot.create(:person) }
+  end
 end
