@@ -576,6 +576,18 @@ RSpec.describe "Comments", type: :request do
       expect(reply.reload.parent_id).to eq(comment.id)
     end
 
+    it "resolves reports on a placeholder until its last reply is removed" do
+      reply = post_comment(parent: comment)
+      report = FactoryBot.create(:report, reportable: comment, reporter: other_user)
+      sign_in(author)
+
+      submit_request.call
+      expect(report.reload).to have_attributes(status: "resolved", automatically_resolved: true)
+
+      delete comment_path(reply)
+      expect(Report.exists?(report.id)).to be false
+    end
+
     it "updates only the comment content when leaving a placeholder" do
       post_comment(parent: comment, user: other_user)
       sign_in(author)

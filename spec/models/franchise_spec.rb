@@ -1,5 +1,6 @@
 require "rails_helper"
 require_relative "shared_examples/commentable"
+require_relative "shared_examples/reportable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/slugify"
 require_relative "shared_examples/has_galleries"
@@ -57,4 +58,28 @@ RSpec.describe Franchise, type: :model do
   it_behaves_like "a model with tracked changes", :franchise, :overview, "Updated franchise overview"
 
   it_behaves_like "a commentable model", :franchise
+
+  it_behaves_like "a reportable model" do
+    let(:reportable) { FactoryBot.create(:franchise) }
+  end
+
+  describe "#destroy!" do
+    it "removes reports on the entire discussion and gallery, preserving unrelated reports" do
+      record = FactoryBot.create(:franchise)
+      author = FactoryBot.create(:user, :confirmed)
+      root = record.comments.create!(user: author, body: "Parent")
+      reply = record.comments.create!(user: author, parent: root, body: "Reply")
+      record.posters.attach(Rack::Test::UploadedFile.new("spec/support/assets/300x450.png", "image/png"))
+      other = FactoryBot.create(:franchise).comments.create!(user: author, body: "Unrelated")
+      surviving = FactoryBot.create(:report, reportable: other)
+      FactoryBot.create(:report, reportable: root)
+      FactoryBot.create(:report, reportable: reply)
+      FactoryBot.create(:report, :dismissed, reportable: record.posters.attachments.sole)
+      root.remove!
+
+      record.destroy!
+
+      expect(Report.all).to contain_exactly(surviving)
+    end
+  end
 end

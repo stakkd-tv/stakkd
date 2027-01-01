@@ -6,6 +6,7 @@ class Season < ApplicationRecord
   include Rateable
   include HasTrackedChanges
   include Commentable
+  include Reportable
 
   audits_catalog_fields :number, :translated_name, :original_name, :overview, :premiere_date,
     skip: [:show_id, :show_translated_title]

@@ -1,5 +1,6 @@
 module AttachmentExtension
   extend ActiveSupport::Concern
+  include Reportable
 
   included do
     # Associations
@@ -20,6 +21,7 @@ module AttachmentExtension
     transaction do
       super
       remove_reactions
+      remove_reports
     end
     self
   end

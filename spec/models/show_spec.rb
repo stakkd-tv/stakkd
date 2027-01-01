@@ -1,5 +1,6 @@
 require "rails_helper"
 require_relative "shared_examples/commentable"
+require_relative "shared_examples/reportable"
 require_relative "shared_examples/has_tracked_changes"
 require_relative "shared_examples/has_tracked_keywords"
 require_relative "shared_examples/has_popularity"
@@ -12,6 +13,12 @@ require_relative "shared_examples/routable"
 require_relative "shared_examples/stackable"
 
 RSpec.describe Show, type: :model do
+  def prepare_seasons_for_destroy(show)
+    # Season teardown loads its dependent associations.
+    ActiveRecord::Associations::Preloader.new(records: [show], associations: :seasons).call
+    show.seasons.each { |season| season.strict_loading!(false) }
+  end
+
   describe "associations" do
     it { should belong_to(:country) }
     it { should belong_to(:language) }
@@ -95,9 +102,7 @@ RSpec.describe Show, type: :model do
   it_behaves_like "a model with tracked changes", :show, :overview, "Updated overview" do
     let(:destroy_catalog_record) do
       -> {
-        # Season teardown loads its dependent associations.
-        ActiveRecord::Associations::Preloader.new(records: [record], associations: :seasons).call
-        record.seasons.each { |season| season.strict_loading!(false) }
+        prepare_seasons_for_destroy(record)
         record.destroy!
       }
     end
@@ -106,12 +111,16 @@ RSpec.describe Show, type: :model do
   it_behaves_like "a commentable model", :show do
     let(:destroy_discussed_record) do
       -> {
-        # Season teardown loads its dependent associations.
-        ActiveRecord::Associations::Preloader.new(records: [discussed_record], associations: :seasons).call
-        discussed_record.seasons.each { |season| season.strict_loading!(false) }
+        prepare_seasons_for_destroy(discussed_record)
         discussed_record.destroy!
       }
     end
+  end
+
+  it_behaves_like "a reportable model" do
+    let(:reportable) { FactoryBot.create(:show) }
+
+    before { prepare_seasons_for_destroy(reportable) }
   end
 
   describe "destroy" do
@@ -120,9 +129,7 @@ RSpec.describe Show, type: :model do
       season = FactoryBot.create(:season, show:)
       credit = FactoryBot.create(:cast_member, record: season)
       popularity = Popularity.find_by!(item_type: "Person", item_id: credit.person_id)
-      # The existing season teardown loads its own dependent associations.
-      ActiveRecord::Associations::Preloader.new(records: [show], associations: :seasons).call
-      show.seasons.each { |record| record.strict_loading!(false) }
+      prepare_seasons_for_destroy(show)
 
       expect { show.destroy! }.to change { popularity.reload.requested_revision }.by(1)
       expect(CastMember.exists?(credit.id)).to be(false)

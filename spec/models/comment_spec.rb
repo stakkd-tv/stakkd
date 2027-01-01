@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "shared_examples/reportable"
 
 RSpec.describe Comment, type: :model do
   include ActiveSupport::Testing::TimeHelpers
@@ -8,24 +9,6 @@ RSpec.describe Comment, type: :model do
 
   def post_comment(parent: nil)
     record.comments.create!(user: author, parent:, body: "**A comment**")
-  end
-
-  describe "#mentions" do
-    it "returns existing users once each in first-mention order and reflects body changes" do
-      sam = FactoryBot.create(:user, username: "Sam_42")
-      alex = FactoryBot.create(:user, username: "alex")
-      comment = record.comments.create!(user: author, body: "**@ALEX** @missing @Sam_42 @alex `@ignored`")
-
-      expect(comment.mentions).to eq([alex, sam])
-
-      comment.update!(body: "@sam_42")
-      expect(comment.reload.mentions).to eq([sam])
-
-      post_comment(parent: comment)
-      comment.remove!
-      expect(comment.reload).to be_deleted
-      expect(comment.mentions).to eq([])
-    end
   end
 
   describe "associations" do
@@ -80,6 +63,10 @@ RSpec.describe Comment, type: :model do
       expect(reply.update(body: "Edited reply")).to be true
       expect(post_comment(parent: reply)).to be_persisted
     end
+  end
+
+  it_behaves_like "a reportable model" do
+    let(:reportable) { post_comment }
   end
 
   describe "before_create :lock_discussion_for_creation" do
@@ -213,7 +200,77 @@ RSpec.describe Comment, type: :model do
     end
   end
 
+  describe "#mentions" do
+    it "returns existing users once each in first-mention order and reflects body changes" do
+      sam = FactoryBot.create(:user, username: "Sam_42")
+      alex = FactoryBot.create(:user, username: "alex")
+      comment = record.comments.create!(user: author, body: "**@ALEX** @missing @Sam_42 @alex `@ignored`")
+
+      expect(comment.mentions).to eq([alex, sam])
+
+      comment.update!(body: "@sam_42")
+      expect(comment.reload.mentions).to eq([sam])
+
+      post_comment(parent: comment)
+      comment.remove!
+      expect(comment.reload).to be_deleted
+      expect(comment.mentions).to eq([])
+    end
+  end
+
   describe "#remove!" do
+    it "automatically resolves only the deleted parent's open reports at deletion time" do
+      root = post_comment
+      reply = post_comment(parent: root)
+      open_reports = FactoryBot.create_list(:report, 2, reportable: root)
+      closed = FactoryBot.create(:report, :dismissed, reportable: root, internal_note: "Reviewed")
+      resolved = FactoryBot.create(:report, :resolved, reportable: root)
+      untouched = FactoryBot.create(:report, reportable: reply)
+      original_decisions = [closed, resolved].map { |report| report.reload.attributes }
+
+      freeze_time do
+        root.remove!
+
+        open_reports.each do |report|
+          expect(report.reload).to have_attributes(status: "resolved", automatically_resolved: true,
+            reviewed_at: Time.current, updated_at: Time.current, reviewer_id: nil)
+        end
+      end
+
+      expect([closed, resolved].map { |report| report.reload.attributes }).to eq(original_decisions)
+      expect(untouched.reload.status).to eq("open")
+    end
+
+    it "removes open and closed reports on a leaf and its pruned ancestors" do
+      root = post_comment
+      middle = post_comment(parent: root)
+      leaf = post_comment(parent: middle)
+      FactoryBot.create(:report, reportable: root)
+      FactoryBot.create(:report, :dismissed, reportable: middle)
+      FactoryBot.create(:report, reportable: leaf)
+      root.remove!
+      middle.remove!
+
+      expect { leaf.remove! }.to change(Report, :count).by(-3)
+    end
+
+    it "rolls back both automatic resolution and permanent removal with the thread" do
+      root = post_comment
+      reply = post_comment(parent: root)
+      parent_report = FactoryBot.create(:report, reportable: root)
+      reply_report = FactoryBot.create(:report, reportable: reply)
+
+      described_class.transaction(requires_new: true) do
+        root.remove!
+        reply.remove!
+        raise ActiveRecord::Rollback
+      end
+
+      expect(root.reload).not_to be_deleted
+      expect(parent_report.reload).to have_attributes(status: "open", reviewed_at: nil, automatically_resolved: false)
+      expect(reply_report.reload.status).to eq("open")
+    end
+
     it "erases the body of a comment with replies and retains the author" do
       root = post_comment
       reply = post_comment(parent: root)
