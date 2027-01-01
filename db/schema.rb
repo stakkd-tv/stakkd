@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_170000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -430,6 +430,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_170000) do
     t.index ["movie_id"], name: "index_releases_on_movie_id"
   end
 
+  create_table "reports", force: :cascade do |t|
+    t.string "reportable_type", null: false
+    t.bigint "reportable_id", null: false
+    t.bigint "reporter_id"
+    t.string "reason", null: false
+    t.text "context"
+    t.string "status", default: "open", null: false
+    t.bigint "reviewer_id"
+    t.datetime "reviewed_at"
+    t.text "internal_note"
+    t.boolean "automatically_resolved", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reportable_type", "reportable_id"], name: "index_reports_on_reportable"
+    t.index ["reporter_id", "reportable_type", "reportable_id", "reason"], name: "index_unique_open_reports", unique: true, where: "((status)::text = 'open'::text)"
+    t.index ["reporter_id"], name: "index_reports_on_reporter_id"
+    t.index ["reviewer_id"], name: "index_reports_on_reviewer_id"
+    t.index ["status", "created_at", "id"], name: "index_reports_on_status_and_created_at_and_id"
+    t.check_constraint "status::text = 'open'::text AND reviewed_at IS NULL AND reviewer_id IS NULL AND internal_note IS NULL AND NOT automatically_resolved OR (status::text = ANY (ARRAY['resolved'::character varying, 'dismissed'::character varying]::text[])) AND reviewed_at IS NOT NULL AND NOT automatically_resolved OR status::text = 'resolved'::text AND reviewed_at IS NOT NULL AND automatically_resolved AND reviewer_id IS NULL", name: "reports_review_state"
+  end
+
   create_table "seasons", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "number"
@@ -623,6 +644,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_170000) do
   add_foreign_key "reactions", "users", on_delete: :cascade
   add_foreign_key "releases", "certifications"
   add_foreign_key "releases", "movies"
+  add_foreign_key "reports", "users", column: "reporter_id", on_delete: :nullify
+  add_foreign_key "reports", "users", column: "reviewer_id", on_delete: :nullify
   add_foreign_key "seasons", "shows"
   add_foreign_key "sessions", "users"
   add_foreign_key "shows", "countries"
